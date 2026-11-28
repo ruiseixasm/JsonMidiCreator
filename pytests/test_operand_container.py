@@ -730,6 +730,8 @@ def test_mul_element():
     four_notes_single_line = (Note(1/8) * 2)[-1] * (Note(Dotted(1/4)) * 2)
     assert four_notes_single_line.net_duration() == Measures(1)
 
+# test_mul_element()
+
 
 def test_mul_section():
     first_clip = Note() * 1 << Measures(1)
