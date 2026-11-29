@@ -1471,11 +1471,12 @@ class Clip(Composition):  # Just a container of Elements
         Read and Write method
         """
         if isinstance(value, oe.Element):
-            target_element: oe.Element = self[index]
+            target_element: oe.Element | ol.Null = self[index]
             # Can't set with an element already in the items list
-            if isinstance(target_element, oe.Element) and value not in self._items:
-                self._replace(target_element, value)    # Makes sure it propagates
-                value._set_owner_clip(self) # Makes sure `value` is owned by the Clip
+            if isinstance(target_element, oe.Element) and all(value is not item for item in self._items):
+                element = value.copy()  # Decoupling guaranteed
+                self._replace(target_element, element)    # Makes sure it propagates
+                element._set_owner_clip(self) # Makes sure `value` is owned by the Clip
         return self._sort_items()
 
 

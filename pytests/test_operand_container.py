@@ -982,9 +982,11 @@ def test_set_list():
 def test_set_item():
     single_note = Note()
     single_clip = single_note * 1
-    assert single_clip[-1] is not single_note
+    assert single_clip._items[0] is not single_note
     single_clip[-1] = single_note   # Should make a copy too
-    assert single_clip[-1] is not single_note
+    assert single_clip._items[0] is not single_note
+
+# test_set_item()
 
 
 def test_position_shift():
