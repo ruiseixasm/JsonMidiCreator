@@ -1216,6 +1216,7 @@ class Unison(Element):
         return self
 
 
+
 class Rest(Element):
     """`Element -> Rest`
 
@@ -3030,6 +3031,7 @@ class Broken(Triplet):
     def get_element_components(self) -> list[Note]:
         """Returns the elements directly, NO decoupling guaranteed (no copy)"""
         broken_triplet: list[Element] = super().get_element_components()
+        broken_triplet[1] = Rest(broken_triplet[1])
         return broken_triplet
 
 

@@ -436,6 +436,7 @@ def test_note3_element():
 
 def test_broken_triplet():
     broken_triplet = Broken()
+    # broken_triplet >> Plot()
     element_components = broken_triplet.get_element_components()
     assert len(element_components) == 3
     assert element_components[1] == OperandType(Rest)
