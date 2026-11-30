@@ -434,6 +434,15 @@ def test_note3_element():
 # test_note3_element()
 
 
+def test_broken_triplet():
+    broken_triplet = Broken()
+    element_components = broken_triplet.get_element_components()
+    assert len(element_components) == 3
+    assert element_components[1] == OperandType(Rest)
+
+# test_broken_triplet()
+
+
 def test_note_position():
 
     note: Note = Note() # 1 beat length

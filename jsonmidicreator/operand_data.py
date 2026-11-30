@@ -319,6 +319,7 @@ class OperandType(Data):
         return isinstance(other, self._data)
 
 
+
 class AsIs(Data):
     """`Data -> AsIs`
 
@@ -343,6 +344,8 @@ class CompositionConvertible(Data):
     """
     pass
 
+
+
 class Gross(CompositionConvertible):
     """`Data -> CompositionConvertible -> Gross`
 
@@ -354,6 +357,8 @@ class Gross(CompositionConvertible):
     Convertible(0) : The amount of the convertible operand, like, Length or Duration.
     """
     pass
+
+
 
 class Net(CompositionConvertible):
     """`Data -> CompositionConvertible -> Net`
@@ -369,6 +374,7 @@ class Net(CompositionConvertible):
     pass
 
 
+
 class Masking(Data):
     """`Data -> Masking`
 
@@ -381,6 +387,8 @@ class Masking(Data):
     """
     pass
 
+
+
 class Select(Masking):
     """`Data -> Masking -> Select`
 
@@ -392,6 +400,8 @@ class Select(Masking):
     """
     pass
 
+
+
 class Mask(Masking):
     """`Data -> Masking -> Mask`
 
@@ -402,6 +412,8 @@ class Mask(Masking):
     Any : Conditions that needs to be matched in an And fashion in order to an item to be masked.
     """
     pass
+
+
 
 class Unmask(Masking):
     """`Data -> Masking -> Unmask`
@@ -488,6 +500,7 @@ class Field(Data):
                 self._data = ""
         return self # remains as an Inline operand
     
+
 
 class Token(Data):
     """`Data -> Token`
@@ -580,6 +593,7 @@ class Token(Data):
         return self # remains as an Inline operand
     
 
+
 class Inline(Data):
     """`Data -> Inline`
 
@@ -668,6 +682,7 @@ class Inline(Data):
         return self # remains as an Inline operand
 
 
+
 class Conditional(Data):
     """`Data -> Conditional`
 
@@ -679,6 +694,8 @@ class Conditional(Data):
     """
     def __init__(self, *parameters):
         super().__init__(parameters)
+
+
 
 class And(Conditional):
     """`Data -> Conditional -> And`
@@ -696,6 +713,8 @@ class And(Conditional):
             if not other == single_condition:
                 return False
         return True
+
+
 
 class Or(Conditional):
     """`Data -> Conditional -> Or`
@@ -717,6 +736,7 @@ class Or(Conditional):
         return True
 
 
+
 class Names(Data):
     """`Data -> Names`
 
@@ -728,6 +748,7 @@ class Names(Data):
     """
     def __init__(self, *parameters):
         super().__init__(parameters)    # Saves as a tuple
+
 
 
 class DataMany(Data):
@@ -743,6 +764,7 @@ class DataMany(Data):
         super().__init__(parameters)
 
 
+
 class Performers(DataMany):
     def reset(self, *parameters) -> 'Performers':
         super().reset(*parameters)
@@ -751,6 +773,8 @@ class Performers(DataMany):
                 if isinstance(single_operand, o.Operand):
                     single_operand.reset()
         return self
+
+
 
 class Elements(DataMany):
     """`Data -> DataMany -> Elements`
@@ -763,6 +787,8 @@ class Elements(DataMany):
     """
     pass
 
+
+
 class String(Data):
     """`Data -> String`
 
@@ -773,6 +799,7 @@ class String(Data):
             super().__init__(string)
         else:
             super().__init__()
+
 
 
 class Line(String):
@@ -853,6 +880,7 @@ class Line(String):
         return self # remains as an Inline operand
     
 
+
 class To(String):
     """`Data -> String -> To`
 
@@ -864,6 +892,7 @@ class To(String):
     """
     def __init__(self, to: str = "Device"):    # By default is "Device"
         super().__init__(to)
+
 
 
 class Name(String):
@@ -878,6 +907,7 @@ class Name(String):
     """
     def __init__(self, track_name: str = "Track 1"):    # By default is "Track 1"
         super().__init__(track_name)
+
 
 
 class Sample(String):
@@ -1055,6 +1085,7 @@ class Serialization(Data):
         return self._data / operand
 
 
+
 class Deserialize(Serialization):
     """`Data -> Serialization -> Deserialize`
 
@@ -1070,6 +1101,7 @@ class Deserialize(Serialization):
             operand_serialization: dict = serialization["content"]
             return o.deserialize(operand_serialization)  # Must convert to an Operand
         return None
+
 
 
 class Load(Serialization):
@@ -1094,6 +1126,7 @@ class Load(Serialization):
         if not isinstance(file_path, str):
             file_path = None
         return {} if file_path is None else c.loadJsonMidiCreator(file_path)
+
 
 
 class Device(Data):

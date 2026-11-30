@@ -2980,10 +2980,11 @@ class Duple(Rhythm):
         return [first_note, second_note]
 
 
+
 class Triplet(Rhythm):
     """`Element -> DeviceElement -> ChannelElement -> Note -> Rhythm -> Triplet`
 
-    A `Triplet` is the given Note split three times resulting in each single resulting note with a 1/3 of the original duration.
+    A `Triplet` is the given Note split three times resulting in each single note with a 1/3 of the original duration.
 
     Parameters
     ----------
@@ -3006,6 +3007,32 @@ class Triplet(Rhythm):
         third_note = Note(second_note)
         third_note._position_beats += second_note._duration_beats
         return [first_note, second_note, third_note]
+
+
+
+class Broken(Triplet):
+    """`Element -> DeviceElement -> ChannelElement -> Note -> Rhythm -> Triplet -> Broken`
+
+    With a `Broken` triplet, it won't play the second note (plays only the first and third notes) of the triplet.
+
+    Parameters
+    ----------
+    Velocity(100), int : Sets the velocity of the note being pressed.
+    Gate(1.0) : Sets the `Gate` as a ratio of Duration as the respective midi message from Note On to Note Off lag.
+    Tied(False) : Sets a `Note` as tied if set as `True`.
+    Pitch(settings) : As the name implies, sets the absolute Pitch of the `Note`, the `Pitch` operand itself add many functionalities, like, \
+        `Scale`, `Degree` and `KeySignature`.
+    Position(0), TimeValue, TimeUnit : The position on the staff in `Measures`.
+    Duration(Beats(1)), float, Fraction : The `Duration` is expressed as a Note Value, like, 1/4 or 1/16.
+    Channel(1) : The Midi channel where the midi message will be sent to.
+    Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
+    """
+    def get_element_components(self) -> list[Note]:
+        """Returns the elements directly, NO decoupling guaranteed (no copy)"""
+        broken_triplet: list[Element] = super().get_element_components()
+        return broken_triplet
+
+
 
 class Quadruplet(Rhythm):
     """`Element -> DeviceElement -> ChannelElement -> Note -> Rhythm -> Quadruplet`
@@ -3036,6 +3063,8 @@ class Quadruplet(Rhythm):
         fourth_note._position_beats += third_note._duration_beats
         return [first_note, second_note, third_note, fourth_note]
 
+
+
 class Galop(Rhythm):
     """`Element -> DeviceElement -> ChannelElement -> Note -> Rhythm -> Galop`
 
@@ -3063,6 +3092,8 @@ class Galop(Rhythm):
         third_note = Note(second_note)
         third_note._position_beats += second_note._duration_beats
         return [first_note, second_note, third_note]
+
+
 
 class ReversedGalop(Galop):
     """`Element -> DeviceElement -> ChannelElement -> Note -> Rhythm -> Galop -> ReversedGalop`
