@@ -1601,13 +1601,18 @@ class Clip(Composition):  # Just a container of Elements
         Allows the setting of a distinct `Clip` in the contained Elements for a transition process
         with a shallow `Clip`.
         """
+        source_clip: 'Clip' | None = None
         if owner_clip is None:
             for single_element in self._items:
+                source_clip = single_element._owner_clip
                 single_element._set_owner_clip(self)
         elif isinstance(owner_clip, Clip):
             self._time_signature << owner_clip._time_signature    # Does a parameters copy
             for single_element in self._items:
+                source_clip = single_element._owner_clip
                 single_element._set_owner_clip(owner_clip)
+        if source_clip is not None and source_clip is not self:
+            self._drum_kit.update(source_clip._drum_kit)
         return self
 
 
