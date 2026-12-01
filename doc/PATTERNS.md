@@ -113,3 +113,23 @@ clip * 4 << Channel(10) >> Plot()
 [♫ Download MIDI File](midi/Unexpected_Delete.mid)
 
 
+### Bounced Snare
+#### Code
+```py
+from jsonmidicreator import *
+
+settings << Tempo(136)
+
+clip = Clip(DrumKit("808"), Title("Bounced Snare"))
+clip << Line("t::Snare:70, :_4, :_8:110, ::80, :1/32:60, ::30")
+
+clip * 4 << Channel(10) >> Plot()
+```
+
+#### Plot
+![Bounced Snare](plot/Bounced_Snare.png)
+
+[♫ Download MIDI File](midi/Bounced_Snare.mid)
+
+
+
