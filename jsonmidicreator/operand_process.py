@@ -151,13 +151,16 @@ class Render(Process):
         # Rendering of the midi file
         match operand:
             case oc.Composition():
+                composition_length: ra.Length = operand % ra.Length()
+                composition_length_beats: int = composition_length % int()  # Always an integer
                 clocking = og.settings.getMidilistClocking()
+                midilist = operand.getMidilist()
                 beats_per_measure: int = operand._get_time_signature()._top
-                c.renderMidiFile(clocking, operand.getMidilist(), file_path, beats_per_measure)
+                c.renderMidiFile(composition_length_beats, clocking, midilist, file_path, beats_per_measure)
                 return operand
             case oe.Element():
                 clocking = og.settings.getMidilistClocking()
-                c.renderMidiFile(clocking, operand.getMidilist(), file_path)
+                c.renderMidiFile(0, clocking, operand.getMidilist(), file_path)
                 return operand
             case od.Line():
                 line_clip = oc.Clip(operand)

@@ -310,7 +310,7 @@ def interpolateTempo(left_tempo: dict[str, int], right_tempo: dict[str, int], ti
     return bpm_10 / 10.0
 
 
-def renderMidiFile(clocking: list[dict[str, int]], midilist: list[dict], filename="output.mid", beats_per_measure: int = 4):
+def renderMidiFile(length_beats: int, clocking: list[dict[str, int]], midilist: list[dict], filename="output.mid", beats_per_measure: int = 4):
     
     # Define ANSI escape codes for colors
     RED = "\033[91m"
@@ -501,7 +501,15 @@ def renderMidiFile(clocking: list[dict[str, int]], midilist: list[dict], filenam
                                 print(f"{RED}Error: Program Change Program with wrong values! ({event['program']})\033[0m")
                         else:
                             print(f"{RED}Error: Program Change Channel with wrong values! ({event['channel']})\033[0m")
-                            
+
+            # Makes sure the midi files plays in its total length
+            if length_beats > 0:
+                MyMIDI.addTempo(
+                    0,
+                    length_beats,
+                    clocking[-1]["bpm_10"] / 10.0
+                )
+
             with open(filename, "wb") as output_file:   # opened to write in binary mode
                 MyMIDI.writeFile(output_file)
 
