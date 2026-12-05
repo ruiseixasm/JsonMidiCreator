@@ -67,6 +67,7 @@ class Save(Process):
         self.filename = filename
         self.include_settings = include_settings
 
+
     def process(self, operand: o.T) -> o.T:
         if isinstance(operand, o.Operand):
             file_path: str = self.filename
@@ -95,6 +96,7 @@ class Export(Process):
     def __init__(self, filename: str | None = None):
         super().__init__()
         self.filename = filename
+
 
     def process(self, operand: o.T) -> o.T:
         match operand:
@@ -137,6 +139,7 @@ class Render(Process):
     def __init__(self, filename: str | None = None):
         super().__init__()
         self.filename = filename
+
 
     def process(self, operand: o.T) -> o.T:
         # filepath and filename
@@ -1789,6 +1792,7 @@ class Play(Process):
                 self.__rrshift__(line)
             case _:
                 return super().__rrshift__(operand)
+
     
     @staticmethod
     def play(operand: o.T, *parameters) -> o.T:
@@ -1809,6 +1813,7 @@ class Rec(Play):
     def __init__(self, loops: int = 1, verbose: bool = False, plot: bool = False, block: bool = False, talkie_delay_ms: int = 500):
         super().__init__(loops, verbose, plot, block, talkie_delay_ms)
         self._rec_transport = True  # Enables the transport control in Record mode
+
 
     @staticmethod
     def play(operand: o.T, *parameters) -> o.T:

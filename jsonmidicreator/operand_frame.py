@@ -57,12 +57,14 @@ class Frame(o.Operand):
         self._unmasked_elements: list[oe.Element] = []
         self._filtered_elements: list[oe.Element] = []
         self._root_frame: bool = True
-        
+
+
     # It has to include self, contrary to the Operand __next__ that excludes the self!!
     def __iter__(self):
         self._current_node: any = self    # Reset to the start node on new iteration
         return self
-    
+
+
     # It has to skip NON Frame Operand, contrary to the Operand __next__ that includes all operands!!
     def __next__(self):
         if self._current_node is None: raise StopIteration
@@ -72,19 +74,23 @@ class Frame(o.Operand):
             case _:         self._current_node = None
         return previous_node
 
+
     def copy(self, *parameters) -> Self:
         # Frame class IS a Read-only class
         return self
+
 
     def reset(self, *parameters) -> Self:
         super().reset()
         o.deep_reset(self._named_parameters)
         return self << parameters
+
     
     def restart(self, *parameters) -> Self:
         super().restart()
         o.deep_restart(self._named_parameters)
         return self << parameters
+
     
     def clear(self, *parameters) -> Self:
         # Frame class IS a Read-only class
@@ -315,6 +321,7 @@ class Input(LeftToRight):
     def __init__(self, input: any = None):
         super().__init__()
         self._named_parameters['input'] = input
+
 
     def frame(self, input: o.T) -> o.T:
         from . import operand_container as oc
@@ -920,39 +927,77 @@ class At(ClipFilter):
         return super()._update_filtered_elements(at_elements)
 
 
+class Parameterizable(ClipFilter):
+    """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> Parameterizable`
 
-class Odd(ClipFilter):
-    """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> Odd`
+    These represents ClipFilter that can take a parameter instead of the `Element` itself.
+
+    Args:
+        parameter (Any): Allows the use of an element parameter instead of its nth (index).
+
+    Examples
+    --------
+    Sets all Elements with Even Measures:
+    >>> clip << Even(Measure())**Velocity(65)
+    """
+    def __init__(self, parameter: Any = None):
+        super().__init__()
+        self._named_parameters['parameter'] = parameter
+
+
+
+class Odd(Parameterizable):
+    """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> Parameterizable -> Odd`
 
     An `Odd` only lets odd nth inputs to be passed to the next `Frame`.
 
-    Parameters
-    ----------
-    None : `Odd` doesn't have parameters to be set.
+    Args:
+        parameter (Any): Allows the use of an element parameter instead of its nth (index).
+
+    Examples
+    --------
+    Sets all Elements with Odd Measures:
+    >>> clip << Odd(Measure())**Velocity(65)
     """
     def _update_filtered_elements(self, filtered_elements: list['oe.Element']) -> Self:
-        odd_elements: list[oe.Element] = [
-            single_item for index, single_item in enumerate(filtered_elements)
-            if index % 2 == 0   # Odd is nth based
-        ]
+        if self._named_parameters['parameter'] is None:
+            odd_elements: list[oe.Element] = [
+                single_item for index, single_item in enumerate(filtered_elements)
+                if index % 2 == 0   # Odd is nth based
+            ]
+        else:
+            odd_elements: list[oe.Element] = [
+                single_item for index, single_item in enumerate(filtered_elements)
+                if single_item % self._named_parameters['parameter'] % int() % 2 == 0   # Odd is nth based
+            ]
         return super()._update_filtered_elements(odd_elements)
 
 
 
-class Even(ClipFilter):
-    """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> Even`
+class Even(Parameterizable):
+    """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> Parameterizable -> Even`
 
     An `Even` only lets even nth inputs to be passed to the next `Frame`.
 
-    Parameters
-    ----------
-    None : `Even` doesn't have parameters to be set.
+    Args:
+        parameter (Any): Allows the use of an element parameter instead of its nth (index).
+
+    Examples
+    --------
+    Sets all Elements with Even Measures:
+    >>> clip << Even(Measure())**Velocity(65)
     """
     def _update_filtered_elements(self, filtered_elements: list['oe.Element']) -> Self:
-        even_elements: list[oe.Element] = [
-            single_item for index, single_item in enumerate(filtered_elements)
-            if index % 2 == 1   # Even is nth based
-        ]
+        if self._named_parameters['parameter'] is None:
+            even_elements: list[oe.Element] = [
+                single_item for index, single_item in enumerate(filtered_elements)
+                if index % 2 == 1   # Odd is nth based
+            ]
+        else:
+            even_elements: list[oe.Element] = [
+                single_item for index, single_item in enumerate(filtered_elements)
+                if single_item % self._named_parameters['parameter'] % int() % 2 == 1   # Odd is nth based
+            ]
         return super()._update_filtered_elements(even_elements)
 
 

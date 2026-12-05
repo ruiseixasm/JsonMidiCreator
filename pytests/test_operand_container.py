@@ -1578,6 +1578,26 @@ def test_framed_tuple():
     assert all(note % Degree() == 3 for note in notes)
 
 
+def test_filter_elements():
+    four_measures = Note() * 4 * 4
+    odd_elements = ~four_measures << Odd()**Key("E")
+    # odd_elements >> Plot(title="Odd Elements")
+    for index, single_element in enumerate(odd_elements):
+        if index % 2 == 0:
+            assert single_element % Key() == "E"
+        else:
+            assert single_element % Key() == "C"
+            
+    odd_measures = ~four_measures << Odd(Measure())**Key("E")
+    # odd_measures >> Plot(title="Odd Measures")
+    for single_element in odd_measures:
+        measure: int = single_element % Measure() % int()
+        if measure % 2 == 0:
+            assert single_element % Key() == "E"
+        else:
+            assert single_element % Key() == "C"
+
+
 def test_clip_track():
     new_track_clip = Clip()
     assert isinstance(new_track_clip % Devices(), Devices)

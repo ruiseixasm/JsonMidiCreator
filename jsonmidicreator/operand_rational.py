@@ -389,6 +389,7 @@ class Negative(Rational):
     def __init__(self, *parameters):
         super().__init__(1, *parameters)
 
+
     def __mod__(self, operand: o.T) -> o.T:
         match operand:
             case Fraction():        return self._rational * -1
@@ -1694,6 +1695,7 @@ class Beats(TimeValue):
             case _:
                 super().__iadd__(operand)
         return self
+
     
     def __isub__(self, operand: any) -> Self:
         operand = self._tail_wrap(operand)    # Processes the tailed self operands if existent
@@ -1703,6 +1705,7 @@ class Beats(TimeValue):
             case _:
                 super().__isub__(operand)
         return self
+
     
     def __imul__(self, operand: any) -> Self:
         operand = self._tail_wrap(operand)    # Processes the tailed self operands if existent
@@ -1712,6 +1715,7 @@ class Beats(TimeValue):
             case _:
                 super().__imul__(operand)
         return self
+
     
     def __itruediv__(self, operand: any) -> Self:
         operand = self._tail_wrap(operand)    # Processes the tailed self operands if existent
@@ -1739,10 +1743,12 @@ class Steps(TimeValue):
         beats_per_step: Fraction = og.settings._quantization    # Quantization is in Beats ratio
         return self_time * beats_per_step
 
+
     def _convert_from_beats(self, beats: Fraction) -> Fraction:
         from . import operand_generic as og
         beats_per_step: Fraction = og.settings._quantization    # Quantization is in Beats ratio
         return beats / beats_per_step
+
 
     # Position round type: [...)
     def roundSteps(self) -> Self:
