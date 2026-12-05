@@ -1277,6 +1277,7 @@ class Rest(Element):
         return self_plotlist
 
 
+
 class Talkie(Element):
     """`Element -> Talkie`
 
@@ -1411,6 +1412,7 @@ class Talkie(Element):
         return self
 
 
+
 class TalkieRun(Talkie):
     """`Element -> Talkie -> TalkieRun`
 
@@ -1493,6 +1495,7 @@ class TalkieRun(Talkie):
         return self
 
 
+
 class TalkieGet(TalkieRun):
     """`Element -> Talkie -> TalkieRun -> TalkieGet`
 
@@ -1525,6 +1528,7 @@ class TalkieGet(TalkieRun):
             self_playlist[0]["message"]["m"] = 4    # get
 
         return self_playlist
+
 
 
 class TalkieSet(TalkieGet):
@@ -1649,6 +1653,7 @@ class DeviceElement(Element):
                     "duration":     self_duration       # beats
                 }
             ]
+
 
 
 class ChannelElement(DeviceElement):
@@ -1904,6 +1909,7 @@ class Trigger(ChannelElement):
                 return pitch
             return og.Pitch(pitch).get_absolute_pitch()
         return -1   # Not found
+
     
     def get_sample_id_0(self) -> int:
         if self._owner_clip is not None:
@@ -1913,6 +1919,7 @@ class Trigger(ChannelElement):
                     if sample_name.lower().find(lc_sample) != -1:
                         return index
         return -1   # Not found
+
     
     def set_sample_id_0(self, sample_id_0: int) -> Self:
         if self._owner_clip is not None:
@@ -1944,6 +1951,7 @@ class Trigger(ChannelElement):
             or self._velocity < 0 or self._velocity > 128 \
             or pitch < 0 or pitch > 128
 
+
     def pitch_centroid(self) -> int:
         return self.get_absolute_pitch()
 
@@ -1966,6 +1974,7 @@ class Trigger(ChannelElement):
             case _:
                 return super().__eq__(other)
 
+
     def __lt__(self, other: Any) -> bool:
         match other:
             case Note():
@@ -1979,6 +1988,7 @@ class Trigger(ChannelElement):
                 return super().__lt__(other)
             case _:
                 return super().__lt__(other)
+
     
     def __gt__(self, other: Any) -> bool:
         match other:
@@ -2300,17 +2310,21 @@ class Note(ChannelElement):
         self._pitch: og.Pitch       = og.Pitch()
         super().__init__(*parameters)
 
+
     def velocity(self, velocity: int = 100) -> Self:
         self._velocity = velocity
         return self
+
 
     def gate(self, gate: float = None) -> Self:
         self._gate = ra.Gate(gate)._rational
         return self
 
+
     def tied(self, tied: bool = True) -> Self:
         self._tied = tied
         return self
+
 
     def pitch(self, key: Optional[int] = 0, octave: Optional[int] = 4) -> Self:
         self._pitch << ou.Key(key) << ou.Octave(octave)
@@ -2330,12 +2344,15 @@ class Note(ChannelElement):
             or self._velocity < 0 or self._velocity > 128 \
             or pitch < 0 or pitch > 128
 
+
     def pitch_centroid(self) -> int:
         return self.get_absolute_pitch()
+
 
     def increase_pitch_centroid(self) -> Self:
         self._pitch += ou.Octave(1)
         return self
+
 
     def decrease_pitch_centroid(self) -> Self:
         self._pitch -= ou.Octave(1)
@@ -2391,6 +2408,7 @@ class Note(ChannelElement):
             case _:
                 return super().__eq__(other)
 
+
     def __lt__(self, other: Any) -> bool:
         match other:
             case Note():
@@ -2404,6 +2422,7 @@ class Note(ChannelElement):
                 return super().__lt__(other)
             case _:
                 return super().__lt__(other)
+
     
     def __gt__(self, other: Any) -> bool:
         match other:
@@ -2418,6 +2437,7 @@ class Note(ChannelElement):
                 return super().__gt__(other)
             case _:
                 return super().__gt__(other)
+
     
     def get_element_components(self) -> list['Note']:
         """Returns the elements directly, NO decoupling guaranteed (no copy)"""
@@ -2823,6 +2843,7 @@ class Cluster(Note):
             self._pitches = o.deserialize( serialization["parameters"]["pitches"] )
         return self
 
+
     def __lshift__(self, operand: any) -> Self:
         operand = self._tail_wrap(operand)    # Processes the tailed self operands if existent
         match operand:
@@ -2923,9 +2944,11 @@ class Rhythm(Note):
         elif position_beats < 0:
             return []
         for single_note in self.get_element_components():
-            self_plotlist.extend(single_note.getPlotlist(position_beats, self))
-        for plot_dict in self_plotlist:
-            plot_dict["self"] = self # Makes sure it's identified as `Rhythm`
+            self_plotlist.extend(single_note.getPlotlist(position_beats))
+        # Sets self as 'self'
+        for single_plot in self_plotlist:
+            for value in single_plot.values():
+                value["self"] = self
         return self_plotlist
 
 
@@ -3343,7 +3366,11 @@ class KeyScale(Note):
         elif position_beats < 0:
             return []
         for single_note in self.get_element_components():
-            self_plotlist.extend(single_note.getPlotlist(position_beats, self))
+            self_plotlist.extend(single_note.getPlotlist(position_beats))
+        # Sets self as 'self'
+        for single_plot in self_plotlist:
+            for value in single_plot.values():
+                value["self"] = self
         # Makes sure the self middle pitch os passed once and only once to the last dict to be added on top of it
         if self_plotlist:
             self_plotlist[-1]["note"]["middle_pitch"] = self.get_absolute_pitch()
@@ -3781,7 +3808,11 @@ class Tuplet(Note):
         elif position_beats < 0:
             return []
         for single_note in self.get_element_components():
-            self_plotlist.extend(single_note.getPlotlist(position_beats, self))
+            self_plotlist.extend(single_note.getPlotlist(position_beats))
+        # Sets self as 'self'
+        for single_plot in self_plotlist:
+            for value in single_plot.values():
+                value["self"] = self
         return self_plotlist
 
     
