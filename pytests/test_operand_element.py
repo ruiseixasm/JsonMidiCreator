@@ -283,6 +283,7 @@ def test_chord_mod():
     # Perform the operation
     chord = Chord("A") << Scale("minor") << Size("7th") << Duration(1/2)
     chord_string = chord % Degree()
+    # chord >> Plot()
 
     assert chord_string == "6"
 

@@ -3277,6 +3277,7 @@ class KeyScale(Note):
         for single_parameter in parameters: # Faster than passing a tuple
             self << single_parameter
 
+
     def inversion(self, inversion: int = 1) -> Self:
         self._inversion = inversion
         return self
@@ -3292,9 +3293,11 @@ class KeyScale(Note):
             return math.floor(total / count)
         return -1   # Out of scope pitch
 
+
     def increase_pitch_centroid(self) -> Self:
         self += ou.Inversion(1)
         return self
+
 
     def decrease_pitch_centroid(self) -> Self:
         self -= ou.Inversion(1)
@@ -3309,6 +3312,7 @@ class KeyScale(Note):
                     case _:                 return super().__mod__(operand)
             case ou.Inversion():    return ou.Inversion() << od.Pipe(self._inversion)
             case _:                 return super().__mod__(operand)
+
 
     def __eq__(self, other: Any) -> bool:
         match other:
