@@ -221,6 +221,7 @@ class Element(o.Operand):
     def crosses(self, position: 'ra.Position') -> bool:
         return position._rational > self._position_beats \
             and position._rational < self._position_beats + self._duration_beats
+
     
     def overlaps(self, other: Union['Element', 'og.Locus']) -> bool:
         return other._position_beats + other._duration_beats > self._position_beats \
@@ -2483,9 +2484,9 @@ class Note(ChannelElement):
     def getPlotlist(self, position_beats: Fraction | None = None) -> list[dict]:
         
         self_plotlist: list[dict] = []
-        component_notes: list[Note] = self.get_element_components()
+        component_elements: list[Element] = self.get_element_components()
 
-        for single_note in component_notes:
+        for single_note in component_elements:
 
             if single_note._duration_beats == 0:
                 continue    # Next note
@@ -2527,9 +2528,9 @@ class Note(ChannelElement):
         if not self._enabled: return []
 
         self_playlist: list[dict] = []
-        component_notes: list[Note] = self.get_element_components()
+        component_elements: list[Element] = self.get_element_components()
 
-        for single_note in component_notes:
+        for single_note in component_elements:
 
             absolute_position_beats: Fraction = Fraction(0)
             if position_beats is not None:
@@ -2582,9 +2583,9 @@ class Note(ChannelElement):
         if not self._enabled: return []
         
         self_midilist: list[dict] = []
-        component_notes: list[Note] = self.get_element_components()
+        component_elements: list[Element] = self.get_element_components()
 
-        for single_note in component_notes:
+        for single_note in component_elements:
 
             self_duration_beats: Fraction = single_note._duration_beats * single_note._gate
             self_duration: float = float(self_duration_beats)
@@ -2762,13 +2763,13 @@ class Cluster(Note):
         return self
 
 
-    def get_element_components(self) -> list[Note]:
+    def get_element_components(self) -> list[Element]:
         """Returns the elements directly, NO decoupling guaranteed (no copy)"""
-        cluster_notes: list[Note] = []
+        cluster_elements: list[Element] = []
         for pitch_parameter in self._pitches:
             single_note: Note = Note(self, pitch_parameter)  # Owned by same clip
-            cluster_notes.append( single_note )
-        return cluster_notes
+            cluster_elements.append( single_note )
+        return cluster_elements
 
 
     def checksum(self) -> int:
@@ -2968,6 +2969,7 @@ class Rhythm(Note):
         for single_note in self.get_element_components():
             self_midilist.extend(single_note.getMidilist(position_beats))
         return self_midilist
+
     
 
 class Duple(Rhythm):
@@ -2987,7 +2989,7 @@ class Duple(Rhythm):
     Channel(1) : The Midi channel where the midi message will be sent to.
     Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
     """
-    def get_element_components(self) -> list[Note]:
+    def get_element_components(self) -> list[Element]:
         """Returns the elements directly, NO decoupling guaranteed (no copy)"""
         first_note = Note(self)
         first_note._duration_beats /= 2
@@ -3014,7 +3016,7 @@ class Triplet(Rhythm):
     Channel(1) : The Midi channel where the midi message will be sent to.
     Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
     """
-    def get_element_components(self) -> list[Note]:
+    def get_element_components(self) -> list[Element]:
         """Returns the elements directly, NO decoupling guaranteed (no copy)"""
         first_note = Note(self)
         first_note._duration_beats /= 3
@@ -3043,7 +3045,7 @@ class Broken(Triplet):
     Channel(1) : The Midi channel where the midi message will be sent to.
     Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
     """
-    def get_element_components(self) -> list[Note]:
+    def get_element_components(self) -> list[Element]:
         """Returns the elements directly, NO decoupling guaranteed (no copy)"""
         broken_triplet: list[Element] = super().get_element_components()
         broken_triplet[1] = Rest(broken_triplet[1])
@@ -3068,7 +3070,7 @@ class Quadruplet(Rhythm):
     Channel(1) : The Midi channel where the midi message will be sent to.
     Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
     """
-    def get_element_components(self) -> list[Note]:
+    def get_element_components(self) -> list[Element]:
         """Returns the elements directly, NO decoupling guaranteed (no copy)"""
         first_note = Note(self)
         first_note._duration_beats /= 3
@@ -3099,7 +3101,7 @@ class Galop(Rhythm):
     Channel(1) : The Midi channel where the midi message will be sent to.
     Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
     """
-    def get_element_components(self) -> list[Note]:
+    def get_element_components(self) -> list[Element]:
         """Returns the elements directly, NO decoupling guaranteed (no copy)"""
         first_note = Note(self)
         first_note._duration_beats /= 2 # Converts to 1/8 alike
@@ -3129,7 +3131,7 @@ class ReversedGalop(Galop):
     Channel(1) : The Midi channel where the midi message will be sent to.
     Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
     """
-    def get_element_components(self) -> list[Note]:
+    def get_element_components(self) -> list[Element]:
         return reversed(super().get_element_components())
 
 
@@ -3151,7 +3153,7 @@ class Shuffle(Rhythm):
     Channel(1) : The Midi channel where the midi message will be sent to.
     Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
     """
-    def get_element_components(self) -> list[Note]:
+    def get_element_components(self) -> list[Element]:
         """Returns the elements directly, NO decoupling guaranteed (no copy)"""
         first_note = Note(self)
         # Converts to 1/8 dotted alike
@@ -3181,7 +3183,7 @@ class ReversedShuffle(Shuffle):
     Channel(1) : The Midi channel where the midi message will be sent to.
     Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
     """
-    def get_element_components(self) -> list[Note]:
+    def get_element_components(self) -> list[Element]:
         return reversed(super().get_element_components())
 
 
@@ -3204,7 +3206,7 @@ class Syncopate(Rhythm):
     Channel(1) : The Midi channel where the midi message will be sent to.
     Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
     """
-    def get_element_components(self) -> list[Note]:
+    def get_element_components(self) -> list[Element]:
         """Returns the elements directly, NO decoupling guaranteed (no copy)"""
         first_note = Note(self)
         first_note._duration_beats /= 4 # Converts to 1/16 alike
@@ -3234,7 +3236,7 @@ class Offset(Rhythm):
     Channel(1) : The Midi channel where the midi message will be sent to.
     Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
     """
-    def get_element_components(self) -> list[Note]:
+    def get_element_components(self) -> list[Element]:
         """Returns the elements directly, NO decoupling guaranteed (no copy)"""
         left_rest = Rest(self)
         left_rest._duration_beats /= 2 # Converts to 1/8 alike
@@ -3340,7 +3342,7 @@ class KeyScale(Note):
         return notes
 
 
-    def get_element_components(self) -> list[Note]:
+    def get_element_components(self) -> list[Element]:
         """Returns the elements directly, NO decoupling guaranteed (no copy)"""
         scale_notes: list[Note] = []
         active_scale: list[int] = self._pitch._scale
@@ -3585,7 +3587,7 @@ class Chord(KeyScale):
             case _:                 return super().__mod__(operand)
 
 
-    def get_element_components(self) -> list[Note]:
+    def get_element_components(self) -> list[Element]:
         """Returns the elements directly, NO decoupling guaranteed (no copy)"""
         chord_notes: list[Note] = []
         for key_i in range(self._size):        # 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, ...
@@ -3779,7 +3781,7 @@ class Tuplet(Note):
             case _:                 return super().__mod__(operand)
 
 
-    def get_element_components(self) -> list[Note]:
+    def get_element_components(self) -> list[Element]:
         """Returns the elements directly, NO decoupling guaranteed (no copy)"""
         retrigger_notes: list[Note] = []
         self_iteration: int = 0
