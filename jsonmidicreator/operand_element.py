@@ -342,8 +342,7 @@ class Element(o.Operand):
         }
 
 
-    def getPlotlist(self, position_beats: Fraction | None = None,
-            derived_element: 'Element' = None) -> list[dict]:
+    def getPlotlist(self, position_beats: Fraction | None = None) -> list[dict]:
         return []
 
 
@@ -2046,8 +2045,7 @@ class Trigger(ChannelElement):
 
 
     # CREATION VS REPRESENTATION
-    def getPlotlist(self, position_beats: Fraction | None = None,
-            derived_note: 'Note' = None) -> list[dict]:
+    def getPlotlist(self, position_beats: Fraction | None = None) -> list[dict]:
         
         self_plotlist: list[dict] = []
 
@@ -2061,7 +2059,6 @@ class Trigger(ChannelElement):
                 position_on = position_beats + self._position_beats
 
             position_off: Fraction = position_on + self._duration_beats
-            self_to_plot: Note = self if derived_note is None else derived_note # Info to be represented
 
             sample_id: int = self.get_sample_id_0()
 
@@ -2076,7 +2073,7 @@ class Trigger(ChannelElement):
                             "channel": self._channel_0,
                             "enabled": self._enabled,
                             "masked": self._masked,
-                            "self": self_to_plot,
+                            "self": self,
                             "owner_clip": self._owner_clip
                         }
                     }
@@ -2486,8 +2483,7 @@ class Note(ChannelElement):
 
 
     # CREATION VS REPRESENTATION
-    def getPlotlist(self, position_beats: Fraction | None = None,
-            derived_note: 'Note' = None) -> list[dict]:
+    def getPlotlist(self, position_beats: Fraction | None = None) -> list[dict]:
         
         self_plotlist: list[dict] = []
         component_notes: list[Note] = self.get_element_components()
@@ -2506,7 +2502,6 @@ class Note(ChannelElement):
                 position_on = position_beats + single_note._position_beats
 
             position_off: Fraction = position_on + single_note._duration_beats
-            self_to_plot: Note = self if derived_note is None else derived_note # Info to be represented
 
             self_plotlist.append(
                 {
@@ -2523,7 +2518,7 @@ class Note(ChannelElement):
                         "channel": single_note._channel_0,
                         "enabled": single_note._enabled,
                         "masked": single_note._masked,
-                        "self": self_to_plot
+                        "self": self
                     }
                 }
             )
@@ -4065,8 +4060,7 @@ class ControlChange(Automatable):
         vectordict["value"] = self._value
         return vectordict
 
-    def getPlotlist(self, position_beats: Fraction | None = None,
-            derived_element: 'Element' = None) -> list[dict]:
+    def getPlotlist(self, position_beats: Fraction | None = None) -> list[dict]:
         
         if self.is_clipped():
             return []
@@ -4969,8 +4963,7 @@ class Aftertouch(Automatable):
             case _:                 return super().__mod__(operand)
 
 
-    def getPlotlist(self, position_beats: Fraction | None = None,
-            derived_element: 'Element' = None) -> list[dict]:
+    def getPlotlist(self, position_beats: Fraction | None = None) -> list[dict]:
         
         if self.is_clipped():
             return []
@@ -5374,8 +5367,7 @@ class PitchBend(Automatable):
         return vectordict
 
 
-    def getPlotlist(self, position_beats: Fraction | None = None,
-            derived_element: 'Element' = None) -> list[dict]:
+    def getPlotlist(self, position_beats: Fraction | None = None) -> list[dict]:
         
         if self.is_clipped():
             return []
