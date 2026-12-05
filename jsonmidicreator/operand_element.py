@@ -346,13 +346,11 @@ class Element(o.Operand):
         return []
 
 
-    def getPlaylist(self, position_beats: Fraction | None = None, devices_header = True,
-                    derived_element: 'Element' = None) -> list[dict]:
+    def getPlaylist(self, position_beats: Fraction | None = None, devices_header = True) -> list[dict]:
         return []
 
 
-    def getMidilist(self, position_beats: Fraction | None = None,
-                    derived_element: 'Element' = None) -> list:
+    def getMidilist(self, position_beats: Fraction | None = None) -> list:
         return []
 
 
@@ -1623,7 +1621,7 @@ class DeviceElement(Element):
     Duration(Beats(1)), float, Fraction : The `Duration` is expressed as a Note Value, like, 1/4 or 1/16.
     Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
     """
-    def getMidilist(self, position_beats: Fraction | None = None, derived_element: 'Element' = None) -> list:
+    def getMidilist(self, position_beats: Fraction | None = None) -> list:
         if not self._enabled: return []
 
         if not isinstance(position_beats, Fraction):
@@ -1769,8 +1767,7 @@ class ChannelElement(DeviceElement):
         return vectordict
 
 
-    def getMidilist(self, position_beats: Fraction | None = None,
-                    derived_element: 'Element' = None) -> list[dict]:
+    def getMidilist(self, position_beats: Fraction | None = None) -> list[dict]:
         if not self._enabled: return []
 
         if not isinstance(position_beats, Fraction):
