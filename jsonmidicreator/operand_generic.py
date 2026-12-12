@@ -2080,6 +2080,13 @@ class DrumKit(Generic):
         }
 
 
+    def get_name_by_id(self, id: int) -> str:
+        if id > 0:
+            id_0 = id - 1
+            return list(self._drum_kit.keys())[id_0]
+        return ""
+
+
     def get_pitch_by_name(self, name: str) -> int:
         lc_sample: str = name.strip().lower()
         if lc_sample != "":

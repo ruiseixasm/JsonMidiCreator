@@ -1850,7 +1850,7 @@ class Trigger(ChannelElement):
         self._velocity: int         = 100
         self._gate: Fraction        = Fraction(1)
         self._tied: bool            = False
-        self._sample: str           = "Kick"
+        self._sample: str | int     = "Kick"
         super().__init__()
         # Equivalent to one Step
         self._duration_beats = og.settings._quantization    # Quantization is a Beats value already
@@ -1908,13 +1908,29 @@ class Trigger(ChannelElement):
         return -1   # Not found
 
     
+    def get_sample_name(self) -> str:
+        match self._sample:
+            case int():
+                if self._owner_clip is not None:
+                    drum_kit = og.DrumKit(self._owner_clip._drum_kit)
+                    return drum_kit.get_name_by_id(self._sample)
+                return self._sample - 1
+            case str():
+                return self._sample
+        return ""   # Not found
+
+    
     def get_sample_id_0(self) -> int:
-        if self._owner_clip is not None:
-            lc_sample: str = self._sample.strip().lower()
-            if lc_sample != "":
-                for index, sample_name in enumerate(self._owner_clip._drum_kit.keys()):
-                    if sample_name.lower().find(lc_sample) != -1:
-                        return index
+        match self._sample:
+            case int():
+                return self._sample - 1
+            case str():
+                if self._owner_clip is not None:
+                    lc_sample: str = self._sample.strip().lower()
+                    if lc_sample != "":
+                        for index, sample_name in enumerate(self._owner_clip._drum_kit.keys()):
+                            if sample_name.lower().find(lc_sample) != -1:
+                                return index
         return -1   # Not found
 
     
@@ -2028,7 +2044,7 @@ class Trigger(ChannelElement):
             case ra.Gate():         return ra.Gate() << od.Pipe(self._gate)
             case ou.Tied():         return ou.Tied() << od.Pipe( self._tied )
             case od.Sample():       return operand.copy() << self._sample
-            case str():             return self._sample
+            case str():             return self.get_sample_name()
             case int():             return self.get_sample_id_0() + 1
             case ou.PitchCentroid():
                 return ou.PitchCentroid(self.pitch_centroid())
@@ -2214,8 +2230,7 @@ class Trigger(ChannelElement):
                     self._sample = operand
             case int():
                 if operand > 0:
-                    sample_id_0 = operand - 1
-                    self.set_sample_id_0(sample_id_0)
+                    self._sample = operand
                 else:
                     self._sample = ""
             case _:
