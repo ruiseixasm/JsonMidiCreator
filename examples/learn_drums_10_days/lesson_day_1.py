@@ -29,8 +29,6 @@ money_beat += Line("t:_4:Snare, :_12")
 money_beat += Trigger(1/8, 3) * 8   # In a Trigger an integer is the Sample id and NOT the octave like in a Note
 money_beat *= 2
 
-
-ride_groove = ~money_beat << Equal(3)**Keep()
-ride_groove >> Plot()
-
+# Simple replacement on the 2nd Measure (0 based)
+ride_groove = ~money_beat << Equal(3, Measure(1))**4
 
