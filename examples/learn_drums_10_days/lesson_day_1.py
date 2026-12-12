@@ -32,3 +32,6 @@ money_beat *= 2
 # Simple replacement on the 2nd Measure (0 based)
 ride_groove = ~money_beat << Equal(3, Measure(1))**4
 
+# The first `* 1` makes it a Clip instead of a single Element
+crash_transitioning = ride_groove + Trigger(8) * 1 * 2
+
