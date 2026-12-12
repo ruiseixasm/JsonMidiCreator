@@ -1177,11 +1177,11 @@ class Selecting(ClipFilter):
 class BasicComparison(ClipFilter):
     """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> BasicComparison`
 
-    A `BasicComparison` checks if the input verifies the comparison wit `other` before being passed to the next `Frame`.
+    A `BasicComparison` checks if the input verifies the comparison with each `other` before being passed to the next `Frame`.
 
     Parameters
     ----------
-    Any(None) : The `other` operand the input item will be compared with.
+    Any(None) : The `other` operand the input item will be compared with where all must be validated as true.
     """
     def _set_inside_clip(self, clip: 'Clip') -> Self:
         for other in self._parameters:
