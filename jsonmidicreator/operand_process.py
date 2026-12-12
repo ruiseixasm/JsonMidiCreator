@@ -1709,6 +1709,7 @@ class Play(Process):
     Plays an `Element` or a `Composition` straight on into the `JsonMidiPlayer` program.
 
     Args:
+        loops (int): The amount of loops for the playing, the default is 1.
         verbose (bool): Defines the `verbose` mode of the playing.
         plot (bool): Plots a chart before playing it.
         block (bool): Blocks the Plot until is closed and then plays the plotted content.
