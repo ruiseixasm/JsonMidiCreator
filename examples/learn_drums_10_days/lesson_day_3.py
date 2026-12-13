@@ -32,9 +32,8 @@ four_on_the_floor << Steps(1)   # Just for looks, all triggers with a length of 
 four_on_the_floor *= 2
 
 # settings << Tempo(80)   # A more suitable tempo
-boom_boom_crack = ~four_on_the_floor << Either(1, 2)**Delete()
+boom_boom_crack = ~four_on_the_floor << Equal(1)**Delete()
 boom_boom_crack += Trigger(1, 1/8) * 8 * 2 << Odd(Beat())**Keep()
-boom_boom_crack += Trigger(2, 1/4) * 4 * 2 + Beat(1) << Even(Beat())**Keep()
 boom_boom_crack << Equal(3, Step(0))**Delete() << Equal(3, Measure(1))**4
 boom_boom_crack += Trigger(8) * 1 * 2 # The loud Crash
 boom_boom_crack << Steps(1)
