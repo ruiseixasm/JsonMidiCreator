@@ -30,8 +30,8 @@ money_beat += Trigger(1/8, 3) * 8   # In a Trigger an integer is the Sample id a
 money_beat *= 2
 
 # Simple replacement on the 2nd Measure (0 based)
-ride_groove = ~money_beat << Equal(3, Measure(1))**4
+ride_groove = ~money_beat << Equal(3, Measure(1))**4 << Name("Ride Groove")
 
 # The first `* 1` makes it a Clip instead of a single Element
-crash_transitioning = ride_groove + Trigger(8) * 1 * 2
+crash_transitioning = ride_groove + Trigger(8) * 1 * 2 << Name("Crash Transitioning")
 
