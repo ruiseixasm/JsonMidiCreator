@@ -1040,8 +1040,8 @@ class Each(Every):
     Args:
         index (int): The index input, as in each 3 index in each `Measure`.
     """
-    def __init__(self, *nths):
-        super().__init__(*nths)
+    def __init__(self, *indexes):
+        super().__init__(*indexes)
         self._named_parameters['nths'] = tuple([
             index + 1 for index in self._named_parameters['nths']
         ])
