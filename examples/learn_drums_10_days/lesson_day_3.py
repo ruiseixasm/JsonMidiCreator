@@ -25,10 +25,18 @@ settings << Tempo(73) << Device("Digitakt")
 
 four_on_the_floor = Clip(digitakt_drum_kit, Name("Four-on-the-Floor"))
 # This pattern is repetitive in a cyclic way, meaning it's ideal to use formulas instead of lines
-four_on_the_floor += Trigger(1, 1/4) * 4    # Four on the floor for some reason... 4
+four_on_the_floor += Trigger(1, 1/4) * 4   # Four on the floor for some reason... 4
 four_on_the_floor += Trigger(2, 1/2) * 2 + Beat(1)  # Sample id 2 means the Track 2 on the Digitakt
 four_on_the_floor += Trigger(3, 1/8) * 8   # Hi-Hat is being triggered on 3 (TOM)
 four_on_the_floor << Steps(1)   # Just for looks, all triggers with a length of a single Step (plural for duration)
 four_on_the_floor *= 2
 
+# settings << Tempo(80)   # A more suitable tempo
+will_rock_you = ~four_on_the_floor << Either(1, 2)**Delete()
+will_rock_you += Trigger(1, 1/8) * 8 * 2 << Odd(Beat())**Keep()
+will_rock_you += Trigger(2, 1/4) * 4 * 2 + Beat(1) << Even(Beat())**Keep()
+will_rock_you << Equal(3, Step(0))**Delete() << Equal(3, Measure(1))**4
+will_rock_you += Trigger(8) * 1 * 2 # The loud Crash
+will_rock_you << Steps(1)
+# Already 2 Measures long
 
