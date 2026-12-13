@@ -1011,25 +1011,22 @@ class Every(ClipFilter):
     Args:
         nth (int): The nth input, as in every 4th in each `Measure`.
     """
-    def __init__(self, nth: int = 4):
+    def __init__(self, *nths):
         super().__init__()
-        self._named_parameters['nths'] = nth
-
+        self._named_parameters['nths'] = nths
 
     def _update_filtered_elements(self, filtered_elements: list['oe.Element']) -> Self:
-        from . import operand_container as oc
         nth_elements: list[oe.Element] = []
-        if self._named_parameters['nths'] > 0:
-            nth: int = 0
-            previous_measure: int | None = None
-            for single_element in filtered_elements:
-                present_measure: int = single_element % ra.Measure() % int()
-                if previous_measure is None or previous_measure < present_measure:
-                    nth = 0   # Resets the nth counter
-                nth += 1
-                if nth == self._named_parameters['nths']:
-                    nth_elements.append(single_element)
-                previous_measure = present_measure
+        nth: int = 0
+        previous_measure: int | None = None
+        for single_element in filtered_elements:
+            present_measure: int = single_element % ra.Measure() % int()
+            if previous_measure is None or previous_measure < present_measure:
+                nth = 0   # Resets the nth counter
+            nth += 1
+            if nth in self._named_parameters['nths']:
+                nth_elements.append(single_element)
+            previous_measure = present_measure
         return super()._update_filtered_elements(nth_elements)
     
 
@@ -1043,9 +1040,11 @@ class Each(Every):
     Args:
         index (int): The index input, as in each 3 index in each `Measure`.
     """
-    def __init__(self, index: int = 3):
-        nth: int = index + 1
-        super().__init__(nth)
+    def __init__(self, *nths):
+        super().__init__(*nths)
+        self._named_parameters['nths'] = tuple([
+            index + 1 for index in self._named_parameters['nths']
+        ])
 
 
 
