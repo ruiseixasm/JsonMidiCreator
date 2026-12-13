@@ -26,8 +26,8 @@ digitakt_drum_kit: dict[str, int] = {
 boom_boom_crack = Clip(digitakt_drum_kit, Name("Boom Boom Crack"))
 boom_boom_crack += Line("t::Kick, :_2, :_8, :_10")
 boom_boom_crack += Line("t:_4:Snare, :_12") # No change here
-boom_boom_crack += Trigger(1/8, 3) * 8   # Snare is being triggered on 3 (TOM)
+boom_boom_crack += Trigger(1/8, 3) * 8   # Hi-Hat is being triggered on 3 (TOM)
 boom_boom_crack += Trigger(8)
-boom_boom_crack << Equal(3)**First()**Delete()  # Removes the first Snare (3)
+boom_boom_crack << Equal(3)**First()**Delete()  # Removes the first Hi-Hat (3)
 boom_boom_crack *= 2
 
