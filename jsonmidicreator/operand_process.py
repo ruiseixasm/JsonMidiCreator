@@ -729,7 +729,7 @@ class Plot(Process):
                 drum_kit = trigger_plotlist[0]["owner_clip"]._drum_kit
                 drum_kit_len: int = len(drum_kit)
 
-            # Set MIDI channel ticks with Middle C in bold
+            # Set Sample names ticks with Rest in the bottom
             self._ax.set_yticks(range(max(17, drum_kit_len + 1)))  # Needs to accommodate all labels, so, it's 17
             self._ax.tick_params(axis='y', which='both', length=0)
 
@@ -753,7 +753,7 @@ class Plot(Process):
                 f"Measure = {int(x / beats_per_measure)}, "
                 f"Beat = {int(x % beats_per_measure)}, "
                 f"Step = {int(x / beats_per_measure * steps_per_measure % steps_per_measure)}, "
-                f"Channel = {round(y)}"
+                f"Sample = {y_labels[round(y)]}"
             )
 
             # Shade Odd Samples (1 based) VERTICAL AXIS
