@@ -1005,11 +1005,11 @@ class Even(Parameterizable):
 class Every(ClipFilter):
     """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> Every`
 
-    An `Every` only lets every other nth inputs to be passed to the next `Frame`
+    An `Every` only lets every nth inputs to be passed to the next `Frame`
     for each given `Measure`.
 
     Args:
-        nth (int): The nth input, as in every other 2nd or 4th in each `Measure`.
+        nth (int): The nth input, as in every 4th in each `Measure`.
     """
     def __init__(self, nth: int = 4):
         super().__init__()
@@ -1022,16 +1022,14 @@ class Every(ClipFilter):
         if self._named_parameters['nths'] > 0:
             nth: int = 0
             previous_measure: int | None = None
-            for single_item in filtered_elements:
-                if isinstance(single_item, (oe.Element, oc.Composition)):
-                    present_measure: ra.Measure = single_item % ra.Measure()
-                    if isinstance(present_measure, ra.Measure):
-                        if previous_measure is None or previous_measure < present_measure:
-                            nth = 0   # Resets the nth counter
-                        nth += 1
-                        if nth % self._named_parameters['nths'] == 0:
-                            nth_elements.append(single_item)
-                        previous_measure = present_measure
+            for single_element in filtered_elements:
+                present_measure: int = single_element % ra.Measure() % int()
+                if previous_measure is None or previous_measure < present_measure:
+                    nth = 0   # Resets the nth counter
+                nth += 1
+                if nth == self._named_parameters['nths']:
+                    nth_elements.append(single_element)
+                previous_measure = present_measure
         return super()._update_filtered_elements(nth_elements)
     
 
@@ -1043,9 +1041,9 @@ class Each(Every):
     for each given `Measure`. This is 0-based while `Every` is 1-based.
 
     Args:
-        index (int): The index input, as in each 0 or 2 index in each `Measure`.
+        index (int): The index input, as in each 3 index in each `Measure`.
     """
-    def __init__(self, index: int = 0):
+    def __init__(self, index: int = 3):
         nth: int = index + 1
         super().__init__(nth)
 
