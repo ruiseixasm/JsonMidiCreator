@@ -1822,12 +1822,12 @@ class Trigger(ChannelElement):
 
     A `Trigger` element is to be used in conjugation with a `DrumKit` resulting in a Midi note message on the given pitch.
 
-    The applicable fields(:) for each token(,) in a `Line`, like in `":1/8:Kick, n_9:1/8::75"`:
+    The applicable fields(:) for each token(,) in a `Line`, like in `"t:1/8:Kick, _9:1/8::75"`:
 
         +-------+-----------+----------------------------------------------------------------------------------+
         | Field | Parameter | Parameter Values                                                                 |
         +-------+-----------+----------------------------------------------------------------------------------+
-        | 0     | 0         | Tag: "n" (optional)                                                              |
+        | 0     | 0         | Tag: "t"                                                              |
         |       | 1         | Channel: int(channel)                                                            |
         | 1     | 0         | Duration: int(steps), float(note_value), "d" Dotted, "m" Measures, "b" Beats     |
         |       | n         | Position: int(step), float(measures), "M" Measure, "B" Beat                      |
