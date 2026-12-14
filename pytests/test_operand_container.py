@@ -60,6 +60,7 @@ def test_staff_parameters():
 
 # test_staff_parameters()
 
+
 def test_container_content():
 
     container = Container(["String"])
@@ -1213,20 +1214,21 @@ def test_part_operations():
     clip_1: Clip = Clip([ControlChange()])
     clip_2: Clip = Clip([Note()])
 
-    part_1: Section = Section(clip_1, clip_2)
-    part_2: Section = Section(clip_2, clip_1)
+    section_1: Section = Section(clip_1, clip_2)
+    section_2: Section = Section(clip_2, clip_1)
 
-    assert part_1.len() == 2
-    assert part_2.len() == 2
+    # section_1 >> Plot()
+    assert section_1.len() == 2
+    assert section_2.len() == 2
 
-    assert (part_1 + clip_2).len() == 3
-    assert (part_1 - part_1[1]).len() == 1
-    assert (part_1 + part_2).len() == 2 # Becomes a Part!
+    assert (section_1 + clip_2).len() == 3
+    assert (section_1 - section_1[1]).len() == 1
+    assert (section_1 + section_2).len() == 2 # Becomes a Part!
 
     # Becomes a Part of two Clips due to * operator
-    assert (part_1 * clip_2).len() == 3
-    part_1 *= clip_2
-    assert part_1.len() == 3
+    assert (section_1 * clip_2).len() == 3
+    section_1 *= clip_2
+    assert section_1.len() == 3
 
 # test_part_operations()
 

@@ -319,13 +319,11 @@ class Plot(Process):
             f"{self.title} - " if self.title else ""
         ) + composition.__class__.__name__
 
-        if isinstance(composition, oc.Section):
-            measure_position: int = int(
-                composition._position_beats / beats_per_measure
-            )
-            chart_title += f"({measure_position}) - "
-        else:
+        if isinstance(composition, oc.Part):
             chart_title += " - "
+        else:
+            position_beat: int = int(composition._position_beats)
+            chart_title += f" at {position_beat} Beats - "
 
         if isinstance(composition, oc.Clip) and composition.is_masked():
             chart_title += "Masked - "
