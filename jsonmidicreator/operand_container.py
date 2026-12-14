@@ -3170,8 +3170,11 @@ class Section(Composition):
 
             case ra.Position() | ra.TimeValue() | ra.TimeUnit():
                 self._position_beats = operand % ra.Position(self) % Fraction()
-            case Clip() | oe.Element():
-                return self.__iadd__(operand)
+            case oe.Element():
+                for item in self._items:
+                    item << operand
+            case Clip():
+                self << [operand]
             case list():
                 if all(isinstance(item, Clip) for item in operand):
                     self._items = o.deep_copy(operand)
@@ -3599,6 +3602,7 @@ class Part(Composition):
             play_list.extend(single_section.getPlaylist(True))
         return play_list
 
+
     def getMidilist(self) -> list[dict]:
         """
         Returns the midilist for a given Position.
@@ -3613,6 +3617,7 @@ class Part(Composition):
         for single_section in self:
             midi_list.extend(single_section.getMidilist(True))
         return midi_list
+
 
     def getSerialization(self) -> dict:
         """
@@ -3650,6 +3655,7 @@ class Part(Composition):
                 self._set_owner_part()
         return self
 
+
     def __lshift__(self, operand: any) -> Self:
         match operand:
             case Part():
@@ -3670,9 +3676,11 @@ class Part(Composition):
                     case _:
                         super().__lshift__(operand)
 
-            case Section() | Clip() | oe.Element():
-                self += operand
-
+            case Clip() | oe.Element():
+                for item in self._items:
+                    item << operand
+            case Section():
+                self << [operand]
             case list():
                 if all(isinstance(item, Section) for item in operand):
                     self._items = o.deep_copy(operand)

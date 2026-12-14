@@ -737,7 +737,7 @@ def test_mul_element():
 def test_mul_section():
     first_clip = Note() * 1 << Measures(1)
     second_clip = ~first_clip
-    first_section = Section(first_clip)
+    first_section = Section([first_clip])
     second_section = ~first_section
     stacked_section = first_section * second_clip
     assert stacked_section % Length() == Beats(4) * 2
@@ -1214,8 +1214,8 @@ def test_part_operations():
     clip_1: Clip = Clip([ControlChange()])
     clip_2: Clip = Clip([Note()])
 
-    section_1: Section = Section(clip_1, clip_2)
-    section_2: Section = Section(clip_2, clip_1)
+    section_1: Section = Section([clip_1, clip_2])
+    section_2: Section = Section([clip_2, clip_1])
 
     # section_1 >> Plot()
     assert section_1.len() == 2
@@ -1276,8 +1276,8 @@ def test_part_position():
     note_clip_120 = Note() * 1
     note_clip_60 = note_clip_120 * 1 * Duration(2.0)  # Twice the duration
 
-    part_120 = Section(note_clip_120) << Measures(2)
-    part_60 = Section(note_clip_60)
+    part_120 = Section([note_clip_120]) << Measures(2)
+    part_60 = Section([note_clip_60])
 
     assert part_120 % Position() != part_60 % Position()
     part_60 << Measures(2)
@@ -1352,11 +1352,11 @@ def test_checksum():
     four_notes = Note() * 4
     assert four_notes.checksum() != 0
 
-    part_notes = Section(four_notes)
+    part_notes = Section([four_notes])
     assert part_notes.checksum() != 0
     assert part_notes.checksum() == four_notes.checksum()
 
-    song_notes = Part(part_notes)
+    song_notes = Part([part_notes])
     assert song_notes.checksum() != 0
     assert song_notes.checksum() == part_notes.checksum()
 
