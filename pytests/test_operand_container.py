@@ -370,23 +370,23 @@ def test_rshift_container():
     # Beat sets Position while Beats set Duration
     note_clip = Clip() + Note() + Note("E") << Iterate()**Beat() # A single Measure clip long!
     note_clip % Length() % float() >> Print()
-    clip_part = Section() + note_clip
-    assert clip_part % Position() == Beats(0)
+    clip_section = Section() + note_clip
+    assert clip_section % Position() == Beats(0)
 
-    clip_part *= note_clip  # Moves to the next Measure
-    assert clip_part.len() == 2
+    clip_section *= note_clip  # Moves to the next Measure
+    assert clip_section.len() == 2
 
     # Occupies two Measures
-    assert clip_part[0] % Position() == Measures(0)
-    assert clip_part[0] % Position() == Measures(0)
-    assert clip_part[0][0] % Position() == Beats(0)
-    assert clip_part[0][1] % Position() == Beats(1)
-    assert clip_part[1] % Position() == Measures(1)
-    assert clip_part[1] % Position() == Measures(1)
-    assert clip_part[1][0] % Position() == Beats(0)
-    assert clip_part[1][1] % Position() == Beats(1)
+    assert clip_section[0] % Position() == Measures(0)
+    assert clip_section[0] % Position() == Measures(0)
+    assert clip_section[0][0] % Position() == Beats(0)
+    assert clip_section[0][1] % Position() == Beats(1)
+    assert clip_section[1] % Position() == Measures(1)
+    assert clip_section[1] % Position() == Measures(1)
+    assert clip_section[1][0] % Position() == Beats(0)
+    assert clip_section[1][1] % Position() == Beats(1)
 
-    new_song = clip_part * clip_part
+    new_song = clip_section * clip_section
     assert new_song.len() == 2
     print(f"new_song[1][0] % Position(): {new_song[1] % Position() % str()}")
     assert new_song[0] % Position() == Measures(0) + Beats(0)
@@ -402,14 +402,14 @@ def test_rshift_container():
 
 
     # Part testing ###################################################
-    part_song = Part(clip_part) # Works as a copy
+    part_song = Part(clip_section) # Works as a copy
     assert part_song.len() == 1
     assert part_song[0] % Position() == Measures(0) + Beats(0)
     assert part_song._test_owner_part()
 
     print(f"Has Part Length: {part_song.__mod__(od.Pipe( Length() )) is not None}")
     print(f"Length['part_song']: {part_song % Length() % float()}")
-    part_song *= clip_part
+    part_song *= clip_section
     assert part_song.len() == 2
     
     print(f"Length[0]: {part_song[0] % Length() % float()}")

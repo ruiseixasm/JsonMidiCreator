@@ -3174,7 +3174,7 @@ class Section(Composition):
                 for item in self._items:
                     item << operand
             case Clip():
-                self << [operand]
+                self._items = [o.deep_copy(operand)]
             case list():
                 if all(isinstance(item, Clip) for item in operand):
                     self._items = o.deep_copy(operand)
@@ -3680,7 +3680,8 @@ class Part(Composition):
                 for item in self._items:
                     item << operand
             case Section():
-                self << [operand]
+                self._items = [o.deep_copy(operand)]
+                self._set_owner_part()
             case list():
                 if all(isinstance(item, Section) for item in operand):
                     self._items = o.deep_copy(operand)
