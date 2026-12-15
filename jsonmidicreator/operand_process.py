@@ -793,17 +793,17 @@ class Plot(Process):
                     edge_color = 'white'
                     color_alpha = 0.25
                     
-                self._ax.barh(y = single_trigger["sample_id"] + 1, width = float(single_trigger["position_off"] - single_trigger["position_on"]), left = float(single_trigger["position_on"]), 
+                self._ax.barh(y = single_trigger["sample_id"], width = float(single_trigger["position_off"] - single_trigger["position_on"]), left = float(single_trigger["position_on"]), 
                         height=0.3, color=channel_color, hatch=bar_hatch, edgecolor=edge_color, linewidth=1.0, linestyle=line_style, alpha=color_alpha)
 
                 if single_trigger["self"]._tied:
-                    self._ax.text(float(single_trigger["position_on"]), single_trigger["sample_id"] + 1, " Tied", ha='left', va='bottom', fontsize=4,
+                    self._ax.text(float(single_trigger["position_on"]), single_trigger["sample_id"], " Tied", ha='left', va='bottom', fontsize=4,
                         color='black',  # Outline color
                         path_effects=[patheffects.withStroke(linewidth=1.0, foreground=channel_color)],
                         alpha=color_alpha)
 
                 if trigger_channel_0 not in printed_channel_number:
-                    y_pos: int = single_trigger["sample_id"] + 1 + 0.2
+                    y_pos: int = single_trigger["sample_id"] + 0.2
                     x_pos = (float(single_trigger["position_on"]) + float(single_trigger["position_off"])) / 2
                     self._ax.text(x_pos, y_pos, trigger_channel_0 + 1, ha='center', va='bottom', fontsize=8,
                         color='black',  # Outline color
@@ -1164,16 +1164,16 @@ class Plot(Process):
                         return self
                 else:
                     # Sort by Pitch instead
-                    plotting_sample_id: int = round(event.ydata - 1)
+                    plotting_sample_id: int = round(event.ydata)
                     matching_trigger: oe.Trigger = [
                         single_trigger for single_trigger in at_position_audible
-                        if single_trigger.get_sample_id_0() == plotting_sample_id
+                        if single_trigger.get_sample_id() == plotting_sample_id
                     ]
                     if matching_trigger:
                         matching_trigger[0]._position_beats = Fraction(0)
                         at_position_audible = matching_trigger
                     else:
-                        at_position_audible.sort(key=lambda trigger:trigger.get_sample_id_0())
+                        at_position_audible.sort(key=lambda trigger:trigger.get_sample_id())
                         minimum_position: Fraction = None
                         for single_trigger in at_position_audible:
                             if minimum_position is None:

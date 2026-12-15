@@ -856,10 +856,15 @@ def test_trigger_degrees():
     clip += Trigger("Snare") * 16 % OnBeat()**Even()
     clip += Trigger("Closed") * 16 % Odd()
     total_snare: int = (clip & "Snare") % int()
+    print(f"total_snare: {total_snare}")
     clip << Channel(10)
     clip_degree = clip + Equal("Closed")**First()**Degree(1)
     # clip_degree >> Plot()
+    total_degree: int = (clip_degree & "Snare") % int()
+    print(f"total_degree: {total_degree}")
     assert (clip_degree & "Snare") % int() == total_snare + 1
+
+# test_trigger_degrees()
 
 
 def test_element_multi():

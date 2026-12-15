@@ -28,3 +28,4 @@ pat_boone_debby_boone << Line("t:1/8:4, :, :, :, ::2, ::3, :1/16:2, :, :1/8:3")
 pat_boone_debby_boone << Equal(4)**Even()**Velocity(60)
 pat_boone_debby_boone *= 2
 
+pat_boone_debby_boone << [Trigger(0), Trigger(1)] >> Plot()

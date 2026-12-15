@@ -1905,7 +1905,7 @@ class Trigger(ChannelElement):
             if isinstance(pitch, int):
                 return pitch
             return og.Pitch(pitch).get_absolute_pitch()
-        return -1   # Not found
+        return -1   # Rest means no pitch
 
     
     def get_sample_name(self) -> str:
@@ -1914,41 +1914,42 @@ class Trigger(ChannelElement):
                 if self._owner_clip is not None:
                     drum_kit = og.DrumKit(self._owner_clip._drum_kit)
                     return drum_kit.get_name_by_id(self._sample)
-                return self._sample - 1
+                return "Rest"   # Rest by default
             case str():
                 return self._sample
-        return ""   # Not found
+        return "Rest"   # Rest by default
 
     
-    def get_sample_id_0(self) -> int:
+    def get_sample_id(self) -> int:
         match self._sample:
             case int():
-                return self._sample - 1
+                if self._sample > 0:
+                    return self._sample
             case str():
                 if self._owner_clip is not None:
                     lc_sample: str = self._sample.strip().lower()
                     if lc_sample != "":
                         for index, sample_name in enumerate(self._owner_clip._drum_kit.keys()):
                             if sample_name.lower().find(lc_sample) != -1:
-                                return index
-        return -1   # Not found
+                                return index + 1
+        return 0    # Considers a Rest
 
     
-    def set_sample_id_0(self, sample_id_0: int) -> Self:
+    def set_sample_id(self, sample_id: int) -> Self:
         if self._owner_clip is not None:
             for index, sample in enumerate(self._owner_clip._drum_kit.keys()):
-                if index == sample_id_0:
+                if index + 1 == sample_id:
                     self._sample = sample
                     break
         return self
 
     
-    def get_pitch_by_sample_id_0(self, sample_id_0: int) -> int:
+    def get_pitch_by_sample_id(self, sample_id: int) -> int:
         if self._owner_clip is not None:
             for index, sample_name in enumerate(self._owner_clip._drum_kit.keys()):
-                if index == sample_id_0:
+                if index + 1 == sample_id:
                     return self._owner_clip._drum_kit[sample_name]
-        return -1   # Not found
+        return 0    # Considers a Rest
         
 
     def checksum(self) -> int:
@@ -2045,7 +2046,7 @@ class Trigger(ChannelElement):
             case ou.Tied():         return ou.Tied() << od.Pipe( self._tied )
             case od.Sample():       return operand.copy() << self._sample
             case str():             return self.get_sample_name()
-            case int():             return self.get_sample_id_0() + 1
+            case int():             return self.get_sample_id()
             case ou.PitchCentroid():
                 return ou.PitchCentroid(self.pitch_centroid())
             case _:                 return super().__mod__(operand)
@@ -2071,27 +2072,24 @@ class Trigger(ChannelElement):
             position_on: Fraction = Fraction(0)
             if position_beats is not None:
                 position_on = position_beats + self._position_beats
-
             position_off: Fraction = position_on + self._duration_beats
+            sample_id: int = self.get_sample_id()
 
-            sample_id: int = self.get_sample_id_0()
-
-            if sample_id >= 0:
-                self_plotlist.append(
-                    {
-                        "trigger": {
-                            "position_on": position_on,
-                            "position_off": position_off,
-                            "sample_id": sample_id,
-                            "velocity": self._velocity,
-                            "channel": self._channel_0,
-                            "enabled": self._enabled,
-                            "masked": self._masked,
-                            "self": self,
-                            "owner_clip": self._owner_clip
-                        }
+            self_plotlist.append(
+                {
+                    "trigger": {
+                        "position_on": position_on,
+                        "position_off": position_off,
+                        "sample_id": sample_id,
+                        "velocity": self._velocity,
+                        "channel": self._channel_0,
+                        "enabled": self._enabled,
+                        "masked": self._masked,
+                        "self": self,
+                        "owner_clip": self._owner_clip
                     }
-                )
+                }
+            )
 
         return self_plotlist
 
@@ -2226,13 +2224,12 @@ class Trigger(ChannelElement):
             case str():
                 if ":" in operand:  # It's a Token
                     super().__lshift__(operand)
+                elif operand.strip().lower() == "Rest":
+                    self._sample = 0
                 else:
                     self._sample = operand
             case int():
-                if operand > 0:
-                    self._sample = operand
-                else:
-                    self._sample = ""
+                self._sample = operand
             case _:
                 super().__lshift__(operand)
         return self
@@ -2243,25 +2240,25 @@ class Trigger(ChannelElement):
         operand = self._tail_wrap(operand)    # Processes the tailed self operands if existent
         match operand:
             case int():
-                sample_id_0: int = self.get_sample_id_0()
-                sample_id_0 += operand
-                return self.set_sample_id_0(sample_id_0)
+                sample_id: int = self.get_sample_id()
+                sample_id += operand
+                return self.set_sample_id(sample_id)
             case ou.Semitone():
                 self += operand._unit
             case ou.Degree():
                 if self._owner_clip is not None:
                     degrees: int = operand._unit
-                    sample_id_0: int = self.get_sample_id_0()
-                    while degrees > 0 and sample_id_0 < 128:
-                        sample_id_0 +=1
-                        existing_samples: int = (self._owner_clip & sample_id_0 + 1).len()
+                    sample_id: int = self.get_sample_id()
+                    while degrees > 0 and sample_id < 129:
+                        sample_id += 1
+                        existing_samples: int = (self._owner_clip & sample_id).len()
                         if existing_samples: degrees -= 1
-                    while degrees < 0 and sample_id_0 >= 0:
-                        sample_id_0 -=1
-                        existing_samples: int = (self._owner_clip & sample_id_0 + 1).len()
+                    while degrees < 0 and sample_id > 0:
+                        sample_id -= 1
+                        existing_samples: int = (self._owner_clip & sample_id).len()
                         if existing_samples: degrees += 1
-                    if 0 <= sample_id_0 < 128:
-                        self.set_sample_id_0(sample_id_0)
+                    if 0 <= sample_id < 128:
+                        self.set_sample_id(sample_id)
                 return self
         return super().__iadd__(operand)
 
@@ -2270,9 +2267,9 @@ class Trigger(ChannelElement):
         operand = self._tail_wrap(operand)    # Processes the tailed self operands if existent
         match operand:
             case int():
-                sample_id_0: int = self.get_sample_id_0()
-                sample_id_0 -= operand
-                return self.set_sample_id_0(sample_id_0)
+                sample_id: int = self.get_sample_id()
+                sample_id -= operand
+                return self.set_sample_id(sample_id)
             case ou.Semitone():
                 self -= operand._unit
             case ou.Degree():
