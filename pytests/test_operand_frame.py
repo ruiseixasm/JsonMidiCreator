@@ -272,10 +272,10 @@ def test_first_selector():
     two_measures = four_notes * 2
     # two_measures >> Plot()
     assert two_measures % int() == 4 * 2
-    last_two_beats = two_measures % First(2, Beat())
+    first_two_beats = two_measures % First(2, Beat())
     # last_two_beats >> Plot()
-    print(f"last_two_beats % int(): {last_two_beats % int()}")
-    assert last_two_beats % int() == 2 * 2
+    print(f"first_two_beats % int(): {first_two_beats % int()}")
+    assert first_two_beats % int() == 2 * 2
 
 # test_first_selector()
 
@@ -286,6 +286,14 @@ def test_last_selector():
     two_notes = four_notes % Last(2)
     assert two_notes % int() == 2
     assert two_notes[0] == four_notes[2]
+
+    two_measures = four_notes * 2
+    # two_measures >> Plot()
+    assert two_measures % int() == 4 * 2
+    last_two_beats = two_measures % Last(2, Beat())
+    # last_two_beats >> Plot()
+    print(f"last_two_beats % int(): {last_two_beats % int()}")
+    assert last_two_beats % int() == 2 * 2
 
 # test_last_selector()
 
