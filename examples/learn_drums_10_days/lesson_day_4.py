@@ -40,6 +40,4 @@ tracks_on_the_right << Last(2, Measure())**Equal(6)**7
 pat_boone_debby_boone_2 = tracks_on_the_left + tracks_on_the_right
 pat_boone_debby_boone_2 << digitakt_drum_kit << Name("Pat Boone, Debby Boone 2")
 
-pat_boone_debby_boone_2 >> Plot()
-
 
