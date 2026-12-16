@@ -972,8 +972,9 @@ class First(Parameterizable):
         amount: int = self._named_parameters['amount']
         first_elements: list[oe.Element] = []
         if self._named_parameters['parameter'] is None:
+            first_elements = filtered_elements
             if len(filtered_elements) > amount:
-                first_elements = filtered_elements[:amount]
+                first_elements = first_elements[:amount]
         elif filtered_elements:
             parameters: list[Any] = []
             for single_element in filtered_elements:
@@ -1007,11 +1008,25 @@ class Last(Parameterizable):
 
 
     def _update_filtered_elements(self, filtered_elements: list['oe.Element']) -> Self:
-        amount_elements: int = self._named_parameters['amount']
-        last_elements: list[oe.Element] = filtered_elements
-        if len(filtered_elements) > amount_elements:
-            first_item: int = len(filtered_elements) - amount_elements
-            last_elements = filtered_elements[first_item:]
+        amount: int = self._named_parameters['amount']
+        last_elements: list[oe.Element] = []
+        if self._named_parameters['parameter'] is None:
+            last_elements = filtered_elements
+            if len(filtered_elements) > amount:
+                last_elements = last_elements[-amount:]
+        elif filtered_elements:
+            parameters: list[Any] = []
+            for single_element in filtered_elements:
+                single_parameter = single_element % self._named_parameters['parameter']
+                if single_parameter not in parameters:
+                    parameters.append(single_parameter)
+            parameters.sort()
+            if len(parameters) > amount:
+                parameters = parameters[-amount:]
+            for single_element in filtered_elements:
+                single_parameter = single_element % self._named_parameters['parameter']
+                if single_parameter in parameters:
+                    last_elements.append(single_element)
         return super()._update_filtered_elements(last_elements)
 
 
