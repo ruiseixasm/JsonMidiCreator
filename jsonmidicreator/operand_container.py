@@ -745,6 +745,7 @@ class Container(o.Operand):
         return self._delete_by_ids(excluded_item_ids)
 
 
+
 class Devices(Container):
     """`Container -> Devices`
 
@@ -758,19 +759,37 @@ class Devices(Container):
     str : A device name to be added to the beginning of the Devices list.
     int : Returns the len of the list.
     """
+    def __lshift__(self, operand: any) -> Self:
+        match operand:
+            case str():
+                super().__lshift__([operand])
+            case tuple():   # Only one type of parameter, str
+                for single_device in operand:
+                    self += single_device
+            case _:
+                super().__lshift__(operand)
+        return self
+
+
     def __iadd__(self, operand: any) -> Self:
         match operand:
             case od.Device():
                 if isinstance(operand._data, str):
                     self.insert(operand._data) # Places at the beginning
                 return self
+            case str():
+                self.insert(operand) # Places at the beginning
         return super().__iadd__(operand)
+
 
     def __isub__(self, operand: any) -> Self:
         match operand:
             case od.Device():
                 return self.delete([ operand._data ])
+            case str():
+                return self.delete([ operand ])
         return super().__isub__(operand)
+
 
 
 class ClockedDevices(Devices):

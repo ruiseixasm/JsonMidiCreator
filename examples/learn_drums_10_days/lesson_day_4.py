@@ -21,7 +21,7 @@ digitakt_drum_kit: dict[str, int] = {
     "CYMBAL":       7
 }
 
-settings << Tempo(55) << Device("Digitakt") << ClockedDevices("Digitakt")
+settings << Tempo(55) << Devices("Digitakt") << ClockedDevices("Digitakt")
 
 pat_boone_debby_boone = Clip(digitakt_drum_kit, Name("Pat Boone, Debby Boone"))
 pat_boone_debby_boone << Line("t:1/8:4, :, :, :, ::2, ::3, :1/16:2, :, :1/8:3")
