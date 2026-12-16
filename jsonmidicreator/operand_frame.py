@@ -831,55 +831,6 @@ class ElementType(ClipFilter):
 
 
 
-class First(ClipFilter):
-    """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> First`
-
-    A `First` only lets the first `amount` of elements in a `Clip` to pass to the next `Frame`.
-
-    Args:
-        amount (int): The number of elements at the beginning. The default is 1.
-    """
-    def __init__(self, amount: int = 1):
-        super().__init__()
-        self._named_parameters['amount'] = 0
-        if amount > 0:
-            self._named_parameters['amount'] = amount
-
-
-    def _update_filtered_elements(self, filtered_elements: list['oe.Element']) -> Self:
-        amount_elements: int = self._named_parameters['amount']
-        first_elements: list[oe.Element] = filtered_elements
-        if len(filtered_elements) > amount_elements:
-            first_elements = filtered_elements[:amount_elements]
-        return super()._update_filtered_elements(first_elements)
-
-
-
-class Last(ClipFilter):
-    """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> Last`
-
-    A `Last` only lets the last `amount` of elements in a `Clip` to pass to the next `Frame`.
-
-    Args:
-        amount (int): The number of elements at the end. The default is 1.
-    """
-    def __init__(self, amount: int = 1):
-        super().__init__()
-        self._named_parameters['amount'] = 0
-        if amount > 0:
-            self._named_parameters['amount'] = amount
-
-
-    def _update_filtered_elements(self, filtered_elements: list['oe.Element']) -> Self:
-        amount_elements: int = self._named_parameters['amount']
-        last_elements: list[oe.Element] = filtered_elements
-        if len(filtered_elements) > amount_elements:
-            first_item: int = len(filtered_elements) - amount_elements
-            last_elements = filtered_elements[first_item:]
-        return super()._update_filtered_elements(last_elements)
-
-
-
 class Nth(ClipFilter):
     """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> Nth`
 
@@ -999,6 +950,55 @@ class Even(Parameterizable):
                 if single_item % self._named_parameters['parameter'] % int() % 2 == 1   # Odd is nth based
             ]
         return super()._update_filtered_elements(even_elements)
+
+
+
+class First(Parameterizable):
+    """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> Parameterizable -> First`
+
+    A `First` only lets the first `amount` of elements in a `Clip` to pass to the next `Frame`.
+
+    Args:
+        amount (int): The number of elements at the beginning. The default is 1.
+    """
+    def __init__(self, amount: int = 1):
+        super().__init__()
+        self._named_parameters['amount'] = 0
+        if amount > 0:
+            self._named_parameters['amount'] = amount
+
+
+    def _update_filtered_elements(self, filtered_elements: list['oe.Element']) -> Self:
+        amount_elements: int = self._named_parameters['amount']
+        first_elements: list[oe.Element] = filtered_elements
+        if len(filtered_elements) > amount_elements:
+            first_elements = filtered_elements[:amount_elements]
+        return super()._update_filtered_elements(first_elements)
+
+
+
+class Last(Parameterizable):
+    """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> Parameterizable -> Last`
+
+    A `Last` only lets the last `amount` of elements in a `Clip` to pass to the next `Frame`.
+
+    Args:
+        amount (int): The number of elements at the end. The default is 1.
+    """
+    def __init__(self, amount: int = 1):
+        super().__init__()
+        self._named_parameters['amount'] = 0
+        if amount > 0:
+            self._named_parameters['amount'] = amount
+
+
+    def _update_filtered_elements(self, filtered_elements: list['oe.Element']) -> Self:
+        amount_elements: int = self._named_parameters['amount']
+        last_elements: list[oe.Element] = filtered_elements
+        if len(filtered_elements) > amount_elements:
+            first_item: int = len(filtered_elements) - amount_elements
+            last_elements = filtered_elements[first_item:]
+        return super()._update_filtered_elements(last_elements)
 
 
 
