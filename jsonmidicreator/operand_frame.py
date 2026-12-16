@@ -963,9 +963,11 @@ class First(Parameterizable):
     """
     def __init__(self, amount: int = 1, parameter: Any = None):
         super().__init__(parameter)
-        self._named_parameters['amount'] = 0
-        if amount > 0:
-            self._named_parameters['amount'] = amount
+        self._named_parameters['amount'] = 1
+        if isinstance(amount, int):
+            self._named_parameters['amount'] = abs(amount)
+        else:
+            self._named_parameters['parameter'] = amount
 
 
     def _update_filtered_elements(self, filtered_elements: list['oe.Element']) -> Self:
@@ -1002,9 +1004,11 @@ class Last(Parameterizable):
     """
     def __init__(self, amount: int = 1, parameter: Any = None):
         super().__init__(parameter)
-        self._named_parameters['amount'] = 0
-        if amount > 0:
-            self._named_parameters['amount'] = amount
+        self._named_parameters['amount'] = 1
+        if isinstance(amount, int):
+            self._named_parameters['amount'] = abs(amount)
+        else:
+            self._named_parameters['parameter'] = amount
 
 
     def _update_filtered_elements(self, filtered_elements: list['oe.Element']) -> Self:
