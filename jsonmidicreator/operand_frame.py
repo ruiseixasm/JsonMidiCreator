@@ -961,8 +961,8 @@ class First(Parameterizable):
     Args:
         amount (int): The number of elements at the beginning. The default is 1.
     """
-    def __init__(self, amount: int = 1):
-        super().__init__()
+    def __init__(self, amount: int = 1, parameter: Any = None):
+        super().__init__(parameter)
         self._named_parameters['amount'] = 0
         if amount > 0:
             self._named_parameters['amount'] = amount
@@ -985,8 +985,8 @@ class Last(Parameterizable):
     Args:
         amount (int): The number of elements at the end. The default is 1.
     """
-    def __init__(self, amount: int = 1):
-        super().__init__()
+    def __init__(self, amount: int = 1, parameter: Any = None):
+        super().__init__(parameter)
         self._named_parameters['amount'] = 0
         if amount > 0:
             self._named_parameters['amount'] = amount
