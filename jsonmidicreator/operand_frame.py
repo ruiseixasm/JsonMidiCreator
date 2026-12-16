@@ -981,7 +981,8 @@ class First(Parameterizable):
                 if single_parameter not in parameters:
                     parameters.append(single_parameter)
             parameters.sort()
-            parameters = parameters[:amount]
+            if len(parameters) > amount:
+                parameters = parameters[:amount]
             for single_element in filtered_elements:
                 single_parameter = single_element % self._named_parameters['parameter']
                 if single_parameter in parameters:
