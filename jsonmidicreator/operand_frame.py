@@ -969,10 +969,23 @@ class First(Parameterizable):
 
 
     def _update_filtered_elements(self, filtered_elements: list['oe.Element']) -> Self:
-        amount_elements: int = self._named_parameters['amount']
-        first_elements: list[oe.Element] = filtered_elements
-        if len(filtered_elements) > amount_elements:
-            first_elements = filtered_elements[:amount_elements]
+        amount: int = self._named_parameters['amount']
+        first_elements: list[oe.Element] = []
+        if self._named_parameters['parameter'] is None:
+            if len(filtered_elements) > amount:
+                first_elements = filtered_elements[:amount]
+        elif filtered_elements:
+            parameters: list[Any] = []
+            for single_element in filtered_elements:
+                single_parameter = single_element % self._named_parameters['parameter']
+                if single_parameter not in parameters:
+                    parameters.append(single_parameter)
+            parameters.sort()
+            parameters = parameters[:amount]
+            for single_element in filtered_elements:
+                single_parameter = single_element % self._named_parameters['parameter']
+                if single_parameter in parameters:
+                    first_elements.append(single_element)
         return super()._update_filtered_elements(first_elements)
 
 
