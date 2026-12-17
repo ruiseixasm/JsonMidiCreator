@@ -1404,12 +1404,8 @@ def test_floordiv_clip():
     clip2 = clip1 * 2 << Key("E")
     clip3 = clip1 * 3 << Key("G")
 
-    clip_addition = clip1 + clip2 * clip3 << Name("Addition")
-    clip_parallel = clip1 // clip2 * clip3 << Name("Parallel")
-    clip_addition >> Plot(block=False)
-    clip_parallel >> Plot()
-
-    # assert clip_addition != clip_parallel
+    assert clip1 + clip2 * clip3 == clip1 // clip2 * clip3
+    assert clip2 + clip1 * clip3 != clip2 // clip1 * clip3
 
 # test_floordiv_clip()
 
