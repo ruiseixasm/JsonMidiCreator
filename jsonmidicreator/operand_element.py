@@ -597,7 +597,6 @@ class Element(o.Operand):
     def __imul__(self, operand: any) -> Union[TypeElement, 'Clip']:
         from . import operand_container as oc
         from . import operand_yielder as oy
-        from . import operand_transformation as tr
         operand = self._tail_wrap(operand)    # Processes the tailed self operands if existent
         match operand:  # Allows Frame skipping to be applied to the elements' parameters!
             case Element():
@@ -616,9 +615,6 @@ class Element(o.Operand):
                 new_clip += self
                 return new_clip
             
-            # Can be applied to owned elements
-            case float():
-                return self.__imul__(int(operand))
             case int():
                 if operand >= 0:
                     self_elements: list = [
