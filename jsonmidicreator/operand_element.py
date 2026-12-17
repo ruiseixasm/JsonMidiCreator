@@ -679,12 +679,16 @@ class Element(o.Operand):
         from . import operand_container as oc
         operand = self._tail_wrap(operand)    # Processes the tailed self operands if existent
         match operand:  # Allows Frame skipping to be applied to the elements' parameters!
-            case Element():
-                new_clip = oc.Clip(self._get_time_signature())
-                new_clip += self
-                return new_clip.__itruediv__(operand)
+            case Element(): # Equivalent to `*`
+                return self.__imul__(operand)
             case oc.Clip():
-                return operand.empty_copy().__iadd__(self).__itruediv__(operand)   # Keeps the Clip TimeSignature and integrates self
+                clip_copy: oc.Clip = operand.copy()
+                start_position: ra.Position = clip_copy.net_start()
+                if start_position is not None:
+                    finish_position: ra.Position = self.finish()
+                    offset_position: ra.Position = finish_position - start_position
+                    clip_copy += offset_position
+                return clip_copy.__iadd__(self)
             
             case str():
                 elements_place: list[int] = o.string_to_list(operand)
