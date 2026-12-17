@@ -2534,6 +2534,7 @@ class Clip(Composition):  # Just a container of Elements
     def __ifloordiv__(self, operand: any) -> Self:
         match operand:
             # Syntactic distinction without a Semantic distinction
+            # c1 + c2 * c3 vs c1 // c2 * c3
             case Clip() | oe.Element():    # High precedence alias to +
                 return self.__iadd__(operand)
 

@@ -736,11 +736,10 @@ class Element(o.Operand):
         from . import operand_container as oc
         operand = self._tail_wrap(operand)    # Processes the tailed self operands if existent
         match operand:  # Allows Frame skipping to be applied to the elements' parameters!
-            case Element():
-                return oc.Clip(self._get_time_signature()).__iadd__(self).__ifloordiv__(operand)
-            case oc.Clip():
-                return operand.empty_copy().__iadd__(self).__ifloordiv__(operand)  # Keeps the Clip TimeSignature and integrates self
-            # Can be applied to owned elements
+            # Syntactic distinction without a Semantic distinction
+            # c1 + c2 * c3 vs c1 // c2 * c3
+            case oc.Clip() | Element():    # High precedence alias to +
+                return self.__iadd__(operand)
 
             case int(): # Amounts of equal splits
                 if self._owner_clip is not None:    # Owner clip is always the base container
