@@ -2404,7 +2404,7 @@ class Clip(Composition):  # Just a container of Elements
                     for _ in range(operand - 1):
                         self.__imul__(single_shallow_copy)
                 else:
-                    self._items = []
+                    self._items.clear()
 
             case ra.TimeUnit(): # Replicates elements with the TimeUnit offset for each add
                 self_repeating: int = operand % int() - 1
@@ -2533,27 +2533,9 @@ class Clip(Composition):  # Just a container of Elements
 
     def __ifloordiv__(self, operand: any) -> Self:
         match operand:
+            case Clip() | oe.Element():    # High precedence alias to +
+                return self.__iadd__(operand)
 
-            case Clip():
-                # Merge ONLY overlapping
-                elements_to_add: list[oe.Element] = []
-                for operand_element in operand.elements_unmasked():
-                    add_element: bool = False
-                    for self_element in self.elements_unmasked():
-                        if self_element.overlaps(operand_element):
-                            add_element = True
-                            break
-                    if add_element:
-                        elements_to_add.append(operand_element)
-                self += elements_to_add # Implicit copy of elements
-
-            case oe.Element():
-                split_position: ra.Position = operand.start()
-                position_offset: ra.Position = operand.finish() - split_position
-                self //= split_position
-                self += of.AboveOrEqual(split_position)**position_offset
-                self += operand # Finally adds the Element
-                
             case int():
                 if operand > 1:
                     for single_element in self.elements_unmasked():
