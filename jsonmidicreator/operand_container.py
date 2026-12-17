@@ -2533,6 +2533,7 @@ class Clip(Composition):  # Just a container of Elements
 
     def __ifloordiv__(self, operand: any) -> Self:
         match operand:
+            # Syntactic distinction without a Semantic distinction
             case Clip() | oe.Element():    # High precedence alias to +
                 return self.__iadd__(operand)
 
