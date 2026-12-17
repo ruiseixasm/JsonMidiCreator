@@ -2398,17 +2398,6 @@ class Clip(Composition):  # Just a container of Elements
                 else:
                     self += operand
 
-            case float():
-                if operand >= 1:
-                    amount: int = int(operand)
-                    single_shallow_copy: Clip = self.shallow_copy()
-                    net_finish: ra.Position = self.net_finish()
-                    for segment_i in range(amount - 1):
-                        new_segment = single_shallow_copy + net_finish * (segment_i + 1)
-                        self.__iadd__(new_segment)
-                else:
-                    self._items = []
-
             case int():
                 if operand >= 1:
                     single_shallow_copy: Clip = self.shallow_copy()
