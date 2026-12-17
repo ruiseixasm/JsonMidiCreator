@@ -323,7 +323,7 @@ class Plot(Process):
             chart_title += " - "
         else:
             position_beat: int = int(composition._position_beats)
-            chart_title += f" at {position_beat} Beats - "
+            chart_title += f" at {position_beat} Beat - "
 
         if isinstance(composition, oc.Clip) and composition.is_masked():
             chart_title += "Masked - "
