@@ -1388,18 +1388,17 @@ def test_mul_list():
 
 
 def test_floordiv_clip():
-    just_notes = Note() * 4
-    just_rests = Rest() * 4
+    just_notes = Note() * 2
+    just_rests = Rest() * 2
     
     assert just_notes != just_rests
     assert just_notes[0] == Note()
     assert just_rests[0] == Rest()
 
-    just_rests += Above(Beat(0))**Beat(3)
     just_rests /= just_notes
 
     # just_rests >> Plot()
-    assert just_rests == Rest() * (Note() * 3) * (Rest() * 3)
+    assert just_rests == Rest() * 2 * Note() * Note()
 
 # test_floordiv_clip()
 

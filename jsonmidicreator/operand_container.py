@@ -2485,22 +2485,21 @@ class Clip(Composition):  # Just a container of Elements
     def __itruediv__(self, operand: any) -> Self:
         match operand:
             case Clip():
-                # Merge WITHOUT overlapping
-                elements_to_add: list[oe.Element] = []
-                for operand_element in operand.elements_unmasked():
-                    add_element: bool = True
-                    for self_element in self.elements_unmasked():
-                        if self_element.overlaps(operand_element):
-                            add_element = False
-                            break
-                    if add_element:
-                        elements_to_add.append(operand_element)
-                self += elements_to_add # Implicit copy of elements
+                operand_copy: Clip = operand.copy()._set_owner_clip(self)   # To be dropped
 
-            case oe.Element():
-                self.__itruediv__(
-                        Clip().__iadd__(operand)
-                    )
+                start_position: ra.Position = operand_copy.net_start()
+                if start_position is not None:
+
+                    finish_position: ra.Position = self.net_finish()
+                    position_offset: ra.Position = finish_position - start_position
+
+                    for single_element in operand_copy._items:
+                        single_element._position_beats += position_offset._rational   # Does a position offset
+                    
+                    self._items.extend(operand_copy._items)
+
+            case oe.Element():  # Equivalent to * when it comes to an Element
+                self.__imul__(operand)
 
             case int():
                 if operand > 1:
