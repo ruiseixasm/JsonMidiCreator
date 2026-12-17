@@ -679,7 +679,7 @@ class Element(o.Operand):
         from . import operand_container as oc
         operand = self._tail_wrap(operand)    # Processes the tailed self operands if existent
         match operand:  # Allows Frame skipping to be applied to the elements' parameters!
-            case Element(): # Equivalent to `*`
+            case Element() | int(): # Equivalent to `*`
                 return self.__imul__(operand)
             case oc.Clip():
                 clip_copy: oc.Clip = operand.copy()
