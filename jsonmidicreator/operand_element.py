@@ -1839,7 +1839,7 @@ class Trigger(ChannelElement):
     Velocity(100), int : Sets the velocity of the note being pressed.
     Gate(1.0) : Sets the `Gate` as a ratio of Duration as the respective midi message from Note On to Note Off lag.
     Tied(False) : Sets a `Note` as tied if set as `True`.
-    Sample("Kick"), str : In case it is a `DrumKit` sample to be played, set the name of that sample via `Trigger`.
+    Sample(1), str, int : In case it is a `DrumKit` sample to be played, set the name of that sample via `Trigger`.
     Position(0), TimeValue, TimeUnit : The position on the staff in `Measures`.
     Duration(Steps(1)), float, Fraction : The `Duration` is expressed as a Note Value, like, 1/4 or 1/16.
     Channel(1) : The Midi channel where the midi message will be sent to.
@@ -1849,7 +1849,7 @@ class Trigger(ChannelElement):
         self._velocity: int         = 100
         self._gate: Fraction        = Fraction(1)
         self._tied: bool            = False
-        self._sample: str | int     = "Kick"
+        self._sample: str | int     = 1 # By default is the first sample
         super().__init__()
         # Equivalent to one Step
         self._duration_beats = og.settings._quantization    # Quantization is a Beats value already
