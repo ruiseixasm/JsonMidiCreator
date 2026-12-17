@@ -764,6 +764,7 @@ class Devices(Container):
             case str():
                 super().__lshift__([operand])
             case tuple():   # Only one type of parameter, str
+                self._items.clear()
                 for single_device in operand:
                     self += single_device
             case _:
