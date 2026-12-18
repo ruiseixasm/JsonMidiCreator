@@ -1312,6 +1312,57 @@ class NAtS(Neither):
 
 
 
+class NWithM(Neither):
+    """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> Neither -> NWithM`
+
+    Filters the elements which duration is NOT with the given `Measures` as measures.
+
+    Parameters
+    ----------
+    int, float, Fraction : One or more measures to NOT be matched.
+    """
+    def __init__(self, *measures):
+        parameters: tuple[ra.Measures, ...] = tuple(
+            ra.Measures(measures_value) for measures_value in measures
+        )
+        super().__init__(*parameters)
+
+
+
+class NWithD(Neither):
+    """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> Neither -> NWithD`
+
+    Filters the elements which duration is NOT with the given `Beats` as beats.
+
+    Parameters
+    ----------
+    int, float, Fraction : One or more beats to NOT be matched.
+    """
+    def __init__(self, *beats):
+        parameters: tuple[ra.Beats, ...] = tuple(
+            ra.Beats(beats_value) for beats_value in beats
+        )
+        super().__init__(*parameters)
+
+
+
+class NWithS(Neither):
+    """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> Neither -> NWithS`
+
+    Filters the elements which duration is NOT with the given `Steps` as steps.
+
+    Parameters
+    ----------
+    int, float, Fraction : One or more steps to NOT be matched.
+    """
+    def __init__(self, *steps):
+        parameters: tuple[ra.Steps, ...] = tuple(
+            ra.Steps(steps_value) for steps_value in steps
+        )
+        super().__init__(*parameters)
+
+
+
 class NOnD(Neither):
     """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> Neither -> NOnD`
 
