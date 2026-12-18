@@ -260,6 +260,14 @@ def test_chained_operands():
 # test_chained_operands()
 
 
+def test_either_atm():
+    two_measures = Note() * 8
+    one_measure = two_measures & AtM(1)
+    assert one_measure % int() == 4
+
+# test_either_atm()
+    
+
 def test_first_selector():
     four_notes = Note() * 4 + Iterate()**Degree()
     two_notes = four_notes % First(2)

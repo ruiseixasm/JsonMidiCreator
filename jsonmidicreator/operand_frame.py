@@ -1101,6 +1101,23 @@ class Either(ClipFilter):
 
 
 
+class AtM(Either):
+    """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> Either -> AtM`
+
+    Filters the elements which position is at the given Measures.
+
+    Parameters
+    ----------
+    int : One or more measures to be matched.
+    """
+    def __init__(self, *measures):
+        parameters: tuple[ra.Measure, ...] = tuple(
+            ra.Measure(measure_int) for measure_int in measures
+        )
+        super().__init__(*parameters)
+
+
+
 class Neither(ClipFilter):
     """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> Neither`
 
