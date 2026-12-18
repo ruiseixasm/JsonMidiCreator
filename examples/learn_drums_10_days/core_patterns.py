@@ -26,7 +26,9 @@ digitakt_drum_kit: dict[str, int] = {
 money_beat = Clip(digitakt_drum_kit, Name("Core Money Beat"))
 money_beat += Trigger(1/4) * 4 << Even()**2
 
-straight_eighths = Clip(digitakt_drum_kit, Name("Straight Eights"))
+straight_eighths = Clip(digitakt_drum_kit, Name("Core Straight Eights"))
 straight_eighths += Trigger(6, 1/8) * 8
 
+boom_boom_crack = Clip(digitakt_drum_kit, Name("Core Boom Boom Crack"))
+boom_boom_crack += Clip("t:1/8, :, :_2b, :") + Clip("t:_1b:2, :_3b")
 
