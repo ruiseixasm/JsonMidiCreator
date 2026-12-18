@@ -2576,11 +2576,17 @@ class Clip(Composition):  # Just a container of Elements
                         ]
 
             case of.Frame():
-                operand._set_inside_clip(self)
-                framed_elements = operand._get_filtered_elements()
-                for single_item in framed_elements:
-                    single_item //= operand.frame(single_item)
-                framed_elements = None
+                frame: of.Frame = operand
+                non_input_filter_operand = frame.get_non_input_filter()
+                match non_input_filter_operand:
+                    case oe.Element():
+                        self.__iadd__(frame)
+                    case _:
+                        frame._set_inside_clip(self)
+                        framed_elements = frame._get_filtered_elements()
+                        for single_item in framed_elements:
+                            single_item //= frame.frame(single_item)
+                        framed_elements = None
 
             case ra.Duration() | ra.TimeValue() | float():
                 new_elements: list[oe.Element] = []
