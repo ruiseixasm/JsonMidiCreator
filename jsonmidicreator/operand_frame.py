@@ -1104,7 +1104,7 @@ class Either(ClipFilter):
 class AtM(Either):
     """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> Either -> AtM`
 
-    Filters the elements which position is at the given Measures.
+    Filters the elements which position is at the given `Measure` as measures.
 
     Parameters
     ----------
@@ -1113,6 +1113,40 @@ class AtM(Either):
     def __init__(self, *measures):
         parameters: tuple[ra.Measure, ...] = tuple(
             ra.Measure(measure_int) for measure_int in measures
+        )
+        super().__init__(*parameters)
+
+
+
+class OnD(Either):
+    """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> Either -> OnD`
+
+    Filters the elements which pitch is on the given `Degree` as degrees.
+
+    Parameters
+    ----------
+    int : One or more degrees to be matched.
+    """
+    def __init__(self, *degrees):
+        parameters: tuple[ou.Degree, ...] = tuple(
+            ou.Degree(degree_int) for degree_int in degrees
+        )
+        super().__init__(*parameters)
+
+
+
+class OnK(Either):
+    """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> Either -> OnK`
+
+    Filters the elements which pitch is on the given `Key` as keys.
+
+    Parameters
+    ----------
+    str : One or more keys to be matched.
+    """
+    def __init__(self, *keys):
+        parameters: tuple[ou.Key, ...] = tuple(
+            ou.Key(key_str) for key_str in keys
         )
         super().__init__(*parameters)
 
@@ -1139,6 +1173,57 @@ class Neither(ClipFilter):
             if not any(single_element is item for item in either_elements)
         ]
         return super()._update_filtered_elements(neither_elements)
+
+
+
+class NAtM(Neither):
+    """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> Neither -> NAtM`
+
+    Filters the elements which position is NOT at the given `Measure` as measures.
+
+    Parameters
+    ----------
+    int : One or more measures NOT to be matched.
+    """
+    def __init__(self, *measures):
+        parameters: tuple[ra.Measure, ...] = tuple(
+            ra.Measure(measure_int) for measure_int in measures
+        )
+        super().__init__(*parameters)
+
+
+
+class NOnD(Neither):
+    """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> Neither -> NOnD`
+
+    Filters the elements which pitch is NOT on the given `Degree` as degrees.
+
+    Parameters
+    ----------
+    int : One or more degrees NOT to be matched.
+    """
+    def __init__(self, *degrees):
+        parameters: tuple[ou.Degree, ...] = tuple(
+            ou.Degree(degree_int) for degree_int in degrees
+        )
+        super().__init__(*parameters)
+
+
+
+class NOnK(Neither):
+    """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> Neither -> NOnK`
+
+    Filters the elements which pitch is NOT on the given `Key` as keys.
+
+    Parameters
+    ----------
+    str : One or more keys NOT to be matched.
+    """
+    def __init__(self, *keys):
+        parameters: tuple[ou.Key, ...] = tuple(
+            ou.Key(key_str) for key_str in keys
+        )
+        super().__init__(*parameters)
 
 
 
