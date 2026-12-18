@@ -32,3 +32,6 @@ straight_eighths += Trigger(6, 1/8) * 8
 boom_boom_crack = Clip(digitakt_drum_kit, Name("Core Boom Boom Crack"))
 boom_boom_crack += Clip("t:1/8, :, :_2b, :") + Clip("t:_1b:2, :_3b")
 
+four_on_the_floor = Clip(digitakt_drum_kit, Name("Core Four on the Floor"))
+four_on_the_floor += Trigger(1/4) * 4 + Nth(5, 13)**Trigger(2)
+
