@@ -761,14 +761,16 @@ class Devices(Container):
     """
     def __lshift__(self, operand: any) -> Self:
         match operand:
+            case Devices():
+                super().__lshift__(operand)
             case str():
                 super().__lshift__([operand])
-            case tuple():   # Only one type of parameter, str
+            case tuple() | list():
                 self._items.clear()
                 for single_device in operand:
                     self += single_device
             case _:
-                super().__lshift__(operand)
+                pass    # Can only add Device or str
         return self
 
 
@@ -780,7 +782,10 @@ class Devices(Container):
                 return self
             case str():
                 self.insert(operand) # Places at the beginning
-        return super().__iadd__(operand)
+            case tuple() | list():
+                for single_device in operand:
+                    self += single_device
+        return self # Can only add Device or str
 
 
     def __isub__(self, operand: any) -> Self:
@@ -789,7 +794,10 @@ class Devices(Container):
                 return self.delete([ operand._data ])
             case str():
                 return self.delete([ operand ])
-        return super().__isub__(operand)
+            case tuple() | list():
+                for single_device in operand:
+                    self -= single_device
+        return self # Can only subtract Device or str
 
 
 
