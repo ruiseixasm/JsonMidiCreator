@@ -263,6 +263,7 @@ def test_chained_operands():
 def test_either_atm():
     two_measures = Note() * 8
     one_measure = two_measures & AtM(1)
+    assert two_measures % int() == 8
     assert one_measure % int() == 4
 
 # test_either_atm()
