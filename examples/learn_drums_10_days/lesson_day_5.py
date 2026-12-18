@@ -3,6 +3,7 @@
 # Import: import examples.learn_drums_10_days.lesson_day_5 as day5
 
 from jsonmidicreator import *
+import examples.learn_drums_10_days.core_patterns as core
 
 # DIGITAKT CONTROLS
 # MIDI NOTES
@@ -21,10 +22,9 @@ digitakt_drum_kit: dict[str, int] = {
     "CYMBAL":       7
 }
 
+
 settings << Tempo(65) << Devices("Digitakt") << ClockedDevices("Digitakt")
 
 every_breath_you_take = Clip(digitakt_drum_kit, Name("Every Breath You Take"))
-every_breath_you_take += Line("t::1, :_1.5b, :_2b")
-every_breath_you_take += Line("t:_1b:2, :_3b")
-every_breath_you_take += Trigger(6, 1/8, Velocity(70)) * 8
+every_breath_you_take = (core.money_beat + Trigger(":1/8_6") + core.straight_eighths) * 2
 
