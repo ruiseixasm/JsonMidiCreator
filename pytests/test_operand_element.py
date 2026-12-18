@@ -867,6 +867,14 @@ def test_trigger_degrees():
 # test_trigger_degrees()
 
 
+def test_sub_clip():
+    triad = Note("C") + Note("E") + Note("G")
+    assert triad % Duration() == 1/4
+    subclip = Subclip(triad)
+    assert subclip % Duration() == 1/4
+
+
+
 def test_element_multi():
     third_degree_1 = Note(Degree(3))
     third_degree_2 = Note(Pitch(3.0))
