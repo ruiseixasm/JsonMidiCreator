@@ -1152,6 +1152,57 @@ class AtS(Either):
 
 
 
+class WithM(Either):
+    """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> Either -> WithM`
+
+    Filters the elements which duration is with the given `Measures` as measures.
+
+    Parameters
+    ----------
+    int, float, Fraction : One or more measures to be matched.
+    """
+    def __init__(self, *measures):
+        parameters: tuple[ra.Measures, ...] = tuple(
+            ra.Measures(measures_value) for measures_value in measures
+        )
+        super().__init__(*parameters)
+
+
+
+class WithD(Either):
+    """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> Either -> WithD`
+
+    Filters the elements which duration is with the given `Beats` as beats.
+
+    Parameters
+    ----------
+    int, float, Fraction : One or more beats to be matched.
+    """
+    def __init__(self, *beats):
+        parameters: tuple[ra.Beats, ...] = tuple(
+            ra.Beats(beats_value) for beats_value in beats
+        )
+        super().__init__(*parameters)
+
+
+
+class WithS(Either):
+    """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> Either -> WithS`
+
+    Filters the elements which duration is with the given `Steps` as steps.
+
+    Parameters
+    ----------
+    int, float, Fraction : One or more steps to be matched.
+    """
+    def __init__(self, *steps):
+        parameters: tuple[ra.Steps, ...] = tuple(
+            ra.Steps(steps_value) for steps_value in steps
+        )
+        super().__init__(*parameters)
+
+
+
 class OnD(Either):
     """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> Either -> OnD`
 
