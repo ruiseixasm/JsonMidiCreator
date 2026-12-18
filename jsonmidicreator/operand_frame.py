@@ -1118,6 +1118,40 @@ class AtM(Either):
 
 
 
+class AtB(Either):
+    """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> Either -> AtB`
+
+    Filters the elements which position is at the given `Beat` as beats.
+
+    Parameters
+    ----------
+    int : One or more beats to be matched.
+    """
+    def __init__(self, *beats):
+        parameters: tuple[ra.Beat, ...] = tuple(
+            ra.Beat(beat_int) for beat_int in beats
+        )
+        super().__init__(*parameters)
+
+
+
+class AtS(Either):
+    """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> Either -> AtS`
+
+    Filters the elements which position is at the given `Step` as steps.
+
+    Parameters
+    ----------
+    int : One or more steps to be matched.
+    """
+    def __init__(self, *steps):
+        parameters: tuple[ra.Step, ...] = tuple(
+            ra.Step(step_int) for step_int in steps
+        )
+        super().__init__(*parameters)
+
+
+
 class OnD(Either):
     """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> Either -> OnD`
 
@@ -1188,6 +1222,40 @@ class NAtM(Neither):
     def __init__(self, *measures):
         parameters: tuple[ra.Measure, ...] = tuple(
             ra.Measure(measure_int) for measure_int in measures
+        )
+        super().__init__(*parameters)
+
+
+
+class NAtB(Neither):
+    """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> Neither -> NAtB`
+
+    Filters the elements which position is NOT at the given `Beat` as beats.
+
+    Parameters
+    ----------
+    int : One or more beats NOT to be matched.
+    """
+    def __init__(self, *beats):
+        parameters: tuple[ra.Beat, ...] = tuple(
+            ra.Beat(beat_int) for beat_int in beats
+        )
+        super().__init__(*parameters)
+
+
+
+class NAtS(Neither):
+    """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> Neither -> NAtS`
+
+    Filters the elements which position is NOT at the given `Step` as steps.
+
+    Parameters
+    ----------
+    int : One or more steps NOT to be matched.
+    """
+    def __init__(self, *steps):
+        parameters: tuple[ra.Step, ...] = tuple(
+            ra.Step(step_int) for step_int in steps
         )
         super().__init__(*parameters)
 
