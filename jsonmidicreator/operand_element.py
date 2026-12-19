@@ -3949,6 +3949,7 @@ class ControlChange(Automatable):
         return super().is_clipped() \
             or self._number < 0 or self._number > 128
 
+
     def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> Self:
         super()._set_element_from_token(token, previous_element)
         token = od._normalize_dsl(token)
@@ -3981,6 +3982,50 @@ class ControlChange(Automatable):
                                 self._value = default_value
         return self
 
+
+    def __eq__(self, other: Any) -> bool:
+        match other:
+            case self.__class__():
+                return super().__eq__(other) \
+                    and self._number == other._number \
+                    and self._value == other._value
+            case Element():
+                # Makes a playlist comparison
+                return self.getPlaylist(devices_header=False) == other.getPlaylist(devices_header=False)
+            case _:
+                return super().__eq__(other)
+
+
+    def __lt__(self, other: Any) -> bool:
+        match other:
+            case ControlChange():
+                # Adds predictability in sorting and consistency in clipping
+                if self._position_beats == other._position_beats:
+                    if self._value == other._value:
+                        return self._channel_0 < other._channel_0
+                    return self._value < other._value
+                return self._position_beats < other._position_beats
+            case Element():
+                return super().__lt__(other)
+            case _:
+                return self % other < other
+
+    
+    def __gt__(self, other: Any) -> bool:
+        match other:
+            case ControlChange():
+                # Adds predictability in sorting and consistency in clipping
+                if self._position_beats == other._position_beats:
+                    if self._value == other._value:
+                        return self._channel_0 > other._channel_0
+                    return self._value > other._value
+                return self._position_beats > other._position_beats
+            case Element():
+                return super().__gt__(other)
+            case _:
+                return self % other > other
+    
+
     def __mod__(self, operand: o.T) -> o.T:
         """
         The % symbol is used to extract a Parameter, in the case of a ControlChange,
@@ -4006,51 +4051,12 @@ class ControlChange(Automatable):
                 return operand.copy(o.convert_7_to_14_bits(self._value, 0))
             case _:                     return super().__mod__(operand)
 
-    def __eq__(self, other: Any) -> bool:
-        match other:
-            case self.__class__():
-                return super().__eq__(other) \
-                    and self._number == other._number \
-                    and self._value == other._value
-            case Element():
-                # Makes a playlist comparison
-                return self.getPlaylist(devices_header=False) == other.getPlaylist(devices_header=False)
-            case _:
-                return super().__eq__(other)
-
-    def __lt__(self, other: Any) -> bool:
-        match other:
-            case ControlChange():
-                # Adds predictability in sorting and consistency in clipping
-                if self._position_beats == other._position_beats:
-                    if self._value == other._value:
-                        return self._channel_0 < other._channel_0
-                    return self._value < other._value
-                return self._position_beats < other._position_beats
-            case Element():
-                return super().__lt__(other)
-            case _:
-                return self % other < other
-    
-    def __gt__(self, other: Any) -> bool:
-        match other:
-            case ControlChange():
-                # Adds predictability in sorting and consistency in clipping
-                if self._position_beats == other._position_beats:
-                    if self._value == other._value:
-                        return self._channel_0 > other._channel_0
-                    return self._value > other._value
-                return self._position_beats > other._position_beats
-            case Element():
-                return super().__gt__(other)
-            case _:
-                return self % other > other
-    
 
     def getVectordict(self) -> dict[str, int]:
         vectordict: dict[str, int] = super().getVectordict()
         vectordict["value"] = self._value
         return vectordict
+
 
     def getPlotlist(self, position_beats: Fraction | None = None) -> list[dict]:
         
@@ -4094,28 +4100,27 @@ class ControlChange(Automatable):
         # Midi validation is done in the JsonMidiPlayer program
         self_playlist: list[dict] = []
             
-        if absolute_position_beats >= 0:
-
-            if devices_header:
-                devices: list[str] = og.settings._devices
-                if self._owner_clip is not None:
-                    devices = self._owner_clip._devices
-                self_playlist.append(
-                    {"devices": devices}
-                )
-
+        if devices_header:
+            devices: list[str] = og.settings._devices
+            if self._owner_clip is not None:
+                devices = self._owner_clip._devices
             self_playlist.append(
-                {
-                    "position_beats": [absolute_position_beats.numerator, absolute_position_beats.denominator],
-                    "midi_message": {
-                        "status_byte": 0xB0 | self._channel_0,
-                        "data_byte_1": self._number,
-                        "data_byte_2": clamp_value_128(self._value)
-                    }
-                }
+                {"devices": devices}
             )
+
+        self_playlist.append(
+            {
+                "position_beats": [absolute_position_beats.numerator, absolute_position_beats.denominator],
+                "midi_message": {
+                    "status_byte": 0xB0 | self._channel_0,
+                    "data_byte_1": self._number,
+                    "data_byte_2": clamp_value_128(self._value)
+                }
+            }
+        )
         return self_playlist
-    
+
+
     def getMidilist(self, position_beats: Fraction | None = None) -> list[dict]:
         if not self._enabled: return []
 
@@ -4490,29 +4495,27 @@ class BankSelectMSB(ControlChange):
         if position_beats is not None:
             absolute_position_beats = position_beats + self._position_beats
 
-        if absolute_position_beats >= 0:
-
-            # Midi validation is done in the JsonMidiPlayer program
-            self_playlist: list[dict] = []
-            
-            if devices_header:
-                devices: list[str] = og.settings._devices
-                if self._owner_clip is not None:
-                    devices = self._owner_clip._devices
-                self_playlist.append(
-                    {"devices": devices}
-                )
-
+        # Midi validation is done in the JsonMidiPlayer program
+        self_playlist: list[dict] = []
+        
+        if devices_header:
+            devices: list[str] = og.settings._devices
+            if self._owner_clip is not None:
+                devices = self._owner_clip._devices
             self_playlist.append(
-                {
-                    "position_beats": [absolute_position_beats.numerator, absolute_position_beats.denominator],
-                    "midi_message": {
-                        "status_byte": 0xB0 | self._channel_0,
-                        "data_byte_1": 0,   # Bank Select MSB (CC 0)
-                        "data_byte_2": clamp_value_128(self._value)
-                    }
-                }
+                {"devices": devices}
             )
+
+        self_playlist.append(
+            {
+                "position_beats": [absolute_position_beats.numerator, absolute_position_beats.denominator],
+                "midi_message": {
+                    "status_byte": 0xB0 | self._channel_0,
+                    "data_byte_1": 0,   # Bank Select MSB (CC 0)
+                    "data_byte_2": clamp_value_128(self._value)
+                }
+            }
+        )
         return self_playlist
 
 
@@ -4567,29 +4570,27 @@ class BankSelectLSB(ControlChange):
         if position_beats is not None:
             absolute_position_beats = position_beats + self._position_beats
 
-        if absolute_position_beats >= 0:
-
-            # Midi validation is done in the JsonMidiPlayer program
-            self_playlist: list[dict] = []
-            
-            if devices_header:
-                devices: list[str] = og.settings._devices
-                if self._owner_clip is not None:
-                    devices = self._owner_clip._devices
-                self_playlist.append(
-                    {"devices": devices}
-                )
-
+        # Midi validation is done in the JsonMidiPlayer program
+        self_playlist: list[dict] = []
+        
+        if devices_header:
+            devices: list[str] = og.settings._devices
+            if self._owner_clip is not None:
+                devices = self._owner_clip._devices
             self_playlist.append(
-                {
-                    "position_beats": [absolute_position_beats.numerator, absolute_position_beats.denominator],
-                    "midi_message": {
-                        "status_byte": 0xB0 | self._channel_0,
-                        "data_byte_1": 32,   # Bank Select LSB (CC 32)
-                        "data_byte_2": clamp_value_128(self._value)
-                    }
-                }
+                {"devices": devices}
             )
+
+        self_playlist.append(
+            {
+                "position_beats": [absolute_position_beats.numerator, absolute_position_beats.denominator],
+                "midi_message": {
+                    "status_byte": 0xB0 | self._channel_0,
+                    "data_byte_1": 32,   # Bank Select LSB (CC 32)
+                    "data_byte_2": clamp_value_128(self._value)
+                }
+            }
+        )
         return self_playlist
 
 
@@ -4987,29 +4988,27 @@ class Aftertouch(Automatable):
         if position_beats is not None:
             absolute_position_beats = position_beats + self._position_beats
 
-        if absolute_position_beats >= 0:
-
-            # Midi validation is done in the JsonMidiPlayer program
-            self_playlist: list[dict] = []
-            
-            if devices_header:
-                devices: list[str] = og.settings._devices
-                if self._owner_clip is not None:
-                    devices = self._owner_clip._devices
-                self_playlist.append(
-                    {"devices": devices}
-                )
-
-            # Midi validation is done in the JsonMidiPlayer program
+        # Midi validation is done in the JsonMidiPlayer program
+        self_playlist: list[dict] = []
+        
+        if devices_header:
+            devices: list[str] = og.settings._devices
+            if self._owner_clip is not None:
+                devices = self._owner_clip._devices
             self_playlist.append(
-                {
-                    "position_beats": [absolute_position_beats.numerator, absolute_position_beats.denominator],
-                    "midi_message": {
-                        "status_byte": 0xD0 | self._channel_0,
-                        "data_byte": clamp_value_128(self._pressure)
-                    }
-                }
+                {"devices": devices}
             )
+
+        # Midi validation is done in the JsonMidiPlayer program
+        self_playlist.append(
+            {
+                "position_beats": [absolute_position_beats.numerator, absolute_position_beats.denominator],
+                "midi_message": {
+                    "status_byte": 0xD0 | self._channel_0,
+                    "data_byte": clamp_value_128(self._pressure)
+                }
+            }
+        )
         return self_playlist
     
 
@@ -5165,32 +5164,30 @@ class PolyAftertouch(Aftertouch):
         if position_beats is not None:
             absolute_position_beats = position_beats + self._position_beats
 
-        if absolute_position_beats >= 0:
+        pitch_int: int = self.get_absolute_pitch()
 
-            pitch_int: int = self.get_absolute_pitch()
-
-            # Midi validation is done in the JsonMidiPlayer program
-            self_playlist: list[dict] = []
-            
-            if devices_header:
-                devices: list[str] = og.settings._devices
-                if self._owner_clip is not None:
-                    devices = self._owner_clip._devices
-                self_playlist.append(
-                    {"devices": devices}
-                )
-
-            # Midi validation is done in the JsonMidiPlayer program
+        # Midi validation is done in the JsonMidiPlayer program
+        self_playlist: list[dict] = []
+        
+        if devices_header:
+            devices: list[str] = og.settings._devices
+            if self._owner_clip is not None:
+                devices = self._owner_clip._devices
             self_playlist.append(
-                {
-                    "position_beats": [absolute_position_beats.numerator, absolute_position_beats.denominator],
-                    "midi_message": {
-                        "status_byte": 0xA0 | self._channel_0,
-                        "data_byte_1": pitch_int,
-                        "data_byte_2": self._pressure
-                    }
-                }
+                {"devices": devices}
             )
+
+        # Midi validation is done in the JsonMidiPlayer program
+        self_playlist.append(
+            {
+                "position_beats": [absolute_position_beats.numerator, absolute_position_beats.denominator],
+                "midi_message": {
+                    "status_byte": 0xA0 | self._channel_0,
+                    "data_byte_1": pitch_int,
+                    "data_byte_2": self._pressure
+                }
+            }
+        )
         return self_playlist
 
 
@@ -5389,30 +5386,28 @@ class PitchBend(Automatable):
         if position_beats is not None:
             absolute_position_beats = position_beats + self._position_beats
 
-        if absolute_position_beats >= 0:
-
-            # Midi validation is done in the JsonMidiPlayer program
-            self_playlist: list[dict] = []
-            
-            if devices_header:
-                devices: list[str] = og.settings._devices
-                if self._owner_clip is not None:
-                    devices = self._owner_clip._devices
-                self_playlist.append(
-                    {"devices": devices}
-                )
-
-            # Midi validation is done in the JsonMidiPlayer program
+        # Midi validation is done in the JsonMidiPlayer program
+        self_playlist: list[dict] = []
+        
+        if devices_header:
+            devices: list[str] = og.settings._devices
+            if self._owner_clip is not None:
+                devices = self._owner_clip._devices
             self_playlist.append(
-                {
-                    "position_beats": [absolute_position_beats.numerator, absolute_position_beats.denominator],
-                    "midi_message": {
-                        "status_byte": 0xE0 | self._channel_0,
-                        "data_byte_1": clamp_value_128(self._lsb),
-                        "data_byte_2": clamp_value_128(self._msb)
-                    }
-                }
+                {"devices": devices}
             )
+
+        # Midi validation is done in the JsonMidiPlayer program
+        self_playlist.append(
+            {
+                "position_beats": [absolute_position_beats.numerator, absolute_position_beats.denominator],
+                "midi_message": {
+                    "status_byte": 0xE0 | self._channel_0,
+                    "data_byte_1": clamp_value_128(self._lsb),
+                    "data_byte_2": clamp_value_128(self._msb)
+                }
+            }
+        )
         return self_playlist
 
 
@@ -5932,29 +5927,27 @@ class ProgramChange(SingleMessage):
         if position_beats is not None:
             absolute_position_beats = position_beats + self._position_beats
 
-        if absolute_position_beats >= 0:
-
-            # Midi validation is done in the JsonMidiPlayer program
-            self_playlist: list[dict] = []
-            
-            if devices_header:
-                devices: list[str] = og.settings._devices
-                if self._owner_clip is not None:
-                    devices = self._owner_clip._devices
-                self_playlist.append(
-                    {"devices": devices}
-                )
-
-            # Midi validation is done in the JsonMidiPlayer program
+        # Midi validation is done in the JsonMidiPlayer program
+        self_playlist: list[dict] = []
+        
+        if devices_header:
+            devices: list[str] = og.settings._devices
+            if self._owner_clip is not None:
+                devices = self._owner_clip._devices
             self_playlist.append(
-                {
-                    "position_beats": [absolute_position_beats.numerator, absolute_position_beats.denominator],
-                    "midi_message": {
-                        "status_byte": 0xC0 | self._channel_0,
-                        "data_byte": self._program_0
-                    }
-                }
+                {"devices": devices}
             )
+
+        # Midi validation is done in the JsonMidiPlayer program
+        self_playlist.append(
+            {
+                "position_beats": [absolute_position_beats.numerator, absolute_position_beats.denominator],
+                "midi_message": {
+                    "status_byte": 0xC0 | self._channel_0,
+                    "data_byte": self._program_0
+                }
+            }
+        )
         return self_playlist
 
 
