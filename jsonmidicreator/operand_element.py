@@ -923,6 +923,18 @@ class Subclip(Element):
         super().__init__(*parameters)
 
 
+    def __eq__(self, other: Any) -> bool:
+        from . import operand_container as oc
+        match other:
+            case self.__class__():
+                return super().__eq__(other) and self._clip == other._clip
+            case Element():
+                # Makes a playlist comparison
+                return self.getPlaylist(devices_header=False) == other.getPlaylist(devices_header=False)
+            case _:
+                return super().__eq__(other)
+
+
     def __mod__(self, operand: o.T) -> o.T:
         from . import operand_container as oc
         match operand:
@@ -934,20 +946,11 @@ class Subclip(Element):
                         return super().__mod__(operand)
             case oc.Clip():
                 return operand._subclip.copy()
+            case od.InSubclip():
+                parameter = operand._data
+                return self._clip % parameter
             case _:
                 return super().__mod__(operand)
-
-
-    def __eq__(self, other: Any) -> bool:
-        from . import operand_container as oc
-        match other:
-            case self.__class__():
-                return super().__eq__(other) and self._clip == other._clip
-            case Element():
-                # Makes a playlist comparison
-                return self.getPlaylist(devices_header=False) == other.getPlaylist(devices_header=False)
-            case _:
-                return super().__eq__(other)
 
 
     def get_element_components(self) -> list[Element]:
@@ -1040,6 +1043,9 @@ class Subclip(Element):
 
             case ou.Enabled() | ou.Disabled() | ol.Enable() | ol.Disable() | Element() | ra.Convertible() | tuple() | float() | Fraction():
                 super().__lshift__(operand)
+            case od.InSubclip():
+                parameter = operand._data
+                self._clip << parameter
             case _:
                 if isinstance(operand, of.Frame):
                     operand = operand.frame(self)   # Unwraps the frame
@@ -1048,33 +1054,68 @@ class Subclip(Element):
 
 
     def __iadd__(self, operand: any) -> Union[TypeElement, 'Clip']:
-        result = super().__iadd__(operand)
-        self._update_clip_duration()
-        return result
+        match operand:
+            case od.InSubclip():
+                parameter = operand._data
+                self._clip += parameter
+                self._update_clip_duration()
+            case _:
+                result = super().__iadd__(operand)
+                self._update_clip_duration()
+                return result
+        return self
 
 
     def __isub__(self, operand: any) -> Union[TypeElement, 'Clip']:
-        result = super().__isub__(operand)
-        self._update_clip_duration()
-        return result
+        match operand:
+            case od.InSubclip():
+                parameter = operand._data
+                self._clip -= parameter
+                self._update_clip_duration()
+            case _:
+                result = super().__isub__(operand)
+                self._update_clip_duration()
+                return result
+        return self
     
 
     def __imul__(self, operand: any) -> Union[TypeElement, 'Clip']:
-        result = super().__imul__(operand)
-        self._update_clip_duration()
-        return result
+        match operand:
+            case od.InSubclip():
+                parameter = operand._data
+                self._clip *= parameter
+                self._update_clip_duration()
+            case _:
+                result = super().__imul__(operand)
+                self._update_clip_duration()
+                return result
+        return self
 
 
     def __itruediv__(self, operand: any) -> Union[TypeElement, 'Clip']:
-        result = super().__itruediv__(operand)
-        self._update_clip_duration()
-        return result
+        match operand:
+            case od.InSubclip():
+                parameter = operand._data
+                self._clip /= parameter
+                self._update_clip_duration()
+            case _:
+                result = super().__itruediv__(operand)
+                self._update_clip_duration()
+                return result
+        return self
 
 
     def __ifloordiv__(self, operand: any) -> Union[TypeElement, 'Clip']:
-        result = super().__ifloordiv__(operand)
-        self._update_clip_duration()
-        return result
+        match operand:
+            case od.InSubclip():
+                parameter = operand._data
+                self._clip //= parameter
+                self._update_clip_duration()
+            case _:
+                result = super().__ifloordiv__(operand)
+                self._update_clip_duration()
+                return result
+        return self
 
 
 

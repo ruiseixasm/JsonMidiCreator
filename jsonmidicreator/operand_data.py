@@ -440,6 +440,19 @@ class Parameter(Data):
 
 
 
+class InSubclip(Data):
+    """`Data -> InSubclip`
+
+    `InSubclip` allows parameters to be set on the clips inside the `Subclip` element.
+    
+    Parameters
+    ----------
+    Any() : Any type of operand.
+    """
+    pass
+
+
+
 class Field(Data):
     """`Data -> Field`
 
