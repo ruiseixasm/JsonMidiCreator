@@ -145,7 +145,7 @@ class Element(o.Operand):
         return ra.Measure(start_measure)
 
     def playable_length(self) -> 'ra.Length':
-        return ra.Length(self, self.finish())
+        return ra.Length(self.finish())
 
 
     def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> Self:
@@ -3918,7 +3918,7 @@ class SingleMessage(ChannelElement):
     Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
     """
     def playable_length(self) -> 'ra.Length':
-        return ra.Length(self, self.start())
+        return ra.Length(self.start())
 
 
 
