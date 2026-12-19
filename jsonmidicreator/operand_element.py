@@ -4159,6 +4159,7 @@ class ControlChange(Automatable):
             self._number    = o.deserialize( serialization["parameters"]["number"] )
         return self
 
+
     def __lshift__(self, operand: any) -> Self:
         operand = self._tail_wrap(operand)    # Processes the tailed self operands if existent
         match operand:
@@ -4187,6 +4188,7 @@ class ControlChange(Automatable):
             case _: super().__lshift__(operand)
         return self
 
+
     def __iadd__(self, operand: any) -> Self:
         operand = self._tail_wrap(operand)    # Processes the tailed self operands if existent
         match operand:
@@ -4198,6 +4200,7 @@ class ControlChange(Automatable):
                 super().__iadd__(operand)
         return self
 
+
     def __isub__(self, operand: any) -> Self:
         operand = self._tail_wrap(operand)    # Processes the tailed self operands if existent
         match operand:
@@ -4208,6 +4211,7 @@ class ControlChange(Automatable):
             case _:
                 super().__isub__(operand)
         return self
+
 
     # For the `Number` class
     _controller_number: dict[str, int] = {
@@ -4257,6 +4261,8 @@ class ControlChange(Automatable):
         'poly.on':              41
     }
 
+
+
 # Channel mode messages determine how an instrument will process MIDI voice messages.
 
 # 1st Data Byte      Description                Meaning of 2nd Data Byte
@@ -4271,6 +4277,8 @@ class ControlChange(Automatable):
 
 # ** if value = 0 then the number of channels used is determined by the receiver;
 #   all other values set a specific number of channels, beginning with the current basic channel.
+
+
 
 class ControlChangePair(ControlChange):
     """`Element -> DeviceElement -> ChannelElement -> ControlChange -> ControlChangePair`
@@ -4317,6 +4325,7 @@ class ControlChangePair(ControlChange):
             case _:
                 return super().__eq__(other)
 
+
     def __lt__(self, other: Any) -> bool:
         match other:
             case self.__class__():
@@ -4330,6 +4339,7 @@ class ControlChangePair(ControlChange):
                 return super().__lt__(other)
             case _:
                 return self % other < other
+
     
     def __gt__(self, other: Any) -> bool:
         match other:
@@ -4423,6 +4433,7 @@ class ControlChangePair(ControlChange):
             self._value_lsb     = o.deserialize( serialization["parameters"]["value_lsb"] )
         return self
 
+
     def __lshift__(self, operand: any) -> Self:
         operand = self._tail_wrap(operand)    # Processes the tailed self operands if existent
         match operand:
@@ -4442,6 +4453,7 @@ class ControlChangePair(ControlChange):
                 super().__lshift__(operand)
         return self
 
+
     def __iadd__(self, operand: any) -> Self:
         operand = self._tail_wrap(operand)    # Processes the tailed self operands if existent
         match operand:
@@ -4451,6 +4463,7 @@ class ControlChangePair(ControlChange):
                 super().__iadd__(operand)
         return self
 
+
     def __isub__(self, operand: any) -> Self:
         operand = self._tail_wrap(operand)    # Processes the tailed self operands if existent
         match operand:
@@ -4459,6 +4472,7 @@ class ControlChangePair(ControlChange):
             case _:
                 super().__iadd__(operand)
         return self
+
 
 
 class BankSelectMSB(ControlChange):
@@ -4474,7 +4488,6 @@ class BankSelectMSB(ControlChange):
     Channel(1) : The Midi channel where the midi message will be sent to.
     Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
     """
-
     def __mod__(self, operand: o.T) -> o.T:
         match operand:
             case od.Pipe():
