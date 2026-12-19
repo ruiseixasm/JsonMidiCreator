@@ -1730,7 +1730,7 @@ class Play(Process):
         match operand:
             case oc.Composition():
                 if operand._items:
-                    composition_length: ra.Length = operand % ra.Length()
+                    composition_length: ra.Length = operand.playable_length()
                     composition_length_beats: Fraction = composition_length._rational   # Implicit rounding
                     clocking: dict[str, list] = og.settings.getPlaylistClocking(composition_length_beats)
                     if not self.set_length:
