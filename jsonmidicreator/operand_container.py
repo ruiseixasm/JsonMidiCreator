@@ -1760,7 +1760,7 @@ class Clip(Composition):  # Just a container of Elements
                 element_finish_beats: Fraction = single_element._position_beats
                 if not isinstance(single_element, oe.SingleMessage):
                     element_finish_beats += single_element._duration_beats
-                if element_finish_beats > finish_beats:
+                if element_finish_beats > finish_beats and single_element._position_beats >= 0:
                     finish_beats = element_finish_beats
             return ra.Length(self, finish_beats).roundMeasures()
         return ra.Length(self, 0)
