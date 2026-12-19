@@ -400,6 +400,9 @@ def renderMidiFile(length_beats: int, clocking: list[dict[str, int]], midilist: 
                 "track":        -1
             }
             for event in processed_events:
+                if event["time"] < 0:
+                    continue
+
                 if event["track"] > 0 and event["track"] != last_event["track"]:  # events already sorted (processed)
                     if isinstance(event["track_name"], str):
                         MyMIDI.addTrackName(
