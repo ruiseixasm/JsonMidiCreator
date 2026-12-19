@@ -23,6 +23,9 @@ digitakt_drum_kit: dict[str, int] = {
     "CYMBAL":       7
 }
 
+pre_roll = Clip(digitakt_drum_kit, Name("Core Pre-Roll"))
+pre_roll += Trigger(5, Beats(1)) * 4 - Beat(4)
+
 money_beat = Clip(digitakt_drum_kit, Name("Core Money Beat"))
 money_beat += Trigger(1/4) * 4 << Even()**2
 
