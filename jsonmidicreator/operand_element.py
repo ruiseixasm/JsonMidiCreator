@@ -126,7 +126,7 @@ class Element(o.Operand):
 
 
     def is_clipped(self) -> bool:   # Safe code
-        return self._position_beats < 0 or self._duration_beats <= 0
+        return self._duration_beats <= 0
 
     def position(self, position_measures: float = None) -> Self:
         self._position_beats = ra.Measures(self, position_measures) % ra.Position() % Fraction()
@@ -961,8 +961,6 @@ class Subclip(Element):
     def getPlotlist(self, position_beats: Fraction | None = None) -> list[dict]:
         if not isinstance(position_beats, Fraction):
             position_beats = Fraction(0)
-        elif position_beats < 0:
-            return []
         self_plotlist: list[dict] = self._clip.getPlotlist(position_beats + self._position_beats)
         for plot_dict in self_plotlist:
             plot_dict["self"] = self # Makes sure it's identified as `Subclip`
@@ -974,8 +972,6 @@ class Subclip(Element):
 
         if not isinstance(position_beats, Fraction):
             position_beats = Fraction(0)
-        elif position_beats < 0:
-            return []
         return self._clip.getPlaylist(position_beats + self._position_beats, devices_header)
     
 
@@ -984,8 +980,6 @@ class Subclip(Element):
 
         if not isinstance(position_beats, Fraction):
             position_beats = Fraction(0)
-        elif position_beats < 0:
-            return []
         return self._clip.getMidilist(position_beats + self._position_beats)
     
     
@@ -1138,8 +1132,6 @@ class Unison(Element):
         self_playlist: list[dict] = []
         if not isinstance(position_beats, Fraction):
             position_beats = Fraction(0)
-        elif position_beats < 0:
-            return []
         for single_element in self.get_element_components():
             self_playlist.extend(single_element.getPlotlist(position_beats))
         return self_playlist
@@ -1151,8 +1143,6 @@ class Unison(Element):
         self_playlist: list[dict] = []
         if not isinstance(position_beats, Fraction):
             position_beats = Fraction(0)
-        elif position_beats < 0:
-            return []
         for single_element in self.get_element_components():
             self_playlist.extend(single_element.getPlaylist(position_beats, devices_header))
         return self_playlist
@@ -1164,8 +1154,6 @@ class Unison(Element):
         self_midilist: list[dict] = []
         if not isinstance(position_beats, Fraction):
             position_beats = Fraction(0)
-        elif position_beats < 0:
-            return []
         for single_element in self.get_element_components():
             self_midilist.extend(single_element.getMidilist(position_beats))    # extends the list with other list
         return self_midilist
@@ -1321,7 +1309,7 @@ class Talkie(Element):
         if position_beats is not None:
             absolute_position_beats = position_beats + self._position_beats
 
-        if absolute_position_beats < 0 or self._duration_beats <= 0:
+        if self._duration_beats <= 0:
             return []
 
         # Keys:
@@ -1449,8 +1437,6 @@ class TalkieRun(Talkie):
         
         if not isinstance(position_beats, Fraction):
             position_beats = Fraction(0)
-        elif position_beats < 0:
-            return []
         self_playlist: list[dict] = super().getPlaylist(position_beats, devices_header)
     
         if self_playlist:
@@ -1520,8 +1506,6 @@ class TalkieGet(TalkieRun):
         
         if not isinstance(position_beats, Fraction):
             position_beats = Fraction(0)
-        elif position_beats < 0:
-            return []
         self_playlist: list[dict] = super().getPlaylist(position_beats, devices_header)
     
         if self_playlist:
@@ -1567,8 +1551,6 @@ class TalkieSet(TalkieGet):
         
         if not isinstance(position_beats, Fraction):
             position_beats = Fraction(0)
-        elif position_beats < 0:
-            return []
         self_playlist: list[dict] = super().getPlaylist(position_beats, devices_header)
     
         if self_playlist:
@@ -1629,8 +1611,6 @@ class DeviceElement(Element):
 
         if not isinstance(position_beats, Fraction):
             position_beats = Fraction(0)
-        elif position_beats < 0:
-            return []
 
         self_position_beats: Fraction = position_beats + self._position_beats
         self_time: float = float(position_beats + self._position_beats)
@@ -1775,8 +1755,6 @@ class ChannelElement(DeviceElement):
 
         if not isinstance(position_beats, Fraction):
             position_beats = Fraction(0)
-        elif position_beats < 0:
-            return []
         self_midilist: list = super().getMidilist(position_beats)
         # Validation is done by midiutil Midi Range Validation
         self_midilist[0]["channel"] = self._channel_0
@@ -2107,7 +2085,7 @@ class Trigger(ChannelElement):
             if position_beats is not None:
                 absolute_position_beats = position_beats + self._position_beats
 
-            if absolute_position_beats < 0 or self._duration_beats <= 0:
+            if self._duration_beats <= 0:
                 return []
 
             pitch_int: int = self.get_absolute_pitch()
@@ -2550,7 +2528,7 @@ class Note(ChannelElement):
             if position_beats is not None:
                 absolute_position_beats = position_beats + single_note._position_beats
 
-            if absolute_position_beats < 0 or single_note._duration_beats <= 0:
+            if single_note._duration_beats <= 0:
                 continue    # Next note
 
             pitch_int: int = single_note._pitch.get_absolute_pitch()
@@ -2948,8 +2926,6 @@ class Rhythm(Note):
         self_plotlist: list[dict] = []
         if not isinstance(position_beats, Fraction):
             position_beats = Fraction(0)
-        elif position_beats < 0:
-            return []
         for single_note in self.get_element_components():
             self_plotlist.extend(single_note.getPlotlist(position_beats))
         # Sets self as 'self'
@@ -2965,8 +2941,6 @@ class Rhythm(Note):
         self_playlist: list[dict] = []
         if not isinstance(position_beats, Fraction):
             position_beats = Fraction(0)
-        elif position_beats < 0:
-            return []
         for single_note in self.get_element_components():
             self_playlist.extend(single_note.getPlaylist(position_beats, devices_header))
         return self_playlist
@@ -2978,8 +2952,6 @@ class Rhythm(Note):
         self_midilist: list[dict] = []
         if not isinstance(position_beats, Fraction):
             position_beats = Fraction(0)
-        elif position_beats < 0:
-            return []
         for single_note in self.get_element_components():
             self_midilist.extend(single_note.getMidilist(position_beats))
         return self_midilist
@@ -3375,8 +3347,6 @@ class KeyScale(Note):
         self_plotlist: list[dict] = []
         if not isinstance(position_beats, Fraction):
             position_beats = Fraction(0)
-        elif position_beats < 0:
-            return []
         for single_note in self.get_element_components():
             self_plotlist.extend(single_note.getPlotlist(position_beats))
         # Sets self as 'self'
@@ -3395,8 +3365,6 @@ class KeyScale(Note):
         self_playlist: list[dict] = []
         if not isinstance(position_beats, Fraction):
             position_beats = Fraction(0)
-        elif position_beats < 0:
-            return []
         for single_note in self.get_element_components():
             self_playlist.extend(single_note.getPlaylist(position_beats, devices_header))
         return self_playlist
@@ -3408,8 +3376,6 @@ class KeyScale(Note):
         self_midilist: list[dict] = []
         if not isinstance(position_beats, Fraction):
             position_beats = Fraction(0)
-        elif position_beats < 0:
-            return []
         for single_note in self.get_element_components():
             self_midilist.extend(single_note.getMidilist(position_beats))
         return self_midilist
@@ -3817,8 +3783,6 @@ class Tuplet(Note):
         self_plotlist: list[dict] = []
         if not isinstance(position_beats, Fraction):
             position_beats = Fraction(0)
-        elif position_beats < 0:
-            return []
         for single_note in self.get_element_components():
             self_plotlist.extend(single_note.getPlotlist(position_beats))
         # Sets self as 'self'
@@ -3834,8 +3798,6 @@ class Tuplet(Note):
         self_playlist: list[dict] = []
         if not isinstance(position_beats, Fraction):
             position_beats = Fraction(0)
-        elif position_beats < 0:
-            return []
         for single_note in self.get_element_components():
             self_playlist.extend(single_note.getPlaylist(position_beats, devices_header))
         return self_playlist
@@ -3847,8 +3809,6 @@ class Tuplet(Note):
         self_midilist: list[dict] = []
         if not isinstance(position_beats, Fraction):
             position_beats = Fraction(0)
-        elif position_beats < 0:
-            return []
         for single_note in self.get_element_components():
             self_midilist.extend(single_note.getMidilist(position_beats))    # extends the list with other list
         return self_midilist
@@ -4163,8 +4123,6 @@ class ControlChange(Automatable):
             return []
         if not isinstance(position_beats, Fraction):
             position_beats = Fraction(0)
-        elif position_beats < 0:
-            return []
         self_midilist: list[dict]       = super().getMidilist(position_beats)
         self_midilist[0]["event"]       = "ControllerEvent"
 
@@ -4565,8 +4523,6 @@ class BankSelectMSB(ControlChange):
             return []
         if not isinstance(position_beats, Fraction):
             position_beats = Fraction(0)
-        elif position_beats < 0:
-            return []
         self_midilist: list[dict]       = super().getMidilist(position_beats)
         self_midilist[0]["event"]       = "ControllerEvent"
         self_midilist[0]["priority"]    = 0x10
@@ -4644,8 +4600,6 @@ class BankSelectLSB(ControlChange):
             return []
         if not isinstance(position_beats, Fraction):
             position_beats = Fraction(0)
-        elif position_beats < 0:
-            return []
         self_midilist: list[dict]       = super().getMidilist(position_beats)
         self_midilist[0]["event"]       = "ControllerEvent"
         self_midilist[0]["priority"]    = 0x10
@@ -5066,8 +5020,6 @@ class Aftertouch(Automatable):
             return []
         if not isinstance(position_beats, Fraction):
             position_beats = Fraction(0)
-        elif position_beats < 0:
-            return []
         self_midilist: list             = super().getMidilist(position_beats)
         # Validation is done by midiutil Midi Range Validation
         self_midilist[0]["event"]       = "ChannelPressure"
@@ -5471,8 +5423,6 @@ class PitchBend(Automatable):
             return []
         if not isinstance(position_beats, Fraction):
             position_beats = Fraction(0)
-        elif position_beats < 0:
-            return []
         self_midilist: list             = super().getMidilist(position_beats)
         # Validation is done by midiutil Midi Range Validation
         self_midilist[0]["event"]       = "PitchWheelEvent"
@@ -5781,8 +5731,6 @@ class Automation(Element):
         self_playlist: list[dict] = []
         if not isinstance(position_beats, Fraction):
             position_beats = Fraction(0)
-        elif position_beats < 0:
-            return []
         for single_element in self.get_element_components():
             self_playlist.extend(single_element.getPlotlist(position_beats))
         return self_playlist
@@ -5794,8 +5742,6 @@ class Automation(Element):
         self_playlist: list[dict] = []
         if not isinstance(position_beats, Fraction):
             position_beats = Fraction(0)
-        elif position_beats < 0:
-            return []
         for single_element in self.get_element_components():
             self_playlist.extend(single_element.getPlaylist(position_beats, devices_header))
         return self_playlist
@@ -5807,8 +5753,6 @@ class Automation(Element):
         self_midilist: list[dict] = []
         if not isinstance(position_beats, Fraction):
             position_beats = Fraction(0)
-        elif position_beats < 0:
-            return []
         for single_element in self.get_element_components():
             self_midilist.extend(single_element.getMidilist(position_beats))    # extends the list with other list
         return self_midilist
@@ -6019,8 +5963,6 @@ class ProgramChange(SingleMessage):
 
         if not isinstance(position_beats, Fraction):
             position_beats = Fraction(0)
-        elif position_beats < 0:
-            return []
         self_midilist: list             = super().getMidilist(position_beats)
         # Validation is done by midiutil Midi Range Validation
         self_midilist[0]["event"]       = "ProgramChange"
@@ -6107,8 +6049,6 @@ class Panic(DeviceElement):
 
         if not isinstance(position_beats, Fraction):
             position_beats = Fraction(0)
-        elif position_beats < 0:
-            return []
         
         # Midi validation is done in the JsonMidiPlayer program
         self_playlist: list[dict] = []
