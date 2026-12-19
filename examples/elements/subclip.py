@@ -24,12 +24,12 @@ digitakt_drum_kit: dict[str, int] = {
     "CYMBAL":       7
 }
 
-settings << Tempo(80) << Device("Digitakt")
+settings << Tempo(80) << Device("Loop") << ClockedDevices("Loop")
 
 
 single_trigger = Trigger(8)
 single_cc_12 = ControlChange(Number(19), 14, Channel(8))
-subclip = Subclip(single_trigger + single_cc_12) << 1/4
+subclip = Subclip(single_trigger + single_cc_12) << 1/4 << digitakt_drum_kit
 four_subclips = subclip * 4 << digitakt_drum_kit
 four_subclips >> Plot()
 
