@@ -1041,7 +1041,7 @@ class Subclip(Element):
                 else:
                     super().__lshift__(operand)
 
-            case ou.Enabled() | ou.Disabled() | ol.Enable() | ol.Disable() | Element() | ra.Convertible() | tuple():
+            case ou.Enabled() | ou.Disabled() | ol.Enable() | ol.Disable() | Element() | ra.Convertible() | tuple() | float() | Fraction():
                 super().__lshift__(operand)
             case _:
                 if isinstance(operand, of.Frame):
