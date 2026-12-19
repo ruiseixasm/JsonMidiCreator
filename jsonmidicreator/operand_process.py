@@ -346,7 +346,7 @@ class Plot(Process):
         # The plotting is managed by the single and original Composition.
         plotlist: list[dict] = self._plot_lists[self._iteration_index]
         composition: oc.Composition = self._compositions[self._iteration_index]
-        length_beats: int = composition % ra.Length() % ra.Beats() % int()
+        length_beats: int = composition.playable_length() % ra.Beats() % int()
         time_signature = composition._get_time_signature()
         if time_signature is None:
             time_signature = og.settings._time_signature
