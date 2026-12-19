@@ -144,6 +144,9 @@ class Element(o.Operand):
             return ra.Measure(finish_measure - 1)
         return ra.Measure(start_measure)
 
+    def playable_length(self) -> 'ra.Length':
+        return ra.Length(self, self.finish())
+
 
     def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> Self:
         if isinstance(previous_element, Element):   # Same as `previous_element.finish()`
@@ -3914,7 +3917,8 @@ class SingleMessage(ChannelElement):
     Channel(settings) : The Midi channel where the midi message will be sent to.
     Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
     """
-    pass
+    def playable_length(self) -> 'ra.Length':
+        return ra.Length(self, self.start())
 
 
 
