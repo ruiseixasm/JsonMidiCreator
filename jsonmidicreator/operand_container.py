@@ -1134,6 +1134,10 @@ class Composition(Container):
         return ra.Length(self, 0)
 
 
+    def playable_length(self) -> 'ra.Length':
+        return ra.Length(self, 0)
+
+
     def gross_length(self) -> 'ra.Length':
         """
         Returns the rounded `Length` to `Measures` that goes from 0 to position of the last `Element`.
@@ -1746,6 +1750,19 @@ class Clip(Composition):  # Just a container of Elements
             if finish_length > last_position_length:
                 return finish_length
             return last_position_length
+        return ra.Length(self, 0)
+
+
+    def playable_length(self) -> 'ra.Length':
+        if self._items:
+            finish_beats = Fraction(0)
+            for single_element in self._items:
+                element_finish_beats: Fraction = single_element._position_beats
+                if not isinstance(single_element, oe.SingleMessage):
+                    element_finish_beats += single_element._duration_beats
+                if element_finish_beats > finish_beats:
+                    finish_beats = element_finish_beats
+            return ra.Length(self, finish_beats).roundMeasures()
         return ra.Length(self, 0)
 
 
@@ -2997,6 +3014,16 @@ class Section(Composition):
         return ra.Length(self_stackable_length_beats)
 
 
+    def playable_length(self) -> 'ra.Length':
+        self_playable_length_beats = Fraction(0)
+        for single_clip in self._items:
+            clip_playable_length_beats: Fraction = single_clip.playable_length() % Fraction()
+            clip_playable_length_beats += single_clip._position_beats
+            if clip_playable_length_beats > self_playable_length_beats:
+                self_playable_length_beats = clip_playable_length_beats
+        return ra.Length(self_playable_length_beats)
+
+
     def all_elements(self) -> list['oe.Element']:
         elements: list[oe.Element] = []
         for single_clip in self._items:
@@ -3533,6 +3560,15 @@ class Part(Composition):
             if clip_stackable_length._rational > self_stackable_length._rational:
                 self_stackable_length._rational = clip_stackable_length._rational
         return self_stackable_length
+
+
+    def playable_length(self) -> 'ra.Length':
+        self_playable_length: ra.Length = ra.Length(self, 0)
+        for single_section in self._items:
+            clip_playable_length: ra.Length = single_section.playable_length()
+            if clip_playable_length._rational > self_playable_length._rational:
+                self_playable_length._rational = clip_playable_length._rational
+        return self_playable_length
 
 
     def all_elements(self) -> list['oe.Element']:
