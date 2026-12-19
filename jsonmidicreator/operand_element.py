@@ -3900,11 +3900,29 @@ class Tuplet(Note):
         'base', 'dot', 'interpolation'
     }
 
+
+
+class SingleMessage(ChannelElement):
+    """`Element -> DeviceElement -> ChannelElement -> SingleMessage`
+
+    A `SingleMessage` is an element is made of a single midi message, meaning it as no length concerning plotting, playing and rendering.
+
+    Parameters
+    ----------
+    Position(0), TimeValue, TimeUnit, int : The position on the staff in `Measures`.
+    Duration(Quantization(settings)), float, Fraction : The `Duration` is expressed as a Note Value, like, 1/4 or 1/16.
+    Channel(settings) : The Midi channel where the midi message will be sent to.
+    Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
+    """
+    pass
+
+
+
 def clamp_value_128(value: int) -> int:
     return max(0, min(127, value))
 
-class Automatable(ChannelElement):
-    """`Element -> DeviceElement -> ChannelElement -> Automatable`
+class Automatable(SingleMessage):
+    """`Element -> DeviceElement -> ChannelElement -> SingleMessage -> Automatable`
 
     An `Automatable` is an element that can be controllable by an `Automation` as a parameter,
     like `ControlChange`, `Aftertouch` or `PitchBend`.
@@ -3924,7 +3942,7 @@ class Automatable(ChannelElement):
 
 
 class ControlChange(Automatable):
-    """`Element -> DeviceElement -> ChannelElement -> Automatable -> ControlChange`
+    """`Element -> DeviceElement -> ChannelElement -> SingleMessage -> Automatable -> ControlChange`
 
     A `ControlChange` is an element that represents the CC midi messages of a Device.
 
@@ -4884,7 +4902,7 @@ class PolyModeOn(ValueZero):
 
 
 class Aftertouch(Automatable):
-    """`Element -> DeviceElement -> ChannelElement -> Automatable -> Aftertouch`
+    """`Element -> DeviceElement -> ChannelElement -> SingleMessage -> Automatable -> Aftertouch`
 
     An `Aftertouch` is an element that controls the pressure on all keys being played.
 
@@ -5261,7 +5279,7 @@ class PolyAftertouch(Aftertouch):
 
 
 class PitchBend(Automatable):
-    """`Element -> DeviceElement -> ChannelElement -> Automatable -> PitchBend`
+    """`Element -> DeviceElement -> ChannelElement -> SingleMessage -> Automatable -> PitchBend`
 
     A `PitchBend` is an element that controls the Device Pitch Bend wheel.
 
@@ -5888,8 +5906,8 @@ class Automation(Element):
 
 
 
-class ProgramChange(ChannelElement):
-    """`Element -> DeviceElement -> ChannelElement -> ProgramChange`
+class ProgramChange(SingleMessage):
+    """`Element -> DeviceElement -> ChannelElement -> SingleMessage -> ProgramChange`
 
     A `ProgramChange` is an element that selects the Device program or preset.
 

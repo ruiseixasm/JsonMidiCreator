@@ -871,10 +871,10 @@ def test_sub_clip():
     triad = Note("C") + Note("E") + Note("G")
     assert triad % Duration() == 1/4
     subclip = Subclip(triad)
-    subclip >> Plot()
+    # subclip >> Plot()
     assert subclip % Duration() == 1/4
     subclip << 1/1
-    subclip >> Plot()
+    # subclip >> Plot()
     assert subclip % Duration() == 1/1
 
 # test_sub_clip()
