@@ -1037,7 +1037,7 @@ class Subclip(Element):
                 self._clip._set_owner_clip()
             case str():
                 if operand.find(" ") != -1 or operand.find(",") != -1:  # "," is what defines a line
-                    self._clip.__lshift__(od.Line(operand))
+                    self._clip.__lshift__(operand)
                 else:
                     super().__lshift__(operand)
 
@@ -6195,6 +6195,46 @@ def get_elements_from_line(line: od.Line) -> list[Element]:
         if isinstance(element, Element):
             line_elements.append(element)
     return line_elements
+
+
+
+_parameter_type: dict[str, type] = {
+    'p':        ra.Position,
+    'd':        ra.Duration,
+    'l':        ra.Length,
+    'c':        ou.Channel,
+    'pi':       og.Pitch,
+    'v':        ou.Velocity,
+    'i':        ou.Inversion,
+    'n':        ou.Number,
+    'vl':       ou.Value,
+    'b':        ou.Bend,
+    'pg':       ou.Program,
+    'pr':       ou.Pressure,
+    'pr':       ou.Pressure
+}
+
+
+
+def _get_parameter_from_field(field: str) -> o.Operand:
+    parameter: o.Operand = ol.Null()
+    field = od._normalize_dsl(field)
+    if field != "":
+        parameter_class: type = ra.Position
+        # Get Parameter
+        parameter_parameters: list[str] = []
+        if field[0] == "_": # Default parameter is Position
+            field = "p" + field
+        # Process each field parameters
+        parameter_parameters = field.split("_")
+        for index, single_parameter in enumerate(parameter_parameters):
+            if index == 0:
+                if parameter_parameters[0] in _parameter_type:
+                    parameter_class = _parameter_type[ parameter_parameters[0] ]  # instantiates the Element class
+                parameter = parameter_class()  # instantiates the Element class
+            else:
+                parameter << single_parameter   # Set as string
+    return parameter
 
 
 
