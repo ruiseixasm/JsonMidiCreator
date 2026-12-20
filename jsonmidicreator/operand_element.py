@@ -496,7 +496,7 @@ class Element(o.Operand):
             case od.Token():
                 self._set_element_from_token(operand._data)
             case od.Field():
-                self << _get_parameters_tuple_from_field(operand._data)
+                self << _get_operands_tuple_from_field(operand._data)
 
             case float():
                 self << ra.NoteValue(self, operand)
@@ -584,7 +584,7 @@ class Element(o.Operand):
             case str():
                 self += od.Field(operand)
             case od.Field():
-                self += _get_parameters_tuple_from_field(operand._data)
+                self += _get_operands_tuple_from_field(operand._data)
             case tuple():
                 return super().__iadd__(operand)
             case _:
@@ -602,7 +602,7 @@ class Element(o.Operand):
             case str():
                 self -= od.Field(operand)
             case od.Field():
-                self -= _get_parameters_tuple_from_field(operand._data)
+                self -= _get_operands_tuple_from_field(operand._data)
             case _:
                 self_operand: any = self % operand
                 self_operand -= operand
@@ -6226,7 +6226,7 @@ def get_elements_from_line(line: od.Line) -> list[Element]:
 
 
 
-_parameter_type: dict[str, type] = {
+_operand_type: dict[str, type] = {
     'p':        ra.Position,
     'd':        ra.Duration,
     'l':        ra.Length,
@@ -6243,30 +6243,30 @@ _parameter_type: dict[str, type] = {
 }
 
 
-def _get_parameter_from_field(field: str) -> o.Operand:
-    parameter: o.Operand = ol.Null()
+def _get_operand_from_field(field: str) -> o.Operand:
+    operand: o.Operand = ol.Null()
     field = od._normalize_dsl(field)
     if field != "":
-        parameter_class: type = ra.Position
+        operand_class: type = ra.Position
         # Get Parameter
-        parameter_parameters: list[str] = []
+        operand_parameters: list[str] = []
         if field[0] == "_": # Default parameter is Position
             field = "p" + field
         # Process each field parameters
-        parameter_parameters = field.split("_")
-        for index, single_parameter in enumerate(parameter_parameters):
+        operand_parameters = field.split("_")
+        for index, string_parameter in enumerate(operand_parameters):
             if index == 0:
-                if parameter_parameters[0] in _parameter_type:
-                    parameter_class = _parameter_type[ parameter_parameters[0] ]  # instantiates the Element class
-                parameter = parameter_class()  # instantiates the Element class
+                if operand_parameters[0] in _operand_type:
+                    operand_class = _operand_type[ operand_parameters[0] ]  # instantiates the Element class
+                operand = operand_class()  # instantiates the Element class
             else:
-                parameter << single_parameter   # Set as string
-    return parameter
+                operand << string_parameter # Set as string
+    return operand
 
 
-def _get_parameters_tuple_from_field(field: str) -> tuple[o.Operand, ...]:
+def _get_operands_tuple_from_field(field: str) -> tuple[o.Operand, ...]:
     return tuple(
-        _get_parameter_from_field(single_field)
+        _get_operand_from_field(single_field)
         for single_field in field.split(",")
     )
 
