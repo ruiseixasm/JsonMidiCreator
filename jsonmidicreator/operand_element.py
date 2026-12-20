@@ -66,6 +66,8 @@ if TYPE_CHECKING:
 def clamp_value_128(value: int) -> int:
     return max(0, min(127, value))
 
+
+
 class Element(o.Operand):
     """`Element`
 
@@ -486,12 +488,19 @@ class Element(o.Operand):
             case int():
                 self._position_beats        = ra.Measure(self, operand) % ra.Beats() % Fraction()
             case str():
-                self << od.Token(operand)
-            case od.Token():
-                self._set_element_from_token(operand._data)
+                if operand.find(",") != -1:  # "," is what defines a line
+                    self << od.Line(operand)
+                elif operand.find(":") != -1:  # ":" is what defines a Token
+                    self << od.Token(operand)
+                elif operand.find("_") != -1:  # "_" is what defines a Field
+                    self << od.Field(operand)
             case od.Line():
                 token: str = operand.get_token(0)
                 self << od.Token(token)
+            case od.Token():
+                self._set_element_from_token(operand._data)
+            case od.Field():
+                self << _get_parameter_from_field(operand._data)
 
             case float():
                 self << ra.NoteValue(self, operand)
@@ -6213,7 +6222,6 @@ _parameter_type: dict[str, type] = {
     'pr':       ou.Pressure,
     'pr':       ou.Pressure
 }
-
 
 
 def _get_parameter_from_field(field: str) -> o.Operand:
