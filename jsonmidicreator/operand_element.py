@@ -2056,21 +2056,25 @@ class Trigger(ChannelElement):
                 # Makes a playlist comparison
                 return self.getPlaylist(devices_header=False) == other.getPlaylist(devices_header=False)
             case str():
-                return self._sample.lower() == other.lower()
+                # ":" is what defines a Token or "_" is what defines a Field
+                if "_" in other:
+                    return super().__eq__(other)
+                else:
+                    return self._sample.lower() == other.lower()
             case _:
                 return super().__eq__(other)
 
 
     def __lt__(self, other: Any) -> bool:
         match other:
-            case Note():
+            case Trigger():
                 # Adds predictability in sorting and consistency in clipping
                 if self._position_beats == other._position_beats:
-                    self_pitch: int = self.get_absolute_pitch()
-                    other_pitch: int = other.get_absolute_pitch()
-                    if self_pitch == other_pitch:
+                    self_sample_id: int = self.get_sample_id()
+                    other_sample_id: int = other.get_sample_id()
+                    if self_sample_id == other_sample_id:
                         return super().__lt__(other)
-                    return self_pitch < other_pitch
+                    return self_sample_id < other_sample_id
                 return super().__lt__(other)
             case _:
                 return super().__lt__(other)
@@ -2078,14 +2082,14 @@ class Trigger(ChannelElement):
     
     def __gt__(self, other: Any) -> bool:
         match other:
-            case Note():
+            case Trigger():
                 # Adds predictability in sorting and consistency in clipping
                 if self._position_beats == other._position_beats:
-                    self_pitch: int = self.get_absolute_pitch()
-                    other_pitch: int = other.get_absolute_pitch()
-                    if self_pitch == other_pitch:
+                    self_sample_id: int = self.get_sample_id()
+                    other_sample_id: int = other.get_sample_id()
+                    if self_sample_id == other_sample_id:
                         return super().__gt__(other)
-                    return self_pitch > other_pitch
+                    return self_sample_id > other_sample_id
                 return super().__gt__(other)
             case _:
                 return super().__gt__(other)
@@ -2485,7 +2489,7 @@ class Note(ChannelElement):
                 return self.getPlaylist(devices_header=False) == other.getPlaylist(devices_header=False)
             case str():
                 # ":" is what defines a Token or "_" is what defines a Field
-                if ":" in other or "_" in other:
+                if "_" in other:
                     return super().__eq__(other)
                 else:
                     return self._pitch == other
