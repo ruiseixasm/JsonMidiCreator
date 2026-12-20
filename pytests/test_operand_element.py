@@ -717,6 +717,9 @@ def test_element_token():
 def test_element_field():
     note = Note("_1b")
     assert note == Beat(1)
+    note += "_0.9s"
+    print(f"note % Position() % Steps() % float(): {note % Position() % Steps() % float()}")
+    assert note % Position() == Steps(4.9)
 
 # test_element_field()
 

@@ -581,6 +581,10 @@ class Element(o.Operand):
                 return new_clip
             case oc.Clip():
                 return operand.empty_copy().__iadd__(self).__iadd__(operand)   # Keeps the Clip TimeSignature and integrates self
+            case str():
+                self += od.Field(operand)
+            case od.Field():
+                self += _get_parameters_tuple_from_field(operand._data)
             case tuple():
                 return super().__iadd__(operand)
             case _:
@@ -595,6 +599,10 @@ class Element(o.Operand):
         match operand:
             case tuple():
                 return super().__isub__(operand)
+            case str():
+                self -= od.Field(operand)
+            case od.Field():
+                self -= _get_parameters_tuple_from_field(operand._data)
             case _:
                 self_operand: any = self % operand
                 self_operand -= operand
