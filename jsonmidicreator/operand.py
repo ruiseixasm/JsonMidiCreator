@@ -113,6 +113,11 @@ class Operand:
                 return True
             case od.Conditional() | od.OperandType():
                 return other == self
+            case tuple():
+                for single_condition in other:
+                    if not self.__eq__(single_condition):
+                        return False    # All must be equal
+                return True
             case self.__class__():
                 return True
         return self % other == other
