@@ -6265,11 +6265,10 @@ def _get_parameter_from_field(field: str) -> o.Operand:
 
 
 def _get_parameters_tuple_from_field(field: str) -> tuple[o.Operand, ...]:
-    parameters: list[o.Operand] = []
-    field_fields = field.split(",")
-    for single_field in field_fields:
-        parameters.append(_get_parameter_from_field(single_field))
-    return tuple(parameters)
+    return tuple(
+        _get_parameter_from_field(single_field)
+        for single_field in field.split(",")
+    )
 
 
 
