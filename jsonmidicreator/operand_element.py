@@ -6248,7 +6248,7 @@ def _get_element_from_token(token: str, previous_element: Union['Element', None]
         # Sets the previous element parameters as the default for the present element
         if isinstance(previous_element, Element):
             element << previous_element
-        if isinstance(owner_clip, oc.Clip):
+        elif isinstance(owner_clip, oc.Clip):
             element._set_owner_clip(owner_clip)
         element._set_element_from_token(token, previous_element)
     return element
