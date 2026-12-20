@@ -1393,7 +1393,7 @@ class Composition(Container):
             case od.Name():
                 self._name = operand._data
             case og.TimeSignature():
-                self._set_time_signature(operand) # Includes time signature setting with `<<`
+                self._set_time_signature(operand, True)
 
             case list():
                 for single_operand, single_parameter in zip(self.items_unmasked(), operand):
