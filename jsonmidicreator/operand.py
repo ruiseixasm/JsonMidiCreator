@@ -126,9 +126,21 @@ class Operand:
         return not self == other
     
     def __lt__(self, other: any) -> bool:
+        match other:
+            case tuple():
+                for single_condition in other:
+                    if not self.__lt__(single_condition):
+                        return False    # All must be equal
+                return True
         return self % other < other
     
     def __gt__(self, other: any) -> bool:
+        match other:
+            case tuple():
+                for single_condition in other:
+                    if not self.__gt__(single_condition):
+                        return False    # All must be equal
+                return True
         return self % other > other
     
     def __le__(self, other: any) -> bool:

@@ -257,6 +257,10 @@ class Element(o.Operand):
                 return other == self
             case of.Frame():
                 return other == self
+            case str():
+                return self == od.Field(other)
+            case od.Field():
+                return self == _get_operands_tuple_from_field(other._data)
             case _:
                 return super().__eq__(other)
 
@@ -267,6 +271,10 @@ class Element(o.Operand):
                 if self._position_beats == other._position_beats:
                     return self._duration_beats > other._duration_beats # Longer duration comes first
                 return self._position_beats < other._position_beats
+            case str():
+                return self < od.Field(other)
+            case od.Field():
+                return self < _get_operands_tuple_from_field(other._data)
             case _:
                 return super().__lt__(other)
 
@@ -277,6 +285,10 @@ class Element(o.Operand):
                 if self._position_beats == other._position_beats:
                     return self._duration_beats < other._duration_beats # Longer duration comes first
                 return self._position_beats > other._position_beats
+            case str():
+                return self > od.Field(other)
+            case od.Field():
+                return self > _get_operands_tuple_from_field(other._data)
             case _:
                 return super().__gt__(other)
 
