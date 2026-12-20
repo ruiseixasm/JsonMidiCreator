@@ -1080,6 +1080,11 @@ def test_clip_duration():
     print(f"two_notes[1] % Duration(): {two_notes[0] % Duration() % float()}")
     assert two_notes[0] % Duration() == 1/8
 
+    # For a different Clip TimeSignature
+    clip_6_8 = Clip(TimeSignature(6, 8), ":1/8, :1/16")
+    assert clip_6_8[0] == Beats(1)
+    assert clip_6_8[1] == Beats(1/2)
+
 # test_clip_duration()
 
 

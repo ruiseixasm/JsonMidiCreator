@@ -2185,10 +2185,10 @@ class Clip(Composition):  # Just a container of Elements
                 else:
                     super().__lshift__(operand)
 
-            case od.Line(): # Place to set Line processing            
-                line_elements: list[oe.Element] = oe.get_elements_from_line(operand)
+            case od.Line(): # Place to set Line processing
+                # get_elements_from_line already sets self has owner clip
+                line_elements: list[oe.Element] = oe.get_elements_from_line(operand, self)
                 self._items = line_elements
-                self._set_owner_clip()
 
             case ou.TrackNumber():
                 self._track_number = operand._unit

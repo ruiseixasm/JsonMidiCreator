@@ -6225,7 +6225,8 @@ _element_type: dict[str, type] = {
 }
 
 
-def _get_element_from_token(token: str, previous_element: Union['Element', None] = None) -> Element | ol.Null:
+def _get_element_from_token(token: str, previous_element: Union['Element', None] = None, owner_clip: 'Clip' = None) -> Element | ol.Null:
+    from . import operand_container as oc
     element: Element | ol.Null = ol.Null()
     token = od._normalize_dsl(token)
     if token != "":
@@ -6247,16 +6248,18 @@ def _get_element_from_token(token: str, previous_element: Union['Element', None]
         # Sets the previous element parameters as the default for the present element
         if isinstance(previous_element, Element):
             element << previous_element
+        if isinstance(owner_clip, oc.Clip):
+            element._set_owner_clip(owner_clip)
         element._set_element_from_token(token, previous_element)
     return element
 
 
-def get_elements_from_line(line: od.Line) -> list[Element]:
+def get_elements_from_line(line: od.Line, owner_clip: 'Clip' = None) -> list[Element]:
     line_elements: list[Element] = []
     line_tokens: list[str] = line.get_tokens()
     previous_element: Element | None = None
     for token in line_tokens:
-        element = _get_element_from_token(token, previous_element)
+        element = _get_element_from_token(token, previous_element, owner_clip)
         previous_element = element
         if isinstance(element, Element):
             line_elements.append(element)
