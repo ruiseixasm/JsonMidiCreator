@@ -496,7 +496,7 @@ class Element(o.Operand):
             case od.Token():
                 self._set_element_from_token(operand._data)
             case od.Field():
-                self << _get_parameter_from_field(operand._data)
+                self << _get_parameters_tuple_from_field(operand._data)
 
             case float():
                 self << ra.NoteValue(self, operand)
@@ -1517,11 +1517,19 @@ class TalkieRun(Talkie):
             case od.Pipe():
                 match operand._data:
                     case str():
-                        self._name                  = operand._data
+                        # ":" is what defines a Token or "_" is what defines a Field
+                        if operand.find(":") != -1 or operand.find("_") != -1:
+                            super().__lshift__(operand)
+                        else:
+                            self._name                  = operand._data
                     case _:
                         super().__lshift__(operand)
             case str():
-                self._name                    = operand
+                # ":" is what defines a Token or "_" is what defines a Field
+                if operand.find(":") != -1 or operand.find("_") != -1:
+                    super().__lshift__(operand)
+                else:
+                    self._name                    = operand
             case _:
                 super().__lshift__(operand)
         return self
@@ -2248,7 +2256,8 @@ class Trigger(ChannelElement):
             case od.Sample():
                 self._sample == operand._data
             case str():
-                if ":" in operand:  # It's a Token
+                # ":" is what defines a Token or "_" is what defines a Field
+                if ":" in operand or "_" in operand:
                     super().__lshift__(operand)
                 elif operand.strip().lower() == "Rest":
                     self._sample = 0
@@ -2693,7 +2702,8 @@ class Note(ChannelElement):
             case ou.Tied():
                 self._tied = operand % bool()
             case str():
-                if ":" in operand:  # It's a Token
+                # ":" is what defines a Token or "_" is what defines a Field
+                if ":" in operand or "_" in operand:
                     super().__lshift__(operand)
                 else:
                     self._pitch << operand
@@ -2913,7 +2923,8 @@ class Cluster(Note):
             case od.Pitches():
                 self << operand._data
             case str():
-                if ":" in operand:  # It's a Token
+                # ":" is what defines a Token or "_" is what defines a Field
+                if ":" in operand or "_" in operand:
                     super().__lshift__(operand)
                 else:
                     self._pitch << operand
@@ -3685,7 +3696,8 @@ class Chord(KeyScale):
                     case _:                         super().__lshift__(operand)
             case ou.Size():                 self._size = operand._unit
             case str():
-                if ":" in operand:  # It's a Token
+                # ":" is what defines a Token or "_" is what defines a Field
+                if ":" in operand or "_" in operand:
                     super().__lshift__(operand)
                 else:
                     operand = operand.strip()
@@ -4223,7 +4235,8 @@ class ControlChange(Automatable):
             case ou.Number():
                 self._number = operand._unit
             case str():
-                if ":" in operand:  # It's a Token
+                # ":" is what defines a Token or "_" is what defines a Field
+                if ":" in operand or "_" in operand:
                     super().__lshift__(operand)
                 else:
                     self._number = ou.Number(operand)._unit
@@ -5279,7 +5292,8 @@ class PolyAftertouch(Aftertouch):
                                                 self._pitch << operand
                     case _:                     super().__lshift__(operand)
             case str():
-                if ":" in operand:  # It's a Token
+                # ":" is what defines a Token or "_" is what defines a Field
+                if ":" in operand or "_" in operand:
                     super().__lshift__(operand)
                 else:
                     self._pitch << operand
@@ -6050,7 +6064,8 @@ class ProgramChange(SingleMessage):
                     case ou.Program():          self._program_0 = operand._data._unit - 1
                     case _:                     super().__lshift__(operand)
             case str():
-                if ":" in operand:  # It's a Token
+                # ":" is what defines a Token or "_" is what defines a Field
+                if ":" in operand or "_" in operand:
                     super().__lshift__(operand)
                 else:
                     self._program_0 = ou.Program(operand)._unit - 1
@@ -6239,6 +6254,15 @@ def _get_parameter_from_field(field: str) -> o.Operand:
             else:
                 parameter << single_parameter   # Set as string
     return parameter
+
+
+def _get_parameters_tuple_from_field(field: str) -> tuple[o.Operand, ...]:
+    parameters: list[o.Operand] = []
+    field_fields = field.split(",")
+    for single_field in field_fields:
+        parameters.append(_get_parameter_from_field(single_field))
+    return tuple(parameters)
+
 
 
 

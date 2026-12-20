@@ -714,6 +714,13 @@ def test_element_token():
 # test_element_token()
 
 
+def test_element_field():
+    note = Note("_1b")
+    assert note == Beat(1)
+
+# test_element_field()
+
+
 def test_channel_setting():
     single_note = Note(Channel(10))
     print(f"single_note % Channel(): {single_note % Channel() % int()}")
