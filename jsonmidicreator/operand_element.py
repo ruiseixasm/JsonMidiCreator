@@ -656,19 +656,25 @@ class Element(o.Operand):
                         return oc.Clip(self._get_time_signature(), self_elements)
                 
             case str():
-                elements_place: list[int] = o.string_to_list(operand)
-                place_measure: ra.Measure = self % ra.Measure()
-                new_elements: list[Element] = []
-                for placed in elements_place:
-                    if placed:
-                        next_element: Element = self.copy(place_measure)
-                        new_elements.append(next_element)
-                    place_measure += 1  # Moves one measure each time
-                if self._owner_clip is not None:    # Owner clip is always the base container
-                    return self._owner_clip.extend(new_elements)._sort_items()
+                # ":" is what defines a Token or "_" is what defines a Field
+                if "_" in operand:
+                    self *= od.Field(operand)
                 else:
-                    new_clip: oc.Clip = oc.Clip()
-                    return new_clip.extend(new_elements)._set_owner_clip()
+                    elements_place: list[int] = o.string_to_list(operand)
+                    place_measure: ra.Measure = self % ra.Measure()
+                    new_elements: list[Element] = []
+                    for placed in elements_place:
+                        if placed:
+                            next_element: Element = self.copy(place_measure)
+                            new_elements.append(next_element)
+                        place_measure += 1  # Moves one measure each time
+                    if self._owner_clip is not None:    # Owner clip is always the base container
+                        return self._owner_clip.extend(new_elements)._sort_items()
+                    else:
+                        new_clip: oc.Clip = oc.Clip()
+                        return new_clip.extend(new_elements)._set_owner_clip()
+            case od.Field():
+                self *= _get_operands_tuple_from_field(operand._data)
 
             case ra.Stretch():
                 if operand._rational > 0:
@@ -715,20 +721,26 @@ class Element(o.Operand):
                 return clip_copy.__iadd__(self)
             
             case str():
-                elements_place: list[int] = o.string_to_list(operand)
-                place_position_beats: Fraction = self._position_beats
-                new_elements: list[Element] = []
-                for placed in elements_place:
-                    if placed:
-                        next_position: Element = self.copy()
-                        new_elements.append(next_position)
-                        next_position._position_beats = place_position_beats
-                    place_position_beats += self._duration_beats
-                if self._owner_clip is not None:    # Owner clip is always the base container
-                    return self._owner_clip.extend(new_elements)._sort_items()
+                # ":" is what defines a Token or "_" is what defines a Field
+                if "_" in operand:
+                    self /= od.Field(operand)
                 else:
-                    new_clip: oc.Clip = oc.Clip()
-                    return new_clip.extend(new_elements)._set_owner_clip()
+                    elements_place: list[int] = o.string_to_list(operand)
+                    place_position_beats: Fraction = self._position_beats
+                    new_elements: list[Element] = []
+                    for placed in elements_place:
+                        if placed:
+                            next_position: Element = self.copy()
+                            new_elements.append(next_position)
+                            next_position._position_beats = place_position_beats
+                        place_position_beats += self._duration_beats
+                    if self._owner_clip is not None:    # Owner clip is always the base container
+                        return self._owner_clip.extend(new_elements)._sort_items()
+                    else:
+                        new_clip: oc.Clip = oc.Clip()
+                        return new_clip.extend(new_elements)._set_owner_clip()
+            case od.Field():
+                self /= _get_operands_tuple_from_field(operand._data)
 
             case ra.Stretch():
                 if operand._rational > 0:
@@ -782,22 +794,28 @@ class Element(o.Operand):
                     return oc.Clip(self._get_time_signature())
                 
             case str():
-                elements_place: list[int] = o.string_to_list(operand)
-                place_position_beats: Fraction = self._position_beats
-                new_elements: list[Element] = []
-                for placed in elements_place:
-                    if placed:
-                        next_element: Element = self.copy()
-                    else:
-                        next_element: Element = Rest(self)
-                    new_elements.append(next_element)
-                    next_element._position_beats = place_position_beats
-                    place_position_beats += self._duration_beats
-                if self._owner_clip is not None:    # Owner clip is always the base container
-                    return self._owner_clip.extend(new_elements)._sort_items()
+                # ":" is what defines a Token or "_" is what defines a Field
+                if "_" in operand:
+                    self //= od.Field(operand)
                 else:
-                    new_clip: oc.Clip = oc.Clip()
-                    return new_clip.extend(new_elements)._set_owner_clip()
+                    elements_place: list[int] = o.string_to_list(operand)
+                    place_position_beats: Fraction = self._position_beats
+                    new_elements: list[Element] = []
+                    for placed in elements_place:
+                        if placed:
+                            next_element: Element = self.copy()
+                        else:
+                            next_element: Element = Rest(self)
+                        new_elements.append(next_element)
+                        next_element._position_beats = place_position_beats
+                        place_position_beats += self._duration_beats
+                    if self._owner_clip is not None:    # Owner clip is always the base container
+                        return self._owner_clip.extend(new_elements)._sort_items()
+                    else:
+                        new_clip: oc.Clip = oc.Clip()
+                        return new_clip.extend(new_elements)._set_owner_clip()
+            case od.Field():
+                self //= _get_operands_tuple_from_field(operand._data)
 
             # Divides the `Duration` by sections with the given `Duration` (note value)
             case ra.Duration() | ra.NoteValue() | ra.TimeValue() | Fraction() | float():
@@ -2466,7 +2484,11 @@ class Note(ChannelElement):
                 # Makes a playlist comparison
                 return self.getPlaylist(devices_header=False) == other.getPlaylist(devices_header=False)
             case str():
-                return self._pitch == other
+                # ":" is what defines a Token or "_" is what defines a Field
+                if ":" in other or "_" in other:
+                    return super().__eq__(other)
+                else:
+                    return self._pitch == other
             case _:
                 return super().__eq__(other)
 

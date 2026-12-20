@@ -720,6 +720,7 @@ def test_element_field():
     note += "_0.9s"
     print(f"note % Position() % Steps() % float(): {note % Position() % Steps() % float()}")
     assert note % Position() == Steps(4.9)
+    assert note == "_4.9s"
 
 # test_element_field()
 
