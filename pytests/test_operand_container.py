@@ -199,6 +199,11 @@ def test_time_signature():
     print(four_notes[2] % Position() % float())
     assert four_notes[2] % Position() == 1.0    # Measures
 
+    four_notes << "ts_4_4"  # Isn't a Pipe!
+    # four_notes >> Plot()
+    print(four_notes[2] % Position() % float())
+    assert four_notes[2] % Position() == 1.0    # Measures
+
 # test_time_signature()
 
 

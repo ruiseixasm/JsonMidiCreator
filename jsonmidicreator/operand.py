@@ -573,6 +573,7 @@ def convert_to_int(number: any) -> int:
         case int():         return number
         case float():       return int(number)
         case Fraction():    return int(number)
+        case str():         return string_to_number(number)
         case ou.Unit():     return number._unit
         case ra.Rational(): return int(number._rational)
         case _:             return 0
