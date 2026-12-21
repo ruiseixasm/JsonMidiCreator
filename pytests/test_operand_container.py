@@ -1479,7 +1479,7 @@ def test_match_time_signature():
     assert time_signature_3_4 % Equal(Measure(0)) % list() == three_quarters % list()
     time_signature_3_4 << three_quarters % TimeSignature()
     # time_signature_3_4 >> Plot()
-    assert time_signature_3_4 % Equal(Measure(0)) == Note() * 4 # Doesn't change anymore (no surprises)
+    assert time_signature_3_4 % Equal(Measure(0)) == stretched_triplets # Implicit resize (To avoid out of measure results)
 
 # test_match_time_signature()
 
