@@ -1662,6 +1662,16 @@ def test_clip_midilist():
 # test_clip_playlist()
 
 
+def test_field_clip():
+    four_notes = Note() * 4
+    two_sets = ~four_notes << "ch_10" << "pi_B" << Name("Two Sets")
+    single_set = ~four_notes << "ch_10, pi_B" << Name("Single Set")
+    two_sets * single_set >> Plot()
+    assert two_sets == single_set
+
+# test_field_clip()
+
+
 def test_clip_multi():
     pitch_bends = PitchBend() * 17
     assert pitch_bends.len() == 17

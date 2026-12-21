@@ -39,6 +39,9 @@ def _normalize_dsl(dsl: str) -> str:
     # 1. Normalize line breaks to spaces
     dsl = dsl.replace("\n", " ")
 
+    # # 2. Remove spaces
+    # dsl = dsl.replace(" ", "")  # DON'T DO THIS, SAMPLES HAVE SPACES IN NAMES
+
     # 2a. Remove spaces around commas
     dsl = re.sub(r"\s*,\s*", ",", dsl)
 
@@ -53,6 +56,9 @@ def _normalize_dsl(dsl: str) -> str:
 
     # 5. Remove leading/trailing commas
     dsl = dsl.strip(",")
+
+    # 6. Remove leading/trailing spaces
+    dsl = dsl.strip(" ")
 
     return dsl
 
