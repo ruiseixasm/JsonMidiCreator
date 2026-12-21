@@ -2671,26 +2671,8 @@ class Note(PairedMessage):
     Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
     """
     def __init__(self, *parameters):
-        self._velocity: int         = 100
-        self._gate: Fraction        = Fraction(1)
-        self._tied: bool            = False
         self._pitch: og.Pitch       = og.Pitch()
         super().__init__(*parameters)
-
-
-    def velocity(self, velocity: int = 100) -> Self:
-        self._velocity = velocity
-        return self
-
-
-    def gate(self, gate: float = None) -> Self:
-        self._gate = ra.Gate(gate)._rational
-        return self
-
-
-    def tied(self, tied: bool = True) -> Self:
-        self._tied = tied
-        return self
 
 
     def pitch(self, key: Optional[int] = 0, octave: Optional[int] = 4) -> Self:
@@ -2701,14 +2683,12 @@ class Note(PairedMessage):
     def checksum(self) -> int:
         """16-bit checksum for a `Note`."""
         master: int = super().checksum()
-        master ^= self._velocity << 7 + 4 | self.get_absolute_pitch() << 4
-        master ^= int(self._gate * 100)
+        master ^= self.get_absolute_pitch() << 4
         return master & 0xFFFF  # 16-bit
 
 
     def is_clipped(self, pitch: int) -> bool:
         return super().is_clipped() \
-            or self._velocity < 0 or self._velocity > 128 \
             or pitch < 0 or pitch > 128
 
 
@@ -2734,13 +2714,6 @@ class Note(PairedMessage):
         super()._set_element_from_token(token, previous_element)
         token = od._normalize_dsl(token)
         token_operand = od.Token(token)
-        # Set tied or untied
-        field_1: str = token_operand.get_field(1)
-        if field_1 is not None:
-            if 't' in field_1:
-                self._tied = True
-            elif 'u' in field_1:
-                self._tied = False
         # Set Pitch
         field_2: str = token_operand.get_field(2)
         if field_2 is not None:
@@ -2755,28 +2728,16 @@ class Note(PairedMessage):
             elif minor:
                 self._pitch << ou.Minor()
             self._pitch << field_2
-        # Set Velocity
-        field_3: str = token_operand.get_field(3)
-        if field_3 is not None:
-            number = o.string_to_number(field_3)
-            if isinstance(number, int):
-                self << ou.Velocity(number)
         return self
     
 
     def __eq__(self, other: Any) -> bool:
         match other:
-            case self.__class__():
+            case Note():
                 if not isinstance(self, other.__class__):   # Note subclasses need to be exhaustively compared to mismatch classes
                     return self.getPlaylist(devices_header=False) == other.getPlaylist(devices_header=False)
                 return super().__eq__(other) \
-                    and self._velocity  == other._velocity \
-                    and self._gate      == other._gate \
-                    and self._tied      == other._tied \
                     and self._pitch     == other._pitch
-            case Element():
-                # Makes a playlist comparison
-                return self.getPlaylist(devices_header=False) == other.getPlaylist(devices_header=False)
             case str():
                 # ":" is what defines a Token or "_" is what defines a Field
                 if "_" in other:
@@ -2815,11 +2776,6 @@ class Note(PairedMessage):
                 return super().__gt__(other)
             case _:
                 return super().__gt__(other)
-
-    
-    def get_element_components(self) -> list['Note']:
-        """Returns the elements directly, NO decoupling guaranteed (no copy)"""
-        return [self]
     
 
     def __mod__(self, operand: o.T) -> o.T:
@@ -2838,16 +2794,10 @@ class Note(PairedMessage):
         match operand:
             case od.Pipe():
                 match operand._data:
-                    case ou.Velocity():     return ou.Velocity() << od.Pipe(self._velocity)
-                    case ra.Gate():         return ra.Gate() << od.Pipe(self._gate)
-                    case ou.Tied():         return ou.Tied() << od.Pipe( self._tied )
                     case og.Pitch():        return self._pitch
                     case ou.PitchParameter() | ou.Natural() | ou.Quality() | str() | og.Scale():
                                             return self._pitch % operand
                     case _:                 return super().__mod__(operand)
-            case ou.Velocity():     return ou.Velocity() << od.Pipe(self._velocity)
-            case ra.Gate():         return ra.Gate() << od.Pipe(self._gate)
-            case ou.Tied():         return ou.Tied() << od.Pipe( self._tied )
             case og.Pitch():        return self._pitch.copy()
             case ou.PitchParameter() | ou.Natural() | ou.Quality() | str() | og.Scale() | ou.Mode():
                                     return self._pitch % operand
@@ -2859,7 +2809,6 @@ class Note(PairedMessage):
     def getVectordict(self) -> dict[str, int]:
         vectordict: dict[str, int] = super().getVectordict()
         vectordict["pitch"] = self.pitch_centroid()
-        vectordict["velocity"] = self._velocity
         return vectordict
 
 
