@@ -361,10 +361,10 @@ class Graft(Action):
 
 
 
-class Backturn(Action):
-    """`Action -> Backturn`
+class ReverseMeasures(Action):
+    """`Action -> ReverseMeasures`
 
-    `Backturn` means reversion the Measures but without reversing the content.
+    `ReverseMeasures` means reversing the Measures but without reversing the positions inside the measures.
     """
     def act(self, clip: 'Clip', scoped_elements: list['Element']) -> 'Clip':
         last_position_beats = Fraction(0)

@@ -215,16 +215,16 @@ def test_graft():
 # test_graft()
 
 
-def test_backturn_clip():
+def test_reverse_measures():
     left_clip = Note("C") * 4
     right_clip = Note("E") * 4
     original_clip = left_clip * right_clip
-    original_clip >> Plot(title="Original", block=False)
-    original_clip << Backturn()
-    original_clip >> Plot(title="Backturn")
+    # original_clip >> Plot(title="Original", block=False)
+    original_clip << ReverseMeasures()
+    # original_clip >> Plot(title="ReverseMeasures")
     assert original_clip == right_clip * left_clip
 
-# test_backturn_clip()
+# test_reverse_measures()
 
 
 def test_decompose_elements():
