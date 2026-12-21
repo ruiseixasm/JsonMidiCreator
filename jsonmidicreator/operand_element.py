@@ -2451,6 +2451,13 @@ class Note(ChannelElement):
         super()._set_element_from_token(token, previous_element)
         token = od._normalize_dsl(token)
         token_operand = od.Token(token)
+        # Set tied or untied
+        field_1: str = token_operand.get_field(1)
+        if field_1 is not None:
+            if 't' in field_1:
+                self._tied = True
+            elif 'u' in field_1:
+                self._tied = False
         # Set Pitch
         field_2: str = token_operand.get_field(2)
         if field_2 is not None:
