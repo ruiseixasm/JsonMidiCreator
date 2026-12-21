@@ -1882,7 +1882,7 @@ class Clip(Composition):  # Just a container of Elements
                                 delta_pitch: int = abs(right_pitch - left_pitch)
                                 pitch_transitions._sum += delta_pitch
                                 pitch_transitions._max = max(pitch_transitions._max, delta_pitch)
-                            if isinstance(left, oe.Trigger) and isinstance(right, oe.Trigger):
+                            elif isinstance(left, oe.Trigger) and isinstance(right, oe.Trigger):
                                 left_sample_id: int = left.get_sample_id()
                                 right_sample_id: int = right.get_sample_id()
                                 delta_sample: int = abs(right_sample_id - left_sample_id)
