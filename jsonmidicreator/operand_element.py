@@ -2086,28 +2086,12 @@ class Trigger(PairedMessage):
     Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
     """
     def __init__(self, *parameters):
-        self._velocity: int         = 100
-        self._gate: Fraction        = Fraction(1)
-        self._tied: bool            = False
         self._sample: str | int     = 1 # By default is the first sample
         super().__init__()
         # Equivalent to one Step
         self._duration_beats = og.settings._quantization    # Quantization is a Beats value already
         for single_parameter in parameters: # Faster than passing a tuple
             self << single_parameter
-    
-
-    def velocity(self, velocity: int = 100) -> Self:
-        self._velocity = velocity
-        return self
-
-    def gate(self, gate: float = None) -> Self:
-        self._gate = ra.Gate(gate)._rational
-        return self
-
-    def tied(self, tied: bool = True) -> Self:
-        self._tied = tied
-        return self
 
 
     def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> Self:
@@ -2123,18 +2107,7 @@ class Trigger(PairedMessage):
                 self << sample_nth
             elif field_2 != "":
                 self << field_2
-        # Set Velocity
-        field_3: str = token_operand.get_field(3)
-        if field_3 is not None:
-            number = o.string_to_number(field_3)
-            if isinstance(number, int):
-                self << ou.Velocity(number)
         return self
-
-
-    def get_element_components(self) -> list['Note']:
-        """Returns the elements directly, NO decoupling guaranteed (no copy)"""
-        return [self]
     
 
     def get_absolute_pitch(self) -> int:
@@ -2194,14 +2167,13 @@ class Trigger(PairedMessage):
     def checksum(self) -> int:
         """16-bit checksum for a `Note`."""
         master: int = super().checksum()
-        master ^= self._velocity << 7 + 4 | self.get_absolute_pitch() << 4
-        master ^= int(self._gate * 100)
+        master ^= self.get_absolute_pitch() << 4
+        master ^= self.get_sample_id() << 4
         return master & 0xFFFF  # 16-bit
 
 
     def is_clipped(self, pitch: int) -> bool:
         return super().is_clipped() \
-            or self._velocity < 0 or self._velocity > 128 \
             or pitch < 0 or pitch > 128
 
 
@@ -2211,17 +2183,10 @@ class Trigger(PairedMessage):
 
     def __eq__(self, other: Any) -> bool:
         match other:
-            case self.__class__():
+            case Trigger():
                 if not isinstance(self, other.__class__):   # Note subclasses need to be exhaustively compared to mismatch classes
                     return self.getPlaylist(devices_header=False) == other.getPlaylist(devices_header=False)
-                return super().__eq__(other) \
-                    and self._velocity  == other._velocity \
-                    and self._gate      == other._gate \
-                    and self._tied      == other._tied \
-                    and self._sample    == other._sample
-            case Element():
-                # Makes a playlist comparison
-                return self.getPlaylist(devices_header=False) == other.getPlaylist(devices_header=False)
+                return super().__eq__(other) and self._sample == other._sample
             case str():
                 # ":" is what defines a Token or "_" is what defines a Field
                 if "_" in other:
@@ -2278,15 +2243,9 @@ class Trigger(PairedMessage):
         match operand:
             case od.Pipe():
                 match operand._data:
-                    case ou.Velocity():     return ou.Velocity() << od.Pipe(self._velocity)
-                    case ra.Gate():         return ra.Gate() << od.Pipe(self._gate)
-                    case ou.Tied():         return ou.Tied() << od.Pipe( self._tied )
                     case od.Sample():       return operand._data << self._sample
                     case str():             return self._sample
                     case _:                 return super().__mod__(operand)
-            case ou.Velocity():     return ou.Velocity() << od.Pipe(self._velocity)
-            case ra.Gate():         return ra.Gate() << od.Pipe(self._gate)
-            case ou.Tied():         return ou.Tied() << od.Pipe( self._tied )
             case od.Sample():       return operand.copy() << self._sample
             case str():             return self.get_sample_name()
             case int():             return self.get_sample_id()
@@ -2298,7 +2257,6 @@ class Trigger(PairedMessage):
     def getVectordict(self) -> dict[str, int]:
         vectordict: dict[str, int] = super().getVectordict()
         vectordict["pitch"] = self.pitch_centroid()
-        vectordict["velocity"] = self._velocity
         return vectordict
 
 
@@ -2446,22 +2404,12 @@ class Trigger(PairedMessage):
         match operand:
             case Trigger():
                 super().__lshift__(operand)
-                self._velocity      = operand._velocity
-                self._gate          = operand._gate
-                self._tied          = operand._tied
                 self._sample        = operand._sample
             case od.Pipe():
                 match operand._data:
-                    case ou.Velocity():     self._velocity  = operand._data._unit
-                    case ra.Gate():         self._gate      = operand._data._rational
-                    case ou.Tied():         self._tied      = operand._data.__mod__(od.Pipe( bool() ))
                     case od.Sample():       self._sample == operand._data._data
                     case str():             self._sample == operand._data
                     case _:                 super().__lshift__(operand)
-            case ou.Velocity():     self._velocity = operand._unit
-            case ra.Gate():         self._gate = operand._rational
-            case ou.Tied():
-                self._tied = operand % bool()
             case od.Sample():
                 self._sample == operand._data
             case str():
