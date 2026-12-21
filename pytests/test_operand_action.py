@@ -215,6 +215,18 @@ def test_graft():
 # test_graft()
 
 
+def test_backturn_clip():
+    left_clip = Note("C") * 4
+    right_clip = Note("E") * 4
+    original_clip = left_clip * right_clip
+    original_clip >> Plot(title="Original", block=False)
+    original_clip << Backturn()
+    original_clip >> Plot(title="Backturn")
+    assert original_clip == right_clip * left_clip
+
+# test_backturn_clip()
+
+
 def test_decompose_elements():
     four_chords = Chord() * 4
     assert four_chords % int() == 4

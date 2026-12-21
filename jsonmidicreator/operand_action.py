@@ -361,6 +361,31 @@ class Graft(Action):
 
 
 
+class Backturn(Action):
+    """`Action -> Backturn`
+
+    `Backturn` means reversion the Measures but without reversing the content.
+    """
+    def act(self, clip: 'Clip', scoped_elements: list['Element']) -> 'Clip':
+        last_position_beats = Fraction(0)
+        for single_scoped in scoped_elements:
+            if single_scoped._position_beats > last_position_beats:
+                last_position_beats = single_scoped._position_beats
+        first_position_beats = last_position_beats
+        for single_scoped in scoped_elements:
+            if single_scoped._position_beats < first_position_beats:
+                first_position_beats = single_scoped._position_beats
+        first_position_measure: int = ra.Position(clip, first_position_beats) % ra.Measure() % int()
+        last_position_measure: int = ra.Position(clip, last_position_beats) % ra.Measure() % int()
+        for single_element in scoped_elements:
+            position_beats: Fraction = single_element._position_beats
+            position_measure: int = ra.Position(clip, position_beats) % ra.Measure() % int()
+            position_measure = last_position_measure - position_measure + first_position_measure
+            single_element << ra.Measure(position_measure)
+        return clip._sort_items()
+
+
+
 class Aggregated(Action):
     """`Action -> Aggregated`
 
