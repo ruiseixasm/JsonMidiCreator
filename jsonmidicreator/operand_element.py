@@ -3841,8 +3841,8 @@ class Tuplet(Note):
         field_0: str = token_operand.get_field(0)
         if field_0 is not None and field_0 != "":
             field_parameters: list[str] = field_0.split("_")
-            if len(field_parameters) > 1:
-                parameter = field_parameters[1]
+            if len(field_parameters) > 2:
+                parameter = field_parameters[2]
                 count = o.string_to_number(parameter)
                 if isinstance(count, int):
                     self << ou.Count(count)
@@ -6222,6 +6222,7 @@ _element_type: dict[str, type] = {
     'c':        Chord,
     'cl':       Cluster,
     'tp':       Tuplet,
+    'tr':       Triplet,
     'cc':       ControlChange,
     'at':       Aftertouch,
     'pb':       PitchBend,
