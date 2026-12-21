@@ -6221,7 +6221,7 @@ _element_type: dict[str, type] = {
     'n':        Note,
     'c':        Chord,
     'cl':       Cluster,
-    'tp':       Tuplet,
+    'tu':       Tuplet,
     'tr':       Triplet,
     'cc':       ControlChange,
     'at':       Aftertouch,

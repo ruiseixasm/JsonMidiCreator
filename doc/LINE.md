@@ -38,7 +38,8 @@ In a `Line`, the first `Token` is related to the type of `Element`, these are th
 | 'n'     | `Note`          |
 | 'c'     | `Chord`         |
 | 'cl'    | `Cluster`       |
-| 'tp'    | `Tuplet`        |
+| 'tu'    | `Tuplet`        |
+| 'tr'    | `Triplet`       |
 | 'cc'    | `ControlChange` |
 | 'at'    | `Aftertouch`    |
 | 'pb'    | `PitchBend`     |
