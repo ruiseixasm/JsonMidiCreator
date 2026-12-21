@@ -57,6 +57,7 @@ if TYPE_CHECKING:
     from operand_container import Container, Composition, Clip
 
 
+
 class Generic(o.Operand):
     """`Generic`
 
@@ -77,6 +78,7 @@ class Generic(o.Operand):
                 self << self_operand
         return self
 
+
     def __isub__(self, operand: any) -> Self:
         operand = self._tail_wrap(operand)    # Processes the tailed self operands if existent
         match operand:
@@ -87,6 +89,7 @@ class Generic(o.Operand):
                 self_operand -= operand
                 self << self_operand
         return self
+
 
     def __imul__(self, operand: any) -> Self:
         operand = self._tail_wrap(operand)    # Processes the tailed self operands if existent
@@ -99,6 +102,7 @@ class Generic(o.Operand):
                 self << self_operand
         return self
 
+
     def __itruediv__(self, operand: any) -> Self:
         operand = self._tail_wrap(operand)    # Processes the tailed self operands if existent
         if operand != Fraction(0):
@@ -110,6 +114,7 @@ class Generic(o.Operand):
                     self_operand /= operand # Generic `self_operand`
                     self << self_operand
         return self
+
 
     def __ifloordiv__(self, operand: any) -> Self:
         operand = self._tail_wrap(operand)    # Processes the tailed self operands if existent
@@ -144,7 +149,6 @@ class Locus(Generic):
     Position(0), TimeValue, TimeUnit, int : The position on the staff in `Measures`.
     Duration(Beats(1)), float, Fraction : The `Duration` is expressed as a Note Value, like, 1/4 or 1/16.
     """
-    
     def __init__(self, *parameters):
         super().__init__()
         self._time_signature_reference: TimeSignature = None
@@ -153,12 +157,14 @@ class Locus(Generic):
         for single_parameter in parameters: # Faster than passing a tuple
             self << single_parameter
 
+
     def _get_time_signature(self, other_time_signature: 'TimeSignature' = None) -> 'TimeSignature':
         if self._time_signature_reference is None:
             if isinstance(other_time_signature, TimeSignature):
                 return other_time_signature
             return settings._time_signature
         return self._time_signature_reference
+
 
     def position(self, position_measures: float = None) -> Self:
         self._position_beats = ra.Measures(self._time_signature_reference, position_measures) % ra.Position() % Fraction()
@@ -203,6 +209,7 @@ class Locus(Generic):
                 return False    # Makes sure ol.Null ends up processed as False
         return self % other == other
 
+
     def __lt__(self, other: 'o.Operand') -> bool:
         match other:
             case self.__class__():
@@ -211,6 +218,7 @@ class Locus(Generic):
                 return self._position_beats < other._position_beats
             case _:
                 return self % other < other
+
     
     def __gt__(self, other: 'o.Operand') -> bool:
         match other:
@@ -333,6 +341,7 @@ class Locus(Generic):
         return self
 
 
+
 class TimeSignature(Generic):
     """`Generic -> TimeSignature`
 
@@ -348,6 +357,7 @@ class TimeSignature(Generic):
         self._bottom: int   = 4 if \
             not (isinstance(bottom, int) and bottom > 0) else int(math.pow(2, int(max(0, math.log2(  bottom  )))))
         super().__init__()
+
 
     def __mod__(self, operand: o.T) -> o.T:
         match operand:
@@ -366,6 +376,7 @@ class TimeSignature(Generic):
             case TimeSignature():       return operand.copy(self)
             case _:                     return super().__mod__(operand)
 
+
     def __eq__(self, other_signature: 'TimeSignature') -> bool:
         other_signature = self._tail_wrap(other_signature)    # Processes the tailed self operands if existent
         if type(self) != type(other_signature):
@@ -374,6 +385,7 @@ class TimeSignature(Generic):
             return other_signature == self
         return  self._top           == other_signature._top \
             and self._bottom        == other_signature._bottom
+
     
     def getSerialization(self) -> dict:
         serialization = super().getSerialization()
@@ -391,6 +403,7 @@ class TimeSignature(Generic):
             self._top           = o.deserialize( serialization["parameters"]["top"] )
             self._bottom        = o.deserialize( serialization["parameters"]["bottom"] )
         return self
+
         
     def __lshift__(self, operand: any) -> Self:
         operand = self._tail_wrap(operand)    # Processes the tailed self operands if existent
@@ -418,6 +431,7 @@ class TimeSignature(Generic):
         return self
 
 
+
 class Dot(Generic):
     """`Generic -> Dot`
 
@@ -434,21 +448,25 @@ class Dot(Generic):
             self._value = value
         super().__init__()
 
+
     def __eq__(self, other: 'Dot') -> bool:
         if isinstance(other, Dot):
             return self._value == other._value \
                 and self._position_beats == other._position_beats
         return False
+
     
     def __lt__(self, other: 'Dot') -> bool:
         if isinstance(other, Dot):
             return self._position_beats < other._position_beats
         return False
+
     
     def __gt__(self, other: 'Dot') -> bool:
         if isinstance(other, Dot):
             return self._position_beats > other._position_beats
         return False
+
     
     def __mod__(self, operand: o.T) -> o.T:
         match operand:
@@ -480,6 +498,7 @@ class Dot(Generic):
             self._position_beats    = o.deserialize( serialization["parameters"]["position_beats"] )
         return self
 
+
     def __lshift__(self, operand: any) -> Self:
         operand = self._tail_wrap(operand)    # Processes the tailed self operands if existent
         match operand:
@@ -508,6 +527,7 @@ class Dot(Generic):
                 super().__lshift__(operand)
         return self
 
+
     def __iadd__(self, number: any) -> Self:
         number = self._tail_wrap(number)      # Processes the tailed self operands if existent
         match number:
@@ -518,6 +538,7 @@ class Dot(Generic):
             case _:
                 self.__iadd__(number)
         return self
+
     
     def __isub__(self, number: any) -> Self:
         number = self._tail_wrap(number)      # Processes the tailed self operands if existent
@@ -529,6 +550,7 @@ class Dot(Generic):
             case _:
                 self.__isub__(number)
         return self
+
 
 
 class Dots(Generic):
@@ -548,12 +570,14 @@ class Dots(Generic):
     def len(self) -> int:
         return len(self._dots)
 
+
     def __eq__(self, other: 'Dots') -> bool:
         if isinstance(other, Dots):
             self._dots.sort()
             other._dots.sort()
             return self._dots == other._dots
         return False
+
     
     def __mod__(self, operand: o.T) -> o.T:
         match operand:
@@ -569,6 +593,7 @@ class Dots(Generic):
                 return ol.Null()
             case _:                     return super().__mod__(operand)
 
+
     def getSerialization(self) -> dict:
         serialization = super().getSerialization()
         serialization["parameters"]["dots"] = o.serialize( self._dots )
@@ -583,6 +608,7 @@ class Dots(Generic):
             super().loadSerialization(serialization)
             self._dots = o.deserialize( serialization["parameters"]["dots"] )
         return self
+
 
     def __lshift__(self, operand: any) -> Self:
         operand = self._tail_wrap(operand)    # Processes the tailed self operands if existent
@@ -613,6 +639,7 @@ class Dots(Generic):
                 super().__lshift__(operand)
         return self
 
+
     def __iadd__(self, number: any) -> Self:
         number = self._tail_wrap(number)      # Processes the tailed self operands if existent
         match number:
@@ -636,6 +663,7 @@ class Dots(Generic):
             case _:
                 super().__iadd__(number)
         return self
+
     
     def __isub__(self, number: any) -> Self:
         number = self._tail_wrap(number)      # Processes the tailed self operands if existent
@@ -658,6 +686,7 @@ class Dots(Generic):
             case _:
                 super().__isub__(number)
         return self
+
 
 
 class Pitch(Generic):
