@@ -2018,31 +2018,31 @@ class PairedMessage(ChannelElement):
         self_plotlist: list[dict] = []
         component_elements: list[Element] = self.get_element_components()
 
-        for single_note in component_elements:
+        for single_pair in component_elements:
 
-            if single_note._duration_beats == 0:
+            if single_pair._duration_beats == 0:
                 continue    # Next note
 
             position_on: Fraction = Fraction(0)
             if position_beats is not None:
-                position_on = position_beats + single_note._position_beats
+                position_on = position_beats + single_pair._position_beats
 
-            position_off: Fraction = position_on + single_note._duration_beats
+            position_off: Fraction = position_on + single_pair._duration_beats
 
             self_plotlist.append(
                 {
-                    "note": {
+                    "pair": {
                         "position_on": position_on,
                         "position_off": position_off,
-                        "tonic_key": single_note._pitch._tonic_key % 12,
-                        "sharps": single_note._pitch.get_sharps(),
-                        "mode": single_note._pitch._diatonic_mode_0,
-                        "key_tonic": single_note._pitch._tonic_key,
-                        "accidentals": single_note._pitch % ou.Accidental() % int(),
-                        "velocity": single_note._velocity,
-                        "channel": single_note._channel_0,
-                        "enabled": single_note._enabled,
-                        "masked": single_note._masked,
+                        "tonic_key": single_pair._pitch._tonic_key % 12,
+                        "sharps": single_pair._pitch.get_sharps(),
+                        "mode": single_pair._pitch._diatonic_mode_0,
+                        "key_tonic": single_pair._pitch._tonic_key,
+                        "accidentals": single_pair._pitch % ou.Accidental() % int(),
+                        "velocity": single_pair._velocity,
+                        "channel": single_pair._channel_0,
+                        "enabled": single_pair._enabled,
+                        "masked": single_pair._masked,
                         "self": self
                     }
                 }
