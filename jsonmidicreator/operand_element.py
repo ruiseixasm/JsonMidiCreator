@@ -6273,13 +6273,15 @@ _operand_type: dict[str, type] = {
     'l':        ra.Length,
     'c':        ou.Channel,
     'pi':       og.Pitch,
+    'dg':       ou.Degree,
+    'k':        ou.Key,
+    'ks':       ou.KeySignature,
     'v':        ou.Velocity,
     'i':        ou.Inversion,
     'n':        ou.Number,
     'vl':       ou.Value,
     'b':        ou.Bend,
     'pg':       ou.Program,
-    'pr':       ou.Pressure,
     'pr':       ou.Pressure
 }
 
