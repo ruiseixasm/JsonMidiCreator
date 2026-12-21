@@ -1394,6 +1394,20 @@ class Composition(Container):
                 self._name = operand._data
             case og.TimeSignature():
                 self._set_time_signature(operand, False)
+            case str():
+                field = od._normalize_dsl(operand)
+                if field.find("ts_") == 0:
+                    timesignature_parameters = field.split("_")
+                    if len(timesignature_parameters) > 1:
+                        if timesignature_parameters[0] == "ts":
+                            top: int = o.convert_to_int(timesignature_parameters[1])
+                            if len(timesignature_parameters) > 2:
+                                bottom: int = o.convert_to_int(timesignature_parameters[2])
+                                self << og.TimeSignature(top, bottom)
+                            else:
+                                self << og.TimeSignature(top)
+                else:
+                    super().__lshift__(operand)
 
             case list():
                 for single_operand, single_parameter in zip(self.items_unmasked(), operand):
