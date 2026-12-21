@@ -1946,7 +1946,7 @@ class PairedMessage(ChannelElement):
         return master & 0xFFFF  # 16-bit
 
 
-    def is_clipped(self, pitch: int) -> bool:
+    def is_clipped(self) -> bool:
         return super().is_clipped() \
             or self._velocity < 0 or self._velocity > 128
     
@@ -1983,44 +1983,8 @@ class PairedMessage(ChannelElement):
             case Element():
                 # Makes a playlist comparison
                 return self.getPlaylist(devices_header=False) == other.getPlaylist(devices_header=False)
-            case str():
-                # ":" is what defines a Token or "_" is what defines a Field
-                if "_" in other:
-                    return super().__eq__(other)
-                else:
-                    return self._pitch == other
             case _:
                 return super().__eq__(other)
-
-
-    def __lt__(self, other: Any) -> bool:
-        match other:
-            case PairedMessage():
-                # Adds predictability in sorting and consistency in clipping
-                if self._position_beats == other._position_beats:
-                    self_pitch: int = self.get_absolute_pitch()
-                    other_pitch: int = other.get_absolute_pitch()
-                    if self_pitch == other_pitch:
-                        return super().__lt__(other)
-                    return self_pitch < other_pitch
-                return super().__lt__(other)
-            case _:
-                return super().__lt__(other)
-
-    
-    def __gt__(self, other: Any) -> bool:
-        match other:
-            case PairedMessage():
-                # Adds predictability in sorting and consistency in clipping
-                if self._position_beats == other._position_beats:
-                    self_pitch: int = self.get_absolute_pitch()
-                    other_pitch: int = other.get_absolute_pitch()
-                    if self_pitch == other_pitch:
-                        return super().__gt__(other)
-                    return self_pitch > other_pitch
-                return super().__gt__(other)
-            case _:
-                return super().__gt__(other)
 
     
     def get_element_components(self) -> list['PairedMessage']:
@@ -2083,7 +2047,6 @@ class PairedMessage(ChannelElement):
                     }
                 }
             )
-
         return self_plotlist
 
 
@@ -2677,8 +2640,8 @@ class Trigger(ChannelElement):
 
 
 
-class Note(ChannelElement):
-    """`Element -> DeviceElement -> ChannelElement -> Note`
+class Note(PairedMessage):
+    """`Element -> DeviceElement -> ChannelElement -> PairedMessage -> Note`
 
     A `Note` element is the most important `Element` and basically represents a Midi note message including Note On and Note Off.
 
