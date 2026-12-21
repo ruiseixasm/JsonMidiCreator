@@ -2555,7 +2555,7 @@ class Note(PairedMessage):
     Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
     """
     def __init__(self, *parameters):
-        self._pitch: og.Pitch       = og.Pitch()
+        self._pitch: og.Pitch = og.Pitch()
         super().__init__(*parameters)
 
 
@@ -2827,9 +2827,6 @@ class Note(PairedMessage):
 
     def getSerialization(self) -> dict:
         serialization = super().getSerialization()
-        serialization["parameters"]["velocity"] = o.serialize( self._velocity )
-        serialization["parameters"]["gate"]     = o.serialize( self._gate )
-        serialization["parameters"]["tied_to_previous"]     = o.serialize( self._tied )
         serialization["parameters"]["pitch"]    = o.serialize( self._pitch )
         return serialization
 
@@ -2837,13 +2834,9 @@ class Note(PairedMessage):
 
     def loadSerialization(self, serialization: dict) -> 'Note':
         if isinstance(serialization, dict) and ("class" in serialization and serialization["class"] == self.__class__.__name__ and "parameters" in serialization and
-            "velocity" in serialization["parameters"] and "gate" in serialization["parameters"] and "tied_to_previous" in serialization["parameters"] and
             "pitch" in serialization["parameters"]):
 
             super().loadSerialization(serialization)
-            self._velocity  = o.deserialize( serialization["parameters"]["velocity"] )
-            self._gate      = o.deserialize( serialization["parameters"]["gate"] )
-            self._tied      = o.deserialize( serialization["parameters"]["tied_to_previous"] )
             self._pitch     = o.deserialize( serialization["parameters"]["pitch"] )
         return self
 
@@ -2853,23 +2846,13 @@ class Note(PairedMessage):
         match operand:
             case Note():
                 super().__lshift__(operand)
-                self._velocity      = operand._velocity
-                self._gate          = operand._gate
-                self._tied          = operand._tied
                 self._pitch         << operand._pitch
             case od.Pipe():
                 match operand._data:
-                    case ou.Velocity():     self._velocity  = operand._data._unit
-                    case ra.Gate():         self._gate      = operand._data._rational
-                    case ou.Tied():         self._tied      = operand._data.__mod__(od.Pipe( bool() ))
                     case og.Pitch():        self._pitch     = operand._data
                     case ou.PitchParameter() | ou.Natural() | ou.Quality() | str() | og.Scale():
                                             self._pitch << operand
                     case _:                 super().__lshift__(operand)
-            case ou.Velocity():     self._velocity = operand._unit
-            case ra.Gate():         self._gate = operand._rational
-            case ou.Tied():
-                self._tied = operand % bool()
             case str():
                 # ":" is what defines a Token or "_" is what defines a Field
                 if ":" in operand or "_" in operand:
