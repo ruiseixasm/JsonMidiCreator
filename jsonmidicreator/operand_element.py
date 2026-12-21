@@ -6276,6 +6276,7 @@ _operand_type: dict[str, type] = {
     'dg':       ou.Degree,
     'k':        ou.Key,
     'ks':       ou.KeySignature,
+    'o':        ou.Octave,
     'v':        ou.Velocity,
     'i':        ou.Inversion,
     'n':        ou.Number,
