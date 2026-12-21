@@ -6271,7 +6271,7 @@ _operand_type: dict[str, type] = {
     'p':        ra.Position,
     'd':        ra.Duration,
     'l':        ra.Length,
-    'c':        ou.Channel,
+    'ch':       ou.Channel,
     'pi':       og.Pitch,
     'dg':       ou.Degree,
     'k':        ou.Key,
