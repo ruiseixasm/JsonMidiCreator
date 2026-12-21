@@ -1912,17 +1912,35 @@ class Clip(Composition):  # Just a container of Elements
         return -1
 
 
+    @staticmethod
+    def _get_left_trigger_index(triggers: list['oe.Trigger'], extended_durations: list[Fraction], tied_trigger: 'oe.Trigger') -> int:
+        right_start: Fraction = tied_trigger._position_beats
+        right_sample_id: int = tied_trigger.get_sample_id()
+        for index, single_trigger in enumerate(triggers):
+            if extended_durations[index] >= 0:
+                left_end: Fraction = single_trigger._position_beats + single_trigger._duration_beats + extended_durations[index]
+                if left_end == right_start:
+                    left_sample_id: int = single_trigger._pitch.get_sample_id()
+                    if left_sample_id == right_sample_id:
+                        return index
+        return -1
+
+
     def get_element_components(self) -> list['oe.Element']:
         """Returns the elements directly, NO decoupling guaranteed (no copy)"""
         component_elements: list[oe.Element] = []
         component_notes: list[oe.Note] = []
+        component_triggers: list[oe.Trigger] = []
         for clip_element in self._items:
             element_components = clip_element.get_element_components()
             for element_element in element_components:
                 if isinstance(element_element, oe.Note):
                     component_notes.append(element_element)
+                elif isinstance(element_element, oe.Trigger):
+                    component_triggers.append(element_element)
                 else:
                     component_elements.append(element_element)
+        # Note pre-processing
         note_extended_durations: list[Fraction] = [Fraction(0)] * len(component_notes)
         for index, clip_note in enumerate(component_notes):
             if clip_note._tied: # For tied notes processing
@@ -1935,6 +1953,21 @@ class Clip(Composition):  # Just a container of Elements
                 component_elements.append(single_note)  # Note as is, no extension, untouched
             elif extended_duration > 0:
                 copied_note = single_note.copy()    # Needs to be decoupled
+                copied_note._duration_beats += extended_duration
+                component_elements.append(copied_note)
+        # Trigger pre-processing
+        trigger_extended_durations: list[Fraction] = [Fraction(0)] * len(component_triggers)
+        for index, clip_trigger in enumerate(component_triggers):
+            if clip_trigger._tied: # For tied triggers processing
+                trigger_tied_index: int = Clip._get_left_trigger_index(component_triggers, trigger_extended_durations, clip_trigger)
+                if trigger_tied_index >= 0:
+                    trigger_extended_durations[trigger_tied_index] += clip_trigger._duration_beats
+                    trigger_extended_durations[index] = Fraction(-1)   # Negative extended duration, means to be excluded
+        for single_trigger, extended_duration in zip(component_triggers, trigger_extended_durations):
+            if extended_duration == 0:    # Typical scenario comes first (optimization)
+                component_elements.append(single_trigger)  # Trigger as is, no extension, untouched
+            elif extended_duration > 0:
+                copied_note = single_trigger.copy()    # Needs to be decoupled
                 copied_note._duration_beats += extended_duration
                 component_elements.append(copied_note)
         return sorted(component_elements)
