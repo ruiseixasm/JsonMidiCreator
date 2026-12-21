@@ -2056,8 +2056,8 @@ class PairedMessage(ChannelElement):
 
 
 
-class Trigger(ChannelElement):
-    """`Element -> DeviceElement -> ChannelElement -> Trigger`
+class Trigger(PairedMessage):
+    """`Element -> DeviceElement -> ChannelElement -> PairedMessage -> Trigger`
 
     A `Trigger` element is to be used in conjugation with a `DrumKit` resulting in a Midi note message on the given pitch.
 
