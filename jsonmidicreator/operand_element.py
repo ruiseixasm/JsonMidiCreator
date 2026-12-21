@@ -2378,9 +2378,6 @@ class Trigger(PairedMessage):
 
     def getSerialization(self) -> dict:
         serialization = super().getSerialization()
-        serialization["parameters"]["velocity"] = o.serialize( self._velocity )
-        serialization["parameters"]["gate"]     = o.serialize( self._gate )
-        serialization["parameters"]["tied_to_previous"]     = o.serialize( self._tied )
         serialization["parameters"]["sample"]   = o.serialize( self._sample )
         return serialization
 
@@ -2388,13 +2385,9 @@ class Trigger(PairedMessage):
 
     def loadSerialization(self, serialization: dict) -> 'Note':
         if isinstance(serialization, dict) and ("class" in serialization and serialization["class"] == self.__class__.__name__ and "parameters" in serialization and
-            "velocity" in serialization["parameters"] and "gate" in serialization["parameters"] and "tied_to_previous" in serialization["parameters"] and
             "sample" in serialization["parameters"]):
 
             super().loadSerialization(serialization)
-            self._velocity  = o.deserialize( serialization["parameters"]["velocity"] )
-            self._gate      = o.deserialize( serialization["parameters"]["gate"] )
-            self._tied      = o.deserialize( serialization["parameters"]["tied_to_previous"] )
             self._sample    = o.deserialize( serialization["parameters"]["sample"] )
         return self
 
