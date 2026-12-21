@@ -1889,6 +1889,326 @@ class ChannelElement(DeviceElement):
 
 
 
+class PairedMessage(ChannelElement):
+    """`Element -> DeviceElement -> ChannelElement -> PairedMessage`
+
+    A `PairedMessage` element is the most important `Element` and basically represents paired Midi note messages including Note On and Note Off.
+
+    The applicable fields(:) for each token(,) in a `Line`, like in `":1/8:C5#, n_9:1/8::75"`:
+
+        +-------+-----------+----------------------------------------------------------------------------------+
+        | Field | Parameter | Parameter Values                                                                 |
+        +-------+-----------+----------------------------------------------------------------------------------+
+        | 0     | 0         | Tag: "n" (optional)                                                              |
+        |       | 1         | Channel: int(channel)                                                            |
+        | 1     | 0         | Duration: int(steps), float(note_value), "d" Dotted, "m" Measures, "b" Beats     |
+        |       | n         | Position: int(step), float(measures), "M" Measure, "B" Beat                      |
+        | 3     | 0         | Velocity: int(velocity)                                                          |
+        +-------+-----------+----------------------------------------------------------------------------------+
+
+    Parameters
+    ----------
+    Velocity(100), int : Sets the velocity of the note being pressed.
+    Gate(1.0) : Sets the `Gate` as a ratio of Duration as the respective midi message from Note On to Note Off lag.
+    Tied(False) : Sets a `Note` as tied if set as `True`.
+    Position(0), TimeValue, TimeUnit : The position on the staff in `Measures`.
+    Duration(Beats(1)), float, Fraction : The `Duration` is expressed as a Note Value, like, 1/4 or 1/16.
+    Channel(1) : The Midi channel where the midi message will be sent to.
+    Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
+    """
+    def __init__(self, *parameters):
+        self._velocity: int         = 100
+        self._gate: Fraction        = Fraction(1)
+        self._tied: bool            = False
+        super().__init__(*parameters)
+
+
+    def velocity(self, velocity: int = 100) -> Self:
+        self._velocity = velocity
+        return self
+
+
+    def gate(self, gate: float = None) -> Self:
+        self._gate = ra.Gate(gate)._rational
+        return self
+
+
+    def tied(self, tied: bool = True) -> Self:
+        self._tied = tied
+        return self
+
+
+    def checksum(self) -> int:
+        """16-bit checksum for a `Note`."""
+        master: int = super().checksum()
+        master ^= self._velocity << 7 + 4
+        master ^= int(self._gate * 100)
+        return master & 0xFFFF  # 16-bit
+
+
+    def is_clipped(self, pitch: int) -> bool:
+        return super().is_clipped() \
+            or self._velocity < 0 or self._velocity > 128
+    
+    
+    def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> Self:
+        super()._set_element_from_token(token, previous_element)
+        token = od._normalize_dsl(token)
+        token_operand = od.Token(token)
+        # Set tied or untied
+        field_1: str = token_operand.get_field(1)
+        if field_1 is not None:
+            if 't' in field_1:
+                self._tied = True
+            elif 'u' in field_1:
+                self._tied = False
+        # Set Velocity
+        field_3: str = token_operand.get_field(3)
+        if field_3 is not None:
+            number = o.string_to_number(field_3)
+            if isinstance(number, int):
+                self << ou.Velocity(number)
+        return self
+    
+
+    def __eq__(self, other: Any) -> bool:
+        match other:
+            case PairedMessage():
+                if not isinstance(self, other.__class__):   # Note subclasses need to be exhaustively compared to mismatch classes
+                    return self.getPlaylist(devices_header=False) == other.getPlaylist(devices_header=False)
+                return super().__eq__(other) \
+                    and self._velocity  == other._velocity \
+                    and self._gate      == other._gate \
+                    and self._tied      == other._tied
+            case Element():
+                # Makes a playlist comparison
+                return self.getPlaylist(devices_header=False) == other.getPlaylist(devices_header=False)
+            case str():
+                # ":" is what defines a Token or "_" is what defines a Field
+                if "_" in other:
+                    return super().__eq__(other)
+                else:
+                    return self._pitch == other
+            case _:
+                return super().__eq__(other)
+
+
+    def __lt__(self, other: Any) -> bool:
+        match other:
+            case PairedMessage():
+                # Adds predictability in sorting and consistency in clipping
+                if self._position_beats == other._position_beats:
+                    self_pitch: int = self.get_absolute_pitch()
+                    other_pitch: int = other.get_absolute_pitch()
+                    if self_pitch == other_pitch:
+                        return super().__lt__(other)
+                    return self_pitch < other_pitch
+                return super().__lt__(other)
+            case _:
+                return super().__lt__(other)
+
+    
+    def __gt__(self, other: Any) -> bool:
+        match other:
+            case PairedMessage():
+                # Adds predictability in sorting and consistency in clipping
+                if self._position_beats == other._position_beats:
+                    self_pitch: int = self.get_absolute_pitch()
+                    other_pitch: int = other.get_absolute_pitch()
+                    if self_pitch == other_pitch:
+                        return super().__gt__(other)
+                    return self_pitch > other_pitch
+                return super().__gt__(other)
+            case _:
+                return super().__gt__(other)
+
+    
+    def get_element_components(self) -> list['PairedMessage']:
+        """Returns the elements directly, NO decoupling guaranteed (no copy)"""
+        return [self]
+    
+
+    def __mod__(self, operand: o.T) -> o.T:
+        match operand:
+            case od.Pipe():
+                match operand._data:
+                    case ou.Velocity():     return ou.Velocity() << od.Pipe(self._velocity)
+                    case ra.Gate():         return ra.Gate() << od.Pipe(self._gate)
+                    case ou.Tied():         return ou.Tied() << od.Pipe( self._tied )
+                    case _:                 return super().__mod__(operand)
+            case ou.Velocity():     return ou.Velocity() << od.Pipe(self._velocity)
+            case ra.Gate():         return ra.Gate() << od.Pipe(self._gate)
+            case ou.Tied():         return ou.Tied() << od.Pipe( self._tied )
+            case _:                 return super().__mod__(operand)
+
+
+    def getVectordict(self) -> dict[str, int]:
+        vectordict: dict[str, int] = super().getVectordict()
+        vectordict["velocity"] = self._velocity
+        return vectordict
+
+
+    # CREATION VS REPRESENTATION
+    def getPlotlist(self, position_beats: Fraction | None = None) -> list[dict]:
+        
+        self_plotlist: list[dict] = []
+        component_elements: list[Element] = self.get_element_components()
+
+        for single_note in component_elements:
+
+            if single_note._duration_beats == 0:
+                continue    # Next note
+
+            position_on: Fraction = Fraction(0)
+            if position_beats is not None:
+                position_on = position_beats + single_note._position_beats
+
+            position_off: Fraction = position_on + single_note._duration_beats
+
+            self_plotlist.append(
+                {
+                    "note": {
+                        "position_on": position_on,
+                        "position_off": position_off,
+                        "tonic_key": single_note._pitch._tonic_key % 12,
+                        "sharps": single_note._pitch.get_sharps(),
+                        "mode": single_note._pitch._diatonic_mode_0,
+                        "key_tonic": single_note._pitch._tonic_key,
+                        "accidentals": single_note._pitch % ou.Accidental() % int(),
+                        "velocity": single_note._velocity,
+                        "channel": single_note._channel_0,
+                        "enabled": single_note._enabled,
+                        "masked": single_note._masked,
+                        "self": self
+                    }
+                }
+            )
+
+        return self_plotlist
+
+
+    def getPlaylist(self, position_beats: Fraction | None = None, devices_header = True) -> list[dict]:
+        if not self._enabled: return []
+
+        self_playlist: list[dict] = []
+        component_elements: list[Element] = self.get_element_components()
+
+        for single_note in component_elements:
+
+            absolute_position_beats: Fraction = Fraction(0)
+            if position_beats is not None:
+                absolute_position_beats = position_beats + single_note._position_beats
+
+            if single_note._duration_beats <= 0:
+                continue    # Next note
+
+            if devices_header:
+                devices: list[str] = og.settings._devices
+                if self._owner_clip is not None:
+                    devices = self._owner_clip._devices
+                self_playlist.append(
+                    {"devices": devices}
+                )
+
+            # Midi validation is done in the JsonMidiPlayer program
+            self_playlist.append(
+                {
+                    "position_beats": [absolute_position_beats.numerator, absolute_position_beats.denominator],
+                    "midi_message": {
+                        "status_byte": 0x90 | single_note._channel_0,
+                        "data_byte_2": single_note._velocity
+                    }
+                }
+            )
+            finish_position_beats: Fraction = absolute_position_beats + single_note._duration_beats * single_note._gate
+            self_playlist.append(
+                {
+                    "position_beats": [finish_position_beats.numerator, finish_position_beats.denominator],
+                    "midi_message": {
+                        "status_byte": 0x80 | single_note._channel_0,
+                        "data_byte_2": 0
+                    }
+                }
+            )
+
+            # Already with a Playlist at this point
+
+        return self_playlist
+
+
+    def getMidilist(self, position_beats: Fraction | None = None) -> list[dict]:
+        if not self._enabled: return []
+        
+        self_midilist: list[dict] = []
+        component_elements: list[Element] = self.get_element_components()
+
+        for single_note in component_elements:
+
+            self_duration_beats: Fraction = single_note._duration_beats * single_note._gate
+            self_duration: float = float(self_duration_beats)
+            if self_duration == 0:
+                continue    # Next note
+
+            pitch_int: int = single_note._pitch.get_absolute_pitch()
+            if single_note.is_clipped(pitch_int):
+                continue    # Next note
+
+            # Validation is done by midiutil Midi Range Validation
+            note_dict: dict             = super().getMidilist(position_beats)[0]
+            note_dict["event"]          = "Note"
+            note_dict["duration"]       = self_duration
+            note_dict["velocity"]       = single_note._velocity
+            note_dict["priority"]       = 0x60
+
+            self_midilist.append(note_dict)
+
+        return self_midilist
+
+
+    def getSerialization(self) -> dict:
+        serialization = super().getSerialization()
+        serialization["parameters"]["velocity"] = o.serialize( self._velocity )
+        serialization["parameters"]["gate"]     = o.serialize( self._gate )
+        serialization["parameters"]["tied_to_previous"]     = o.serialize( self._tied )
+        return serialization
+
+    # CHAINABLE OPERATIONS
+
+    def loadSerialization(self, serialization: dict) -> 'Note':
+        if isinstance(serialization, dict) and ("class" in serialization and serialization["class"] == self.__class__.__name__ and "parameters" in serialization and
+            "velocity" in serialization["parameters"] and "gate" in serialization["parameters"] and "tied_to_previous" in serialization["parameters"]):
+
+            super().loadSerialization(serialization)
+            self._velocity  = o.deserialize( serialization["parameters"]["velocity"] )
+            self._gate      = o.deserialize( serialization["parameters"]["gate"] )
+            self._tied      = o.deserialize( serialization["parameters"]["tied_to_previous"] )
+        return self
+
+
+    def __lshift__(self, operand: any) -> Self:
+        operand = self._tail_wrap(operand)    # Processes the tailed self operands if existent
+        match operand:
+            case Note():
+                super().__lshift__(operand)
+                self._velocity      = operand._velocity
+                self._gate          = operand._gate
+                self._tied          = operand._tied
+            case od.Pipe():
+                match operand._data:
+                    case ou.Velocity():     self._velocity  = operand._data._unit
+                    case ra.Gate():         self._gate      = operand._data._rational
+                    case ou.Tied():         self._tied      = operand._data.__mod__(od.Pipe( bool() ))
+                    case _:                 super().__lshift__(operand)
+            case ou.Velocity():     self._velocity = operand._unit
+            case ra.Gate():         self._gate = operand._rational
+            case ou.Tied():
+                self._tied = operand % bool()
+            case _:
+                super().__lshift__(operand)
+        return self
+
+
+
 class Trigger(ChannelElement):
     """`Element -> DeviceElement -> ChannelElement -> Trigger`
 
