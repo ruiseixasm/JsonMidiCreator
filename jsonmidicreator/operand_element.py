@@ -2904,6 +2904,11 @@ class Rhythm(Element):
         return self
 
 
+    def get_element_components(self) -> list[Element]:
+        """Returns the elements directly, NO decoupling guaranteed (no copy)"""
+        return []
+
+
     def __eq__(self, other: Any) -> bool:
         match other:
             case Rhythm():
@@ -2981,48 +2986,28 @@ class Rhythm(Element):
     #     return vectordict
 
 
-    # # CREATION VS REPRESENTATION
-    # def getPlotlist(self, position_beats: Fraction | None = None) -> list[dict]:
+    # CREATION VS REPRESENTATION
+    def getPlotlist(self, position_beats: Fraction | None = None) -> list[dict]:
         
-    #     self_plotlist: list[dict] = []
-    #     component_elements: list[Element] = self.get_element_components()
+        self_plotlist: list[dict] = []
+        component_elements: list[Element] = self.get_element_components()
+        if position_beats is not None:
+            position_beats += self._position_beats
 
-    #     for single_note in component_elements:
+        for single_element in component_elements:
 
-    #         if single_note._duration_beats == 0:
-    #             continue    # Next note
+            if single_element._duration_beats == 0:
+                continue    # Next note
 
-    #         pitch_int: int = single_note._pitch.get_absolute_pitch()
-    #         if single_note.is_clipped(pitch_int):
-    #             continue    # Next note
+            pitch_int: int = single_element._pitch.get_absolute_pitch()
+            if single_element.is_clipped(pitch_int):
+                continue    # Next note
 
-    #         position_on: Fraction = Fraction(0)
-    #         if position_beats is not None:
-    #             position_on = position_beats + single_note._position_beats
+            self_plotlist.extend(
+                single_element.getPlotlist(position_beats)
+            )
 
-    #         position_off: Fraction = position_on + single_note._duration_beats
-
-    #         self_plotlist.append(
-    #             {
-    #                 "note": {
-    #                     "position_on": position_on,
-    #                     "position_off": position_off,
-    #                     "pitch": pitch_int,
-    #                     "tonic_key": single_note._pitch._tonic_key % 12,
-    #                     "sharps": single_note._pitch.get_sharps(),
-    #                     "mode": single_note._pitch._diatonic_mode_0,
-    #                     "key_tonic": single_note._pitch._tonic_key,
-    #                     "accidentals": single_note._pitch % ou.Accidental() % int(),
-    #                     "velocity": single_note._velocity,
-    #                     "channel": single_note._channel_0,
-    #                     "enabled": single_note._enabled,
-    #                     "masked": single_note._masked,
-    #                     "self": self
-    #                 }
-    #             }
-    #         )
-
-    #     return self_plotlist
+        return self_plotlist
 
 
     # def getPlaylist(self, position_beats: Fraction | None = None, devices_header = True) -> list[dict]:
