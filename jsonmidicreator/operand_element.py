@@ -2898,9 +2898,9 @@ class Rhythm_New(Element):
                     token_fields[0] = "_".join(field_parameters)
                     paired_message_token: str = ":".join(token_fields)
                     self._paired_message._set_element_from_token(paired_message_token)
-                if len(field_parameters) > 1:
-                    channel: str = field_parameters[1]
-                    self._paired_message << ou.Channel(channel)
+            if len(field_parameters) > 1:
+                channel: str = field_parameters[1]
+                self._paired_message << ou.Channel(channel)
         return self
 
 
