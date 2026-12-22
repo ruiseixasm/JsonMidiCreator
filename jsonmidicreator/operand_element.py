@@ -2810,7 +2810,7 @@ class Note(PairedMessage):
     def __iadd__(self, operand: any) -> 'Note':
         operand = self._tail_wrap(operand)    # Processes the tailed self operands if existent
         match operand:
-            case og.Pitch() | ou.PitchParameter():
+            case og.Pitch() | ou.PitchParameter() | int():
                 self._pitch += operand  # Specific and compounded parameter
                 return self
             case _:
@@ -2820,12 +2820,355 @@ class Note(PairedMessage):
     def __isub__(self, operand: any) -> 'Note':
         operand = self._tail_wrap(operand)    # Processes the tailed self operands if existent
         match operand:
-            case og.Pitch() | ou.PitchParameter():
+            case og.Pitch() | ou.PitchParameter() | int():
                 self._pitch -= operand  # Specific and compounded parameter
                 return self
             case _:
                 return super().__isub__(operand)
 
+
+
+class Rhythm_New(Element):
+    """`Element -> Rhythm`
+
+    A `Rhythm` can represent a Note or a Trigger in forms like a triplet, a shuffle or a galop.
+
+    Parameters
+    ----------
+    Velocity(100), int : Sets the velocity of the note being pressed.
+    Gate(1.0) : Sets the `Gate` as a ratio of Duration as the respective midi message from Note On to Note Off lag.
+    Tied(False) : Sets a `Note` as tied if set as `True`.
+    Pitch(settings) : As the name implies, sets the absolute Pitch of the `Note`, the `Pitch` operand itself add many functionalities, like, \
+        `Scale`, `Degree` and `KeySignature`.
+    Position(0), TimeValue, TimeUnit : The position on the staff in `Measures`.
+    Duration(Measures(1)), float, Fraction : The `Duration` is expressed as a Note Value, like, 1/4 or 1/16.
+    Channel(1) : The Midi channel where the midi message will be sent to.
+    Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
+    """
+    def __init__(self, *parameters):
+        self._paired_message: PairedMessage = Note()
+        super().__init__(*parameters)
+
+
+    # def checksum(self) -> int:
+    #     """16-bit checksum for a `Note`."""
+    #     master: int = super().checksum()
+    #     master ^= self.get_absolute_pitch() << 4
+    #     return master & 0xFFFF  # 16-bit
+
+
+    # def is_clipped(self, pitch: int) -> bool:
+    #     return super().is_clipped() \
+    #         or pitch < 0 or pitch > 128
+
+
+    # def pitch_centroid(self) -> int:
+    #     return self.get_absolute_pitch()
+
+
+    # def increase_pitch_centroid(self) -> Self:
+    #     self._pitch += ou.Octave(1)
+    #     return self
+
+
+    # def decrease_pitch_centroid(self) -> Self:
+    #     self._pitch -= ou.Octave(1)
+    #     return self
+
+
+    # def get_absolute_pitch(self) -> int:
+    #     return self._pitch.get_absolute_pitch()
+    
+    
+    def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> Self:
+        super()._set_element_from_token(token, previous_element)
+        token = od._normalize_dsl(token)
+        token_fields: list[str] = token.split(":")
+        # Remove the positional and duration field from the token
+        if len(token_fields) > 2:
+            token_fields[1] = ""
+        # Process token to become a paired_message token
+        if token_fields[0] != "":
+            field_parameters: list[str] = token_fields[0].split("_")
+            field_parameters.pop(0) # Pop the Rhythm tag
+            if field_parameters:
+                if field_parameters[0] == "n" or field_parameters[0] == "t":
+                    token_fields[0] = "_".join(field_parameters)
+                    paired_message_token: str = ":".join(token_fields)
+                    self._paired_message = _get_element_from_token(paired_message_token)
+                if len(field_parameters) > 1:
+                    channel: str = field_parameters[1]
+                    self._paired_message << ou.Channel(channel)
+        return self
+
+
+    # def __eq__(self, other: Any) -> bool:
+    #     match other:
+    #         case Note():
+    #             if not isinstance(self, other.__class__):   # Note subclasses need to be exhaustively compared to mismatch classes
+    #                 return self.getPlaylist(devices_header=False) == other.getPlaylist(devices_header=False)
+    #             return super().__eq__(other) \
+    #                 and self._pitch     == other._pitch
+    #         case str():
+    #             # ":" is what defines a Token or "_" is what defines a Field
+    #             if "_" in other:
+    #                 return super().__eq__(other)
+    #             else:
+    #                 return self._pitch == other
+    #         case _:
+    #             return super().__eq__(other)
+
+
+    # def __lt__(self, other: Any) -> bool:
+    #     match other:
+    #         case Note():
+    #             # Adds predictability in sorting and consistency in clipping
+    #             if self._position_beats == other._position_beats:
+    #                 self_pitch: int = self.get_absolute_pitch()
+    #                 other_pitch: int = other.get_absolute_pitch()
+    #                 if self_pitch == other_pitch:
+    #                     return super().__lt__(other)
+    #                 return self_pitch < other_pitch
+    #             return super().__lt__(other)
+    #         case _:
+    #             return super().__lt__(other)
+
+    
+    # def __gt__(self, other: Any) -> bool:
+    #     match other:
+    #         case Note():
+    #             # Adds predictability in sorting and consistency in clipping
+    #             if self._position_beats == other._position_beats:
+    #                 self_pitch: int = self.get_absolute_pitch()
+    #                 other_pitch: int = other.get_absolute_pitch()
+    #                 if self_pitch == other_pitch:
+    #                     return super().__gt__(other)
+    #                 return self_pitch > other_pitch
+    #             return super().__gt__(other)
+    #         case _:
+    #             return super().__gt__(other)
+    
+
+    def __mod__(self, operand: o.T) -> o.T:
+        """
+        The % symbol is used to extract a Parameter, in the case of a Note,
+        those Parameters are the ones of the Element, like Position and Duration,
+        plus the Rest's Duration and Pitch, Velocity and Gate, the last one
+        with a value of 0.90 by default.
+
+        Examples
+        --------
+        >>> note = Note("F")
+        >>> note % Key() % str() >> Print()
+        F
+        """
+        match operand:
+            case od.Pipe():
+                match operand._data:
+                    case PairedMessage():   return self._paired_message
+                    case _:                 return super().__mod__(operand)
+            case int() | str() | ou.Channel() | ou.Velocity() | ra.Gate() | ou.Tied() | \
+                 og.Pitch() | ou.PitchParameter() | ou.Natural() | ou.Quality() | og.Scale() | ou.Mode() | \
+                 od.Sample() | ou.PitchCentroid():
+                                    return self._paired_message % operand
+            case _:                 return super().__mod__(operand)
+
+
+    # def getVectordict(self) -> dict[str, int]:
+    #     vectordict: dict[str, int] = super().getVectordict()
+    #     vectordict["pitch"] = self.pitch_centroid()
+    #     return vectordict
+
+
+    # # CREATION VS REPRESENTATION
+    # def getPlotlist(self, position_beats: Fraction | None = None) -> list[dict]:
+        
+    #     self_plotlist: list[dict] = []
+    #     component_elements: list[Element] = self.get_element_components()
+
+    #     for single_note in component_elements:
+
+    #         if single_note._duration_beats == 0:
+    #             continue    # Next note
+
+    #         pitch_int: int = single_note._pitch.get_absolute_pitch()
+    #         if single_note.is_clipped(pitch_int):
+    #             continue    # Next note
+
+    #         position_on: Fraction = Fraction(0)
+    #         if position_beats is not None:
+    #             position_on = position_beats + single_note._position_beats
+
+    #         position_off: Fraction = position_on + single_note._duration_beats
+
+    #         self_plotlist.append(
+    #             {
+    #                 "note": {
+    #                     "position_on": position_on,
+    #                     "position_off": position_off,
+    #                     "pitch": pitch_int,
+    #                     "tonic_key": single_note._pitch._tonic_key % 12,
+    #                     "sharps": single_note._pitch.get_sharps(),
+    #                     "mode": single_note._pitch._diatonic_mode_0,
+    #                     "key_tonic": single_note._pitch._tonic_key,
+    #                     "accidentals": single_note._pitch % ou.Accidental() % int(),
+    #                     "velocity": single_note._velocity,
+    #                     "channel": single_note._channel_0,
+    #                     "enabled": single_note._enabled,
+    #                     "masked": single_note._masked,
+    #                     "self": self
+    #                 }
+    #             }
+    #         )
+
+    #     return self_plotlist
+
+
+    # def getPlaylist(self, position_beats: Fraction | None = None, devices_header = True) -> list[dict]:
+    #     if not self._enabled: return []
+
+    #     self_playlist: list[dict] = []
+    #     component_elements: list[Element] = self.get_element_components()
+
+    #     for single_note in component_elements:
+
+    #         absolute_position_beats: Fraction = Fraction(0)
+    #         if position_beats is not None:
+    #             absolute_position_beats = position_beats + single_note._position_beats
+
+    #         if single_note._duration_beats <= 0:
+    #             continue    # Next note
+
+    #         pitch_int: int = single_note._pitch.get_absolute_pitch()
+    #         if single_note.is_clipped(pitch_int):
+    #             continue    # Next note
+
+    #         if devices_header:
+    #             devices: list[str] = og.settings._devices
+    #             if self._owner_clip is not None:
+    #                 devices = self._owner_clip._devices
+    #             self_playlist.append(
+    #                 {"devices": devices}
+    #             )
+
+    #         # Midi validation is done in the JsonMidiPlayer program
+    #         self_playlist.append(
+    #             {
+    #                 "position_beats": [absolute_position_beats.numerator, absolute_position_beats.denominator],
+    #                 "midi_message": {
+    #                     "status_byte": 0x90 | single_note._channel_0,
+    #                     "data_byte_1": pitch_int,
+    #                     "data_byte_2": single_note._velocity
+    #                 }
+    #             }
+    #         )
+    #         finish_position_beats: Fraction = absolute_position_beats + single_note._duration_beats * single_note._gate
+    #         self_playlist.append(
+    #             {
+    #                 "position_beats": [finish_position_beats.numerator, finish_position_beats.denominator],
+    #                 "midi_message": {
+    #                     "status_byte": 0x80 | single_note._channel_0,
+    #                     "data_byte_1": pitch_int,
+    #                     "data_byte_2": 0
+    #                 }
+    #             }
+    #         )
+
+    #         # Already with a Playlist at this point
+
+    #     return self_playlist
+
+
+    # def getMidilist(self, position_beats: Fraction | None = None) -> list[dict]:
+    #     if not self._enabled: return []
+        
+    #     self_midilist: list[dict] = []
+    #     component_elements: list[Element] = self.get_element_components()
+
+    #     for single_note in component_elements:
+
+    #         self_duration_beats: Fraction = single_note._duration_beats * single_note._gate
+    #         self_duration: float = float(self_duration_beats)
+    #         if self_duration == 0:
+    #             continue    # Next note
+
+    #         pitch_int: int = single_note._pitch.get_absolute_pitch()
+    #         if single_note.is_clipped(pitch_int):
+    #             continue    # Next note
+
+    #         # Validation is done by midiutil Midi Range Validation
+    #         note_dict: dict             = super().getMidilist(position_beats)[0]
+    #         note_dict["event"]          = "Note"
+    #         note_dict["duration"]       = self_duration
+    #         note_dict["velocity"]       = single_note._velocity
+    #         note_dict["pitch"]          = pitch_int
+    #         note_dict["priority"]       = 0x60
+
+    #         self_midilist.append(note_dict)
+
+    #     return self_midilist
+
+
+    def getSerialization(self) -> dict:
+        serialization = super().getSerialization()
+        serialization["parameters"]["paired_message"] = o.serialize( self._paired_message )
+        return serialization
+
+    # CHAINABLE OPERATIONS
+
+    def loadSerialization(self, serialization: dict) -> Self:
+        if isinstance(serialization, dict) and ("class" in serialization and serialization["class"] == self.__class__.__name__ and "parameters" in serialization and
+            "paired_message" in serialization["parameters"]):
+
+            super().loadSerialization(serialization)
+            self._paired_message = o.deserialize( serialization["parameters"]["paired_message"] )
+        return self
+
+
+    def __lshift__(self, operand: any) -> Self:
+        operand = self._tail_wrap(operand)    # Processes the tailed self operands if existent
+        match operand:
+            case PairedMessage():
+                super().__lshift__(operand)
+                self._paired_message << operand._paired_message
+            case od.Pipe():
+                match operand._data:
+                    case PairedMessage():   self._paired_message = operand._data
+                    case _:                 super().__lshift__(operand)
+            case str():
+                # ":" is what defines a Token or "_" is what defines a Field
+                if ":" in operand or "_" in operand:
+                    super().__lshift__(operand)
+                else:
+                    self._paired_message << operand
+            case int() | None | ou.Channel() | ou.Velocity() | ra.Gate() | ou.Tied() | \
+                 og.Pitch() | ou.PitchParameter() | ou.Natural() | ou.Quality() | og.Scale() | ou.Mode() | \
+                 od.Sample() | ou.PitchCentroid():
+                self._paired_message << operand
+            case _:
+                super().__lshift__(operand)
+        return self
+
+
+    def __iadd__(self, operand: any) -> 'Note':
+        operand = self._tail_wrap(operand)    # Processes the tailed self operands if existent
+        match operand:
+            case og.Pitch() | ou.PitchParameter() | int():
+                self._paired_message += operand
+                return self
+            case _:
+                return super().__iadd__(operand)
+
+
+    def __isub__(self, operand: any) -> 'Note':
+        operand = self._tail_wrap(operand)    # Processes the tailed self operands if existent
+        match operand:
+            case og.Pitch() | ou.PitchParameter() | int():
+                self._paired_message -= operand
+                return self
+            case _:
+                return super().__isub__(operand)
+    
 
 
 class Cluster(Note):
@@ -3055,7 +3398,7 @@ class Cluster(Note):
 
 
 
-class Rhythm(Note):
+class Rhythm_Old(Note):
     """`Element -> DeviceElement -> ChannelElement -> Note -> Rhythm`
 
     A `Rhythm` is a single Note converted to a Rhythm, tile a shuffle or a galop.
@@ -3108,7 +3451,7 @@ class Rhythm(Note):
 
     
 
-class Duple(Rhythm):
+class Duple(Rhythm_Old):
     """`Element -> DeviceElement -> ChannelElement -> Note -> Rhythm -> Duple`
 
     A `Duple` is a note played twice in its entire durations.
@@ -3135,7 +3478,7 @@ class Duple(Rhythm):
 
 
 
-class Triplet(Rhythm):
+class Triplet(Rhythm_Old):
     """`Element -> DeviceElement -> ChannelElement -> Note -> Rhythm -> Triplet`
 
     A `Triplet` is the given Note split three times resulting in each single note with a 1/3 of the original duration.
@@ -3189,7 +3532,7 @@ class Broken(Triplet):
 
 
 
-class Quadruplet(Rhythm):
+class Quadruplet(Rhythm_Old):
     """`Element -> DeviceElement -> ChannelElement -> Note -> Rhythm -> Quadruplet`
 
     A `Quadruplet` is the given Note split four times resulting in each single resulting note with a 1/4 of the original duration.
@@ -3220,7 +3563,7 @@ class Quadruplet(Rhythm):
 
 
 
-class Galop(Rhythm):
+class Galop(Rhythm_Old):
     """`Element -> DeviceElement -> ChannelElement -> Note -> Rhythm -> Galop`
 
     A `Galop` is the results in the typical sequence when a single 1/4 note is expanded to a 1/8 note followed by two 1/16 notes.
@@ -3272,7 +3615,7 @@ class ReversedGalop(Galop):
 
 
 
-class Shuffle(Rhythm):
+class Shuffle(Rhythm_Old):
     """`Element -> DeviceElement -> ChannelElement -> Note -> Rhythm -> Shuffle`
 
     A `Shuffle` is the results in the typical sequence when a single 1/4 note is expanded to a 1/8 dotted note followed by one 1/16 note.
@@ -3324,7 +3667,7 @@ class ReversedShuffle(Shuffle):
 
 
 
-class Syncopate(Rhythm):
+class Syncopate(Rhythm_Old):
     """`Element -> DeviceElement -> ChannelElement -> Note -> Rhythm -> Syncopate`
 
     A `Syncopate` is the results in the typical sequence when a single 1/4 note is expanded to a 1/16 note followed by a 1/8 note
@@ -3355,7 +3698,7 @@ class Syncopate(Rhythm):
 
 
 
-class Offset(Rhythm):
+class Offset(Rhythm_Old):
     """`Element -> DeviceElement -> ChannelElement -> Note -> Rhythm -> Offset`
 
     A `Offset` is the results in the typical sequence when a single 1/4 note is expanded to a 1/8 rest ending with a 1/8 note.
