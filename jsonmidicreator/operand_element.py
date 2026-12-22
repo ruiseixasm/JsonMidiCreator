@@ -2891,11 +2891,13 @@ class Rhythm_New(Element):
         if token_fields[0] != "":
             field_parameters: list[str] = token_fields[0].split("_")
             field_parameters.pop(0) # Pop the Rhythm tag
-            if field_parameters:
-                if field_parameters[0] == "n" or field_parameters[0] == "t":
+            if field_parameters and field_parameters[0] in _element_type:
+                new_paired_message = _element_type[field_parameters[0]]()
+                if isinstance(new_paired_message, PairedMessage):
+                    self._paired_message = new_paired_message << self._paired_message
                     token_fields[0] = "_".join(field_parameters)
                     paired_message_token: str = ":".join(token_fields)
-                    self._paired_message = _get_element_from_token(paired_message_token)
+                    self._paired_message._set_element_from_token(paired_message_token)
                 if len(field_parameters) > 1:
                     channel: str = field_parameters[1]
                     self._paired_message << ou.Channel(channel)
