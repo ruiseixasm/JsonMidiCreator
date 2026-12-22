@@ -2828,7 +2828,7 @@ class Note(PairedMessage):
 
 
 
-class Rhythm_New(Element):
+class Rhythm(Element):
     """`Element -> Rhythm`
 
     A `Rhythm` can represent a Note or a Trigger in forms like a triplet, a shuffle or a galop.
@@ -2904,51 +2904,50 @@ class Rhythm_New(Element):
         return self
 
 
-    # def __eq__(self, other: Any) -> bool:
-    #     match other:
-    #         case Note():
-    #             if not isinstance(self, other.__class__):   # Note subclasses need to be exhaustively compared to mismatch classes
-    #                 return self.getPlaylist(devices_header=False) == other.getPlaylist(devices_header=False)
-    #             return super().__eq__(other) \
-    #                 and self._pitch     == other._pitch
-    #         case str():
-    #             # ":" is what defines a Token or "_" is what defines a Field
-    #             if "_" in other:
-    #                 return super().__eq__(other)
-    #             else:
-    #                 return self._pitch == other
-    #         case _:
-    #             return super().__eq__(other)
+    def __eq__(self, other: Any) -> bool:
+        match other:
+            case Rhythm():
+                if not isinstance(self, other.__class__):   # Note subclasses need to be exhaustively compared to mismatch classes
+                    return self.getPlaylist(devices_header=False) == other.getPlaylist(devices_header=False)
+                return super().__eq__(other) and self._paired_message == other._paired_message
+            case str():
+                # ":" is what defines a Token or "_" is what defines a Field
+                if "_" in other and ("p" in other or "d" in other or "l" in other):
+                    return super().__eq__(other)
+                else:
+                    return self._paired_message == other
+            case _:
+                return super().__eq__(other)
 
 
-    # def __lt__(self, other: Any) -> bool:
-    #     match other:
-    #         case Note():
-    #             # Adds predictability in sorting and consistency in clipping
-    #             if self._position_beats == other._position_beats:
-    #                 self_pitch: int = self.get_absolute_pitch()
-    #                 other_pitch: int = other.get_absolute_pitch()
-    #                 if self_pitch == other_pitch:
-    #                     return super().__lt__(other)
-    #                 return self_pitch < other_pitch
-    #             return super().__lt__(other)
-    #         case _:
-    #             return super().__lt__(other)
+    def __lt__(self, other: Any) -> bool:
+        match other:
+            case Rhythm():
+                # Adds predictability in sorting and consistency in clipping
+                if self._position_beats == other._position_beats:
+                    self_paired_message: int = self._paired_message
+                    other_paired_message: int = other._paired_message
+                    if self_paired_message == other_paired_message:
+                        return super().__lt__(other)
+                    return self_paired_message < other_paired_message
+                return super().__lt__(other)
+            case _:
+                return super().__lt__(other)
 
     
-    # def __gt__(self, other: Any) -> bool:
-    #     match other:
-    #         case Note():
-    #             # Adds predictability in sorting and consistency in clipping
-    #             if self._position_beats == other._position_beats:
-    #                 self_pitch: int = self.get_absolute_pitch()
-    #                 other_pitch: int = other.get_absolute_pitch()
-    #                 if self_pitch == other_pitch:
-    #                     return super().__gt__(other)
-    #                 return self_pitch > other_pitch
-    #             return super().__gt__(other)
-    #         case _:
-    #             return super().__gt__(other)
+    def __gt__(self, other: Any) -> bool:
+        match other:
+            case Rhythm():
+                # Adds predictability in sorting and consistency in clipping
+                if self._position_beats == other._position_beats:
+                    self_paired_message: int = self._paired_message
+                    other_paired_message: int = other._paired_message
+                    if self_paired_message == other_paired_message:
+                        return super().__gt__(other)
+                    return self_paired_message < other_paired_message
+                return super().__gt__(other)
+            case _:
+                return super().__gt__(other)
     
 
     def __mod__(self, operand: o.T) -> o.T:
@@ -3130,7 +3129,7 @@ class Rhythm_New(Element):
     def __lshift__(self, operand: any) -> Self:
         operand = self._tail_wrap(operand)    # Processes the tailed self operands if existent
         match operand:
-            case PairedMessage():
+            case Rhythm():
                 super().__lshift__(operand)
                 self._paired_message << operand._paired_message
             case od.Pipe():
