@@ -31,22 +31,27 @@ A line has this tree structure:
 ## Token
 In a `Line`, the first `Token` is related to the type of `Element`, these are the chars associated to each of those types.
 
-| Acronym | Element         |
-|---------|-----------------|
-| 'r'     | `Rest`          |
-| 't'     | `Trigger`       |
-| 'n'     | `Note`          |
-| 'c'     | `Chord`         |
-| 'cl'    | `Cluster`       |
-| 'tu'    | `Tuplet`        |
-| 'tr'    | `Triplet`       |
-| 'cc'    | `ControlChange` |
-| 'at'    | `Aftertouch`    |
-| 'pb'    | `PitchBend`     |
-| 'a'     | `Automation`    |
-| 'pc'    | `ProgramChange` |
-| 'msb'   | `BankSelectMSB` |
-| 'lsb'   | `BankSelectLSB` |
+| Acronym | Element             |
+|---------|---------------------|
+| 'r'     | `Rest`              |
+| 't'     | `Trigger`           |
+| 'n'     | `Note`              |
+| 'c'     | `Chord`             |
+| 'cl'    | `Cluster`           |
+| 'tu'    | `Tuplet`            |
+| 'tr'    | `Triplet`           |
+| 'br'    | `Broken`            |
+| 'sh'    | `Shuffle`           |
+| 'rs'    | `ReversedShuffle`   |
+| 'ga'    | `Galop`             |
+| 'rg'    | `ReversedGalop`     |
+| 'cc'    | `ControlChange`     |
+| 'at'    | `Aftertouch`        |
+| 'pb'    | `PitchBend`         |
+| 'a'     | `Automation`        |
+| 'pc'    | `ProgramChange`     |
+| 'msb'   | `BankSelectMSB`     |
+| 'lsb'   | `BankSelectLSB`     |
 
 ### Examples
 
