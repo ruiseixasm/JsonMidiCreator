@@ -3190,6 +3190,229 @@ class Broken(Triplet):
 
 
 
+class Quadruplet(Rhythm):
+    """`Element -> Rhythm -> Quadruplet`
+
+    A `Quadruplet` is the given Note split four times resulting in each single resulting note with a 1/4 of the original duration.
+
+    Parameters
+    ----------
+    Velocity(100), int : Sets the velocity of the note being pressed.
+    Gate(1.0) : Sets the `Gate` as a ratio of Duration as the respective midi message from Note On to Note Off lag.
+    Tied(False) : Sets a `Note` as tied if set as `True`.
+    Pitch(settings) : As the name implies, sets the absolute Pitch of the `Note`, the `Pitch` operand itself add many functionalities, like, \
+        `Scale`, `Degree` and `KeySignature`.
+    Position(0), TimeValue, TimeUnit : The position on the staff in `Measures`.
+    Duration(Beats(1)), float, Fraction : The `Duration` is expressed as a Note Value, like, 1/4 or 1/16.
+    Channel(1) : The Midi channel where the midi message will be sent to.
+    Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
+    """
+    def get_element_components(self) -> list[Element]:
+        """Returns the elements directly, NO decoupling guaranteed (no copy)"""
+        single_duration_beats: Fraction = self._duration_beats / 4
+        self._paired_message._duration_beats = single_duration_beats
+        return [
+            self._paired_message.copy(ra.Position(single_duration_beats * index)) for index in range(4)
+        ]
+
+
+
+class Galop(Rhythm):
+    """`Element -> Rhythm -> Galop`
+
+    A `Galop` is the results in the typical sequence when a single 1/4 note is split to a 1/8 note followed by two 1/16 notes.
+
+    Parameters
+    ----------
+    Velocity(100), int : Sets the velocity of the note being pressed.
+    Gate(1.0) : Sets the `Gate` as a ratio of Duration as the respective midi message from Note On to Note Off lag.
+    Tied(False) : Sets a `Note` as tied if set as `True`.
+    Pitch(settings) : As the name implies, sets the absolute Pitch of the `Note`, the `Pitch` operand itself add many functionalities, like, \
+        `Scale`, `Degree` and `KeySignature`.
+    Position(0), TimeValue, TimeUnit : The position on the staff in `Measures`.
+    Duration(Beats(1)), float, Fraction : The `Duration` is expressed as a Note Value, like, 1/4 or 1/16.
+    Channel(1) : The Midi channel where the midi message will be sent to.
+    Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
+    """
+    def get_element_components(self) -> list[Element]:
+        """Returns the elements directly, NO decoupling guaranteed (no copy)"""
+        single_durations: list[Fraction] = [
+            self._duration_beats / 2,
+            self._duration_beats / 4,
+            self._duration_beats / 4,
+        ]
+        self._paired_message._position_beats = Fraction(0)
+        rhythm_elements = [
+            self._paired_message.copy(ra.Duration(single_durations[index])) for index in range(3)
+        ]
+        for index in range(1, 3):
+            rhythm_elements[index]._position_beats = rhythm_elements[index - 1]._position_beats + rhythm_elements[index - 1]._duration_beats
+        return rhythm_elements
+
+
+
+class ReversedGalop(Galop):
+    """`Element -> Rhythm -> Galop -> ReversedGalop`
+
+    A `ReversedGalop` is the results in the typical sequence when a single 1/4 note is expanded to two 1/16 notes followed by a 1/8 note.
+
+    Parameters
+    ----------
+    Velocity(100), int : Sets the velocity of the note being pressed.
+    Gate(1.0) : Sets the `Gate` as a ratio of Duration as the respective midi message from Note On to Note Off lag.
+    Tied(False) : Sets a `Note` as tied if set as `True`.
+    Pitch(settings) : As the name implies, sets the absolute Pitch of the `Note`, the `Pitch` operand itself add many functionalities, like, \
+        `Scale`, `Degree` and `KeySignature`.
+    Position(0), TimeValue, TimeUnit : The position on the staff in `Measures`.
+    Duration(Beats(1)), float, Fraction : The `Duration` is expressed as a Note Value, like, 1/4 or 1/16.
+    Channel(1) : The Midi channel where the midi message will be sent to.
+    Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
+    """
+    def get_element_components(self) -> list[Element]:
+        return reversed(super().get_element_components())
+
+
+
+class Shuffle(Rhythm):
+    """`Element -> Rhythm -> Shuffle`
+
+    A `Shuffle` is the results in the typical sequence when a single 1/4 note is split to a 1/8 dotted note followed by one 1/16 note.
+
+    Parameters
+    ----------
+    Velocity(100), int : Sets the velocity of the note being pressed.
+    Gate(1.0) : Sets the `Gate` as a ratio of Duration as the respective midi message from Note On to Note Off lag.
+    Tied(False) : Sets a `Note` as tied if set as `True`.
+    Pitch(settings) : As the name implies, sets the absolute Pitch of the `Note`, the `Pitch` operand itself add many functionalities, like, \
+        `Scale`, `Degree` and `KeySignature`.
+    Position(0), TimeValue, TimeUnit : The position on the staff in `Measures`.
+    Duration(Beats(1)), float, Fraction : The `Duration` is expressed as a Note Value, like, 1/4 or 1/16.
+    Channel(1) : The Midi channel where the midi message will be sent to.
+    Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
+    """
+    def get_element_components(self) -> list[Element]:
+        """Returns the elements directly, NO decoupling guaranteed (no copy)"""
+        single_durations: list[Fraction] = [
+            self._duration_beats * 3 / 4,
+            self._duration_beats * 1 / 4,
+        ]
+        self._paired_message._position_beats = Fraction(0)
+        rhythm_elements = [
+            self._paired_message.copy(ra.Duration(single_durations[index])) for index in range(len(single_durations))
+        ]
+        for index in range(1, len(single_durations)):
+            rhythm_elements[index]._position_beats = rhythm_elements[index - 1]._position_beats + rhythm_elements[index - 1]._duration_beats
+        return rhythm_elements
+
+
+
+class ReversedShuffle(Shuffle):
+    """`Element -> Rhythm -> Shuffle -> ReversedShuffle`
+
+    A `ReversedShuffle` is the results in the typical sequence when a single 1/4 note is expanded to a 1/16 note followed by one 1/8 dotted note.
+
+    Parameters
+    ----------
+    Velocity(100), int : Sets the velocity of the note being pressed.
+    Gate(1.0) : Sets the `Gate` as a ratio of Duration as the respective midi message from Note On to Note Off lag.
+    Tied(False) : Sets a `Note` as tied if set as `True`.
+    Pitch(settings) : As the name implies, sets the absolute Pitch of the `Note`, the `Pitch` operand itself add many functionalities, like, \
+        `Scale`, `Degree` and `KeySignature`.
+    Position(0), TimeValue, TimeUnit : The position on the staff in `Measures`.
+    Duration(Beats(1)), float, Fraction : The `Duration` is expressed as a Note Value, like, 1/4 or 1/16.
+    Channel(1) : The Midi channel where the midi message will be sent to.
+    Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
+    """
+    def get_element_components(self) -> list[Element]:
+        return reversed(super().get_element_components())
+
+
+
+class Syncopate(Rhythm):
+    """`Element -> Rhythm -> Syncopate`
+
+    A `Syncopate` is the results in the typical sequence when a single 1/4 note is split to a 1/16 note followed by a 1/8 note
+    and ends with a 1/16 note.
+
+    Parameters
+    ----------
+    Velocity(100), int : Sets the velocity of the note being pressed.
+    Gate(1.0) : Sets the `Gate` as a ratio of Duration as the respective midi message from Note On to Note Off lag.
+    Tied(False) : Sets a `Note` as tied if set as `True`.
+    Pitch(settings) : As the name implies, sets the absolute Pitch of the `Note`, the `Pitch` operand itself add many functionalities, like, \
+        `Scale`, `Degree` and `KeySignature`.
+    Position(0), TimeValue, TimeUnit : The position on the staff in `Measures`.
+    Duration(Beats(1)), float, Fraction : The `Duration` is expressed as a Note Value, like, 1/4 or 1/16.
+    Channel(1) : The Midi channel where the midi message will be sent to.
+    Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
+    """
+    def get_element_components(self) -> list[Element]:
+        """Returns the elements directly, NO decoupling guaranteed (no copy)"""
+        single_durations: list[Fraction] = [
+            self._duration_beats * 1 / 4,
+            self._duration_beats * 1 / 2,
+            self._duration_beats * 1 / 4,
+        ]
+        self._paired_message._position_beats = Fraction(0)
+        rhythm_elements = [
+            self._paired_message.copy(ra.Duration(single_durations[index])) for index in range(len(single_durations))
+        ]
+        for index in range(1, len(single_durations)):
+            rhythm_elements[index]._position_beats = rhythm_elements[index - 1]._position_beats + rhythm_elements[index - 1]._duration_beats
+        return rhythm_elements
+
+
+
+class Offset(Rhythm):
+    """`Element -> Rhythm -> Offset`
+
+    A `Offset` is the results in the typical sequence when a single 1/4 note is split to a 1/8 rest ending with a 1/8 note.
+
+    Parameters
+    ----------
+    Velocity(100), int : Sets the velocity of the note being pressed.
+    Gate(1.0) : Sets the `Gate` as a ratio of Duration as the respective midi message from Note On to Note Off lag.
+    Tied(False) : Sets a `Note` as tied if set as `True`.
+    Pitch(settings) : As the name implies, sets the absolute Pitch of the `Note`, the `Pitch` operand itself add many functionalities, like, \
+        `Scale`, `Degree` and `KeySignature`.
+    Position(0), TimeValue, TimeUnit : The position on the staff in `Measures`.
+    Duration(Beats(1)), float, Fraction : The `Duration` is expressed as a Note Value, like, 1/4 or 1/16.
+    Channel(1) : The Midi channel where the midi message will be sent to.
+    Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
+    """
+    def get_element_components(self) -> list[Element]:
+        """Returns the elements directly, NO decoupling guaranteed (no copy)"""
+        self._paired_message._position_beats = Fraction(0)
+        self._paired_message._duration_beats = self._duration_beats / 2
+        left_rest = Rest(self._paired_message)
+        right_note = self._paired_message
+        right_note._position_beats += self._paired_message._duration_beats
+        return [left_rest, right_note]
+
+
+
+class ReversedOffset(Rhythm):
+    """`Element -> Rhythm -> ReversedOffset`
+
+    A `ReversedOffset` is the results in the typical sequence when a single 1/4 note is split to a 1/8 note ending with a 1/8 rest.
+
+    Parameters
+    ----------
+    Velocity(100), int : Sets the velocity of the note being pressed.
+    Gate(1.0) : Sets the `Gate` as a ratio of Duration as the respective midi message from Note On to Note Off lag.
+    Tied(False) : Sets a `Note` as tied if set as `True`.
+    Pitch(settings) : As the name implies, sets the absolute Pitch of the `Note`, the `Pitch` operand itself add many functionalities, like, \
+        `Scale`, `Degree` and `KeySignature`.
+    Position(0), TimeValue, TimeUnit : The position on the staff in `Measures`.
+    Duration(Beats(1)), float, Fraction : The `Duration` is expressed as a Note Value, like, 1/4 or 1/16.
+    Channel(1) : The Midi channel where the midi message will be sent to.
+    Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
+    """
+    def get_element_components(self) -> list[Element]:
+        return reversed(super().get_element_components())
+
+
+
 class Cluster(Note):
     """`Element -> DeviceElement -> ChannelElement -> Note -> Cluster`
 
@@ -3415,254 +3638,6 @@ class Cluster(Note):
                 return self
             case _:
                 return super().__isub__(operand)
-
-
-
-class Rhythm_Old(Note):
-    """`Element -> DeviceElement -> ChannelElement -> Note -> Rhythm`
-
-    A `Rhythm` is a single Note converted to a Rhythm, tile a shuffle or a galop.
-
-    Parameters
-    ----------
-    Velocity(100), int : Sets the velocity of the note being pressed.
-    Gate(1.0) : Sets the `Gate` as a ratio of Duration as the respective midi message from Note On to Note Off lag.
-    Tied(False) : Sets a `Note` as tied if set as `True`.
-    Pitch(settings) : As the name implies, sets the absolute Pitch of the `Note`, the `Pitch` operand itself add many functionalities, like, \
-        `Scale`, `Degree` and `KeySignature`.
-    Position(0), TimeValue, TimeUnit : The position on the staff in `Measures`.
-    Duration(Measures(1)), float, Fraction : The `Duration` is expressed as a Note Value, like, 1/4 or 1/16.
-    Channel(1) : The Midi channel where the midi message will be sent to.
-    Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
-    """
-    def getPlotlist(self, position_beats: Fraction | None = None) -> list[dict]:
-        self_plotlist: list[dict] = []
-        if not isinstance(position_beats, Fraction):
-            position_beats = Fraction(0)
-        for single_note in self.get_element_components():
-            self_plotlist.extend(single_note.getPlotlist(position_beats))
-        # Sets self as 'self'
-        for single_plot in self_plotlist:
-            for value in single_plot.values():
-                value["self"] = self
-        return self_plotlist
-
-
-    def getPlaylist(self, position_beats: Fraction | None = None, devices_header = True) -> list[dict]:
-        if not self._enabled: return []
-
-        self_playlist: list[dict] = []
-        if not isinstance(position_beats, Fraction):
-            position_beats = Fraction(0)
-        for single_note in self.get_element_components():
-            self_playlist.extend(single_note.getPlaylist(position_beats, devices_header))
-        return self_playlist
-
-
-    def getMidilist(self, position_beats: Fraction | None = None) -> list[dict]:
-        if not self._enabled: return []
-
-        self_midilist: list[dict] = []
-        if not isinstance(position_beats, Fraction):
-            position_beats = Fraction(0)
-        for single_note in self.get_element_components():
-            self_midilist.extend(single_note.getMidilist(position_beats))
-        return self_midilist
-
-    
-
-
-class Quadruplet(Rhythm_Old):
-    """`Element -> DeviceElement -> ChannelElement -> Note -> Rhythm -> Quadruplet`
-
-    A `Quadruplet` is the given Note split four times resulting in each single resulting note with a 1/4 of the original duration.
-
-    Parameters
-    ----------
-    Velocity(100), int : Sets the velocity of the note being pressed.
-    Gate(1.0) : Sets the `Gate` as a ratio of Duration as the respective midi message from Note On to Note Off lag.
-    Tied(False) : Sets a `Note` as tied if set as `True`.
-    Pitch(settings) : As the name implies, sets the absolute Pitch of the `Note`, the `Pitch` operand itself add many functionalities, like, \
-        `Scale`, `Degree` and `KeySignature`.
-    Position(0), TimeValue, TimeUnit : The position on the staff in `Measures`.
-    Duration(Beats(1)), float, Fraction : The `Duration` is expressed as a Note Value, like, 1/4 or 1/16.
-    Channel(1) : The Midi channel where the midi message will be sent to.
-    Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
-    """
-    def get_element_components(self) -> list[Element]:
-        """Returns the elements directly, NO decoupling guaranteed (no copy)"""
-        first_note = Note(self)
-        first_note._duration_beats /= 3
-        second_note = Note(first_note)
-        second_note._position_beats += first_note._duration_beats
-        third_note = Note(second_note)
-        third_note._position_beats += second_note._duration_beats
-        fourth_note = Note(third_note)
-        fourth_note._position_beats += third_note._duration_beats
-        return [first_note, second_note, third_note, fourth_note]
-
-
-
-class Galop(Rhythm_Old):
-    """`Element -> DeviceElement -> ChannelElement -> Note -> Rhythm -> Galop`
-
-    A `Galop` is the results in the typical sequence when a single 1/4 note is expanded to a 1/8 note followed by two 1/16 notes.
-
-    Parameters
-    ----------
-    Velocity(100), int : Sets the velocity of the note being pressed.
-    Gate(1.0) : Sets the `Gate` as a ratio of Duration as the respective midi message from Note On to Note Off lag.
-    Tied(False) : Sets a `Note` as tied if set as `True`.
-    Pitch(settings) : As the name implies, sets the absolute Pitch of the `Note`, the `Pitch` operand itself add many functionalities, like, \
-        `Scale`, `Degree` and `KeySignature`.
-    Position(0), TimeValue, TimeUnit : The position on the staff in `Measures`.
-    Duration(Beats(1)), float, Fraction : The `Duration` is expressed as a Note Value, like, 1/4 or 1/16.
-    Channel(1) : The Midi channel where the midi message will be sent to.
-    Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
-    """
-    def get_element_components(self) -> list[Element]:
-        """Returns the elements directly, NO decoupling guaranteed (no copy)"""
-        first_note = Note(self)
-        first_note._duration_beats /= 2 # Converts to 1/8 alike
-        second_note = Note(first_note)
-        second_note._position_beats += first_note._duration_beats
-        second_note._duration_beats /= 2 # Converts to 1/16 alike
-        third_note = Note(second_note)
-        third_note._position_beats += second_note._duration_beats
-        return [first_note, second_note, third_note]
-
-
-
-class ReversedGalop(Galop):
-    """`Element -> DeviceElement -> ChannelElement -> Note -> Rhythm -> Galop -> ReversedGalop`
-
-    A `ReversedGalop` is the results in the typical sequence when a single 1/4 note is expanded to two 1/16 notes followed by a 1/8 note.
-
-    Parameters
-    ----------
-    Velocity(100), int : Sets the velocity of the note being pressed.
-    Gate(1.0) : Sets the `Gate` as a ratio of Duration as the respective midi message from Note On to Note Off lag.
-    Tied(False) : Sets a `Note` as tied if set as `True`.
-    Pitch(settings) : As the name implies, sets the absolute Pitch of the `Note`, the `Pitch` operand itself add many functionalities, like, \
-        `Scale`, `Degree` and `KeySignature`.
-    Position(0), TimeValue, TimeUnit : The position on the staff in `Measures`.
-    Duration(Beats(1)), float, Fraction : The `Duration` is expressed as a Note Value, like, 1/4 or 1/16.
-    Channel(1) : The Midi channel where the midi message will be sent to.
-    Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
-    """
-    def get_element_components(self) -> list[Element]:
-        return reversed(super().get_element_components())
-
-
-
-class Shuffle(Rhythm_Old):
-    """`Element -> DeviceElement -> ChannelElement -> Note -> Rhythm -> Shuffle`
-
-    A `Shuffle` is the results in the typical sequence when a single 1/4 note is expanded to a 1/8 dotted note followed by one 1/16 note.
-
-    Parameters
-    ----------
-    Velocity(100), int : Sets the velocity of the note being pressed.
-    Gate(1.0) : Sets the `Gate` as a ratio of Duration as the respective midi message from Note On to Note Off lag.
-    Tied(False) : Sets a `Note` as tied if set as `True`.
-    Pitch(settings) : As the name implies, sets the absolute Pitch of the `Note`, the `Pitch` operand itself add many functionalities, like, \
-        `Scale`, `Degree` and `KeySignature`.
-    Position(0), TimeValue, TimeUnit : The position on the staff in `Measures`.
-    Duration(Beats(1)), float, Fraction : The `Duration` is expressed as a Note Value, like, 1/4 or 1/16.
-    Channel(1) : The Midi channel where the midi message will be sent to.
-    Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
-    """
-    def get_element_components(self) -> list[Element]:
-        """Returns the elements directly, NO decoupling guaranteed (no copy)"""
-        first_note = Note(self)
-        # Converts to 1/8 dotted alike
-        first_note._duration_beats *= 2
-        first_note._duration_beats /= 3
-        second_note = Note(first_note)
-        second_note._position_beats += first_note._duration_beats
-        second_note._duration_beats /= 2 # Converts to 1/16 alike
-        return [first_note, second_note]
-
-
-
-class ReversedShuffle(Shuffle):
-    """`Element -> DeviceElement -> ChannelElement -> Note -> Rhythm -> Shuffle -> ReversedShuffle`
-
-    A `ReversedShuffle` is the results in the typical sequence when a single 1/4 note is expanded to a 1/16 note followed by one 1/8 dotted note.
-
-    Parameters
-    ----------
-    Velocity(100), int : Sets the velocity of the note being pressed.
-    Gate(1.0) : Sets the `Gate` as a ratio of Duration as the respective midi message from Note On to Note Off lag.
-    Tied(False) : Sets a `Note` as tied if set as `True`.
-    Pitch(settings) : As the name implies, sets the absolute Pitch of the `Note`, the `Pitch` operand itself add many functionalities, like, \
-        `Scale`, `Degree` and `KeySignature`.
-    Position(0), TimeValue, TimeUnit : The position on the staff in `Measures`.
-    Duration(Beats(1)), float, Fraction : The `Duration` is expressed as a Note Value, like, 1/4 or 1/16.
-    Channel(1) : The Midi channel where the midi message will be sent to.
-    Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
-    """
-    def get_element_components(self) -> list[Element]:
-        return reversed(super().get_element_components())
-
-
-
-class Syncopate(Rhythm_Old):
-    """`Element -> DeviceElement -> ChannelElement -> Note -> Rhythm -> Syncopate`
-
-    A `Syncopate` is the results in the typical sequence when a single 1/4 note is expanded to a 1/16 note followed by a 1/8 note
-    and ends with a 1/16 note.
-
-    Parameters
-    ----------
-    Velocity(100), int : Sets the velocity of the note being pressed.
-    Gate(1.0) : Sets the `Gate` as a ratio of Duration as the respective midi message from Note On to Note Off lag.
-    Tied(False) : Sets a `Note` as tied if set as `True`.
-    Pitch(settings) : As the name implies, sets the absolute Pitch of the `Note`, the `Pitch` operand itself add many functionalities, like, \
-        `Scale`, `Degree` and `KeySignature`.
-    Position(0), TimeValue, TimeUnit : The position on the staff in `Measures`.
-    Duration(Beats(1)), float, Fraction : The `Duration` is expressed as a Note Value, like, 1/4 or 1/16.
-    Channel(1) : The Midi channel where the midi message will be sent to.
-    Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
-    """
-    def get_element_components(self) -> list[Element]:
-        """Returns the elements directly, NO decoupling guaranteed (no copy)"""
-        first_note = Note(self)
-        first_note._duration_beats /= 4 # Converts to 1/16 alike
-        second_note = Note(first_note)
-        second_note._position_beats += first_note._duration_beats
-        second_note._duration_beats /= 2 # Converts to 1/8 alike
-        third_note = Note(first_note)
-        third_note._position_beats += second_note._duration_beats
-        return [first_note, second_note, third_note]
-
-
-
-class Offset(Rhythm_Old):
-    """`Element -> DeviceElement -> ChannelElement -> Note -> Rhythm -> Offset`
-
-    A `Offset` is the results in the typical sequence when a single 1/4 note is expanded to a 1/8 rest ending with a 1/8 note.
-
-    Parameters
-    ----------
-    Velocity(100), int : Sets the velocity of the note being pressed.
-    Gate(1.0) : Sets the `Gate` as a ratio of Duration as the respective midi message from Note On to Note Off lag.
-    Tied(False) : Sets a `Note` as tied if set as `True`.
-    Pitch(settings) : As the name implies, sets the absolute Pitch of the `Note`, the `Pitch` operand itself add many functionalities, like, \
-        `Scale`, `Degree` and `KeySignature`.
-    Position(0), TimeValue, TimeUnit : The position on the staff in `Measures`.
-    Duration(Beats(1)), float, Fraction : The `Duration` is expressed as a Note Value, like, 1/4 or 1/16.
-    Channel(1) : The Midi channel where the midi message will be sent to.
-    Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
-    """
-    def get_element_components(self) -> list[Element]:
-        """Returns the elements directly, NO decoupling guaranteed (no copy)"""
-        left_rest = Rest(self)
-        left_rest._duration_beats /= 2 # Converts to 1/8 alike
-        right_note = Note(self)
-        right_note._position_beats += left_rest._duration_beats
-        right_note._duration_beats /= 2 # Converts to 1/8 alike
-        return [left_rest, right_note]
 
 
 
@@ -6563,6 +6538,8 @@ _element_type: dict[str, type] = {
     'rs':       ReversedShuffle,
     'ga':       Galop,
     'rg':       ReversedGalop,
+    'of':       Offset,
+    'ro':       ReversedOffset,
     'cc':       ControlChange,
     'at':       Aftertouch,
     'pb':       PitchBend,
