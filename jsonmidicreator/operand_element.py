@@ -3165,6 +3165,31 @@ class Triplet(Rhythm):
 
 
 
+class Broken(Triplet):
+    """`Element -> Rhythm -> Triplet -> Broken`
+
+    With a `Broken` triplet, it won't play the second note (plays only the first and third notes) of the triplet.
+
+    Parameters
+    ----------
+    Velocity(100), int : Sets the velocity of the note being pressed.
+    Gate(1.0) : Sets the `Gate` as a ratio of Duration as the respective midi message from Note On to Note Off lag.
+    Tied(False) : Sets a `Note` as tied if set as `True`.
+    Pitch(settings) : As the name implies, sets the absolute Pitch of the `Note`, the `Pitch` operand itself add many functionalities, like, \
+        `Scale`, `Degree` and `KeySignature`.
+    Position(0), TimeValue, TimeUnit : The position on the staff in `Measures`.
+    Duration(Beats(1)), float, Fraction : The `Duration` is expressed as a Note Value, like, 1/4 or 1/16.
+    Channel(1) : The Midi channel where the midi message will be sent to.
+    Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
+    """
+    def get_element_components(self) -> list[Element]:
+        """Returns the elements directly, NO decoupling guaranteed (no copy)"""
+        broken_triplet: list[Element] = super().get_element_components()
+        broken_triplet[1] = Rest(broken_triplet[1])
+        return broken_triplet
+
+
+
 class Cluster(Note):
     """`Element -> DeviceElement -> ChannelElement -> Note -> Cluster`
 
@@ -3445,86 +3470,6 @@ class Rhythm_Old(Note):
         return self_midilist
 
     
-
-class Duple_Old(Rhythm_Old):
-    """`Element -> DeviceElement -> ChannelElement -> Note -> Rhythm -> Duple`
-
-    A `Duple` is a note played twice in its entire durations.
-
-    Parameters
-    ----------
-    Velocity(100), int : Sets the velocity of the note being pressed.
-    Gate(1.0) : Sets the `Gate` as a ratio of Duration as the respective midi message from Note On to Note Off lag.
-    Tied(False) : Sets a `Note` as tied if set as `True`.
-    Pitch(settings) : As the name implies, sets the absolute Pitch of the `Note`, the `Pitch` operand itself add many functionalities, like, \
-        `Scale`, `Degree` and `KeySignature`.
-    Position(0), TimeValue, TimeUnit : The position on the staff in `Measures`.
-    Duration(Measures(1)), float, Fraction : The `Duration` is expressed as a Note Value, like, 1/4 or 1/16.
-    Channel(1) : The Midi channel where the midi message will be sent to.
-    Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
-    """
-    def get_element_components(self) -> list[Element]:
-        """Returns the elements directly, NO decoupling guaranteed (no copy)"""
-        first_note = Note(self)
-        first_note._duration_beats /= 2
-        second_note = Note(first_note)
-        second_note._position_beats += first_note._duration_beats
-        return [first_note, second_note]
-
-
-
-class Triplet_Old(Rhythm_Old):
-    """`Element -> DeviceElement -> ChannelElement -> Note -> Rhythm -> Triplet`
-
-    A `Triplet` is the given Note split three times resulting in each single note with a 1/3 of the original duration.
-
-    Parameters
-    ----------
-    Velocity(100), int : Sets the velocity of the note being pressed.
-    Gate(1.0) : Sets the `Gate` as a ratio of Duration as the respective midi message from Note On to Note Off lag.
-    Tied(False) : Sets a `Note` as tied if set as `True`.
-    Pitch(settings) : As the name implies, sets the absolute Pitch of the `Note`, the `Pitch` operand itself add many functionalities, like, \
-        `Scale`, `Degree` and `KeySignature`.
-    Position(0), TimeValue, TimeUnit : The position on the staff in `Measures`.
-    Duration(Beats(1)), float, Fraction : The `Duration` is expressed as a Note Value, like, 1/4 or 1/16.
-    Channel(1) : The Midi channel where the midi message will be sent to.
-    Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
-    """
-    def get_element_components(self) -> list[Element]:
-        """Returns the elements directly, NO decoupling guaranteed (no copy)"""
-        first_note = Note(self)
-        first_note._duration_beats /= 3
-        second_note = Note(first_note)
-        second_note._position_beats += first_note._duration_beats
-        third_note = Note(second_note)
-        third_note._position_beats += second_note._duration_beats
-        return [first_note, second_note, third_note]
-
-
-
-class Broken(Triplet_Old):
-    """`Element -> DeviceElement -> ChannelElement -> Note -> Rhythm -> Triplet -> Broken`
-
-    With a `Broken` triplet, it won't play the second note (plays only the first and third notes) of the triplet.
-
-    Parameters
-    ----------
-    Velocity(100), int : Sets the velocity of the note being pressed.
-    Gate(1.0) : Sets the `Gate` as a ratio of Duration as the respective midi message from Note On to Note Off lag.
-    Tied(False) : Sets a `Note` as tied if set as `True`.
-    Pitch(settings) : As the name implies, sets the absolute Pitch of the `Note`, the `Pitch` operand itself add many functionalities, like, \
-        `Scale`, `Degree` and `KeySignature`.
-    Position(0), TimeValue, TimeUnit : The position on the staff in `Measures`.
-    Duration(Beats(1)), float, Fraction : The `Duration` is expressed as a Note Value, like, 1/4 or 1/16.
-    Channel(1) : The Midi channel where the midi message will be sent to.
-    Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
-    """
-    def get_element_components(self) -> list[Element]:
-        """Returns the elements directly, NO decoupling guaranteed (no copy)"""
-        broken_triplet: list[Element] = super().get_element_components()
-        broken_triplet[1] = Rest(broken_triplet[1])
-        return broken_triplet
-
 
 
 class Quadruplet(Rhythm_Old):
