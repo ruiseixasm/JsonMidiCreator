@@ -2932,6 +2932,14 @@ class Rhythm(Aggregated):
         super().__init__(*parameters)
 
 
+    def _set_owner_clip(self, owner_clip: 'Clip') -> Self:
+        from . import operand_container as oc
+        if isinstance(owner_clip, oc.Clip):
+            self._owner_clip = owner_clip
+            self._paired_message._owner_clip = owner_clip
+        return self
+
+
     def pitch_centroid(self) -> int:
         return self._paired_message.pitch_centroid()
 
@@ -3597,6 +3605,24 @@ class Polyphony(Aggregated):
         super().__init__( *parameters )
 
     
+    def _set_owner_clip(self, owner_clip: 'Clip') -> Self:
+        from . import operand_container as oc
+        if isinstance(owner_clip, oc.Clip):
+            self._owner_clip = owner_clip
+            self._root_note._owner_clip = owner_clip
+        return self
+
+
+    def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> bool:
+        if not super()._set_element_from_token(token, previous_element):
+            return False
+        if not self._root_note._set_element_from_token(token):
+            return False
+        self._root_note << self
+        self._root_note._position_beats = Fraction(0)
+        return True
+    
+
     def pitch_centroid(self) -> int:
         return self._paired_message.pitch_centroid()
 
@@ -3926,8 +3952,8 @@ class Cluster(Polyphony):
 
 
 
-class KeyScale(Note):
-    """`Element -> DeviceElement -> ChannelElement -> Note -> KeyScale`
+class KeyScale(Polyphony):
+    """`Element -> Aggregated -> Polyphony -> KeyScale`
 
     A `KeyScale` element allows the triggering of all notes concerning a specific `Scale`.
 
@@ -3991,7 +4017,6 @@ class KeyScale(Note):
         match other:
             case self.__class__():
                 return super().__eq__(other) \
-                    and self._pitch._scale  == other._pitch._scale \
                     and self._inversion     == other._inversion
             case Element():
                 # Makes a playlist comparison
@@ -4029,7 +4054,7 @@ class KeyScale(Note):
             active_scale = self._get_time_signature() % list()
         total_keys: int = sum(1 for key in active_scale if key != 0)
         for shifting in range(total_keys):
-            new_note: Note = Note(self)
+            new_note: Note = Note(self._root_note, self)
             scale_notes.append( new_note )
             new_note._pitch._transposition += shifting
         scale_notes = self._apply_inversion(scale_notes)
@@ -4088,7 +4113,8 @@ class KeyScale(Note):
             super().loadSerialization(serialization)
             self._inversion = o.deserialize( serialization["parameters"]["inversion"] )
         return self
-        
+
+
     def __lshift__(self, operand: any) -> Self:
         operand = self._tail_wrap(operand)    # Processes the tailed self operands if existent
         match operand:
@@ -4108,7 +4134,7 @@ class KeyScale(Note):
 
 
 class Chord(KeyScale):
-    """`Element -> DeviceElement -> ChannelElement -> Note -> KeyScale -> Chord`
+    """`Element -> Aggregated -> Polyphony -> KeyScale -> Chord`
 
     A `Chord` element allows the triggering of notes belonging to a specific `Scale`.
 
@@ -4340,7 +4366,7 @@ class Chord(KeyScale):
                 else:
                     operand = operand.strip()
                     # Set Pitch parameters with the string
-                    self._pitch << operand
+                    self._root_note._pitch << operand
                     # Set Chord size
                     self._size = ou.Size(od.Pipe( self._size ), operand)._unit
             case ou.Dominant():
@@ -4365,7 +4391,8 @@ class Chord(KeyScale):
                 self._sus4 = operand.__mod__(od.Pipe( bool() ))
             case _: super().__lshift__(operand)
         return self
-    
+
+
     def set_all(self, data: any = False):    # mutual exclusive
         self._dominant      = ou.Dominant(od.Pipe( self._dominant ), data).__mod__(od.Pipe( bool() ))
         self._diminished    = ou.Diminished(od.Pipe( self._diminished ), data).__mod__(od.Pipe( bool() ))

@@ -144,7 +144,7 @@ def test_clip_mod():
     keys_float: list[int] = [60, 62, 64, 65, 67, 69, 71]
     for degree in range(7):
         chords_clip[degree] % Pitch() % int() >> Print()
-        assert chords_clip[degree]._pitch.get_absolute_pitch() == keys_float[degree]
+        assert chords_clip[degree]._root_note._pitch.get_absolute_pitch() == keys_float[degree]
 
     single_note = Note()
     note_clip = Clip() + single_note
@@ -1463,6 +1463,9 @@ def test_element_split():
 
 
 def test_chord_smooth():
+    
+    settings << None
+    
     chords_G_C = Clip("c::G, c::C")
 
     assert chords_G_C[1] == Inversion(0)

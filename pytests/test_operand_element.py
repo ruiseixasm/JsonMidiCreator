@@ -559,7 +559,7 @@ def test_chord_element():
     # WITH DEGREE
     print("------")
     triad << Degree("ii") << Scale([])  # Uses the Staff signature (Major Scale)
-    assert Note(triad) % Key() % str() == "D"
+    assert triad % Key() % str() == "D"
     triad_notes = triad.get_element_components()
     #                      +3   +4
     expected_keys = ["D", "F", "A"]
