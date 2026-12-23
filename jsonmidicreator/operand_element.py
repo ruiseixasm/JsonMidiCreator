@@ -2110,6 +2110,18 @@ class Trigger(PairedMessage):
         return self
     
 
+    def pitch_centroid(self) -> int:
+        return self.get_absolute_pitch()
+
+
+    def increase_pitch_centroid(self) -> Self:
+        return self
+
+
+    def decrease_pitch_centroid(self) -> Self:
+        return self
+
+
     def get_absolute_pitch(self) -> int:
         if self._owner_clip is not None:
             drum_kit = og.DrumKit(self._owner_clip._drum_kit)
@@ -2851,7 +2863,7 @@ class Rhythm(Element):
 
 
     def pitch_centroid(self) -> int:
-        return 0
+        return self._paired_message.pitch_centroid()
 
 
     def increase_pitch_centroid(self) -> Self:
