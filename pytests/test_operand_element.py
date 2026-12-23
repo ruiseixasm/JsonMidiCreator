@@ -572,15 +572,16 @@ def test_chord_element():
     # WITH ROOT NOTE
     print("------")
     triad << Degree("I") << "D" << Scale("Major")
-    assert Note(triad) % Key() % str() == "D"
+    assert triad % Key() % str() == "D"
     triad_notes = triad.get_element_components()
+    print(f"triad_notes: {o.list_get(triad_notes, Key(), str())}")
     #                      +4   +3
     expected_keys = ["D", "F#", "A"]
     for key in range(3):
         triad_notes[key] % Key() % str() >> Print()
         assert triad_notes[key] % Key() % str() == expected_keys[key]
 
-test_chord_element()
+# test_chord_element()
 
 
 def test_chord_degree():

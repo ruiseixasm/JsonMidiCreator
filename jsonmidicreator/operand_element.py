@@ -4049,7 +4049,7 @@ class KeyScale(Polyphony):
     def get_element_components(self) -> list[Element]:
         """Returns the elements directly, NO decoupling guaranteed (no copy)"""
         scale_notes: list[Note] = []
-        active_scale: list[int] = self._pitch._scale
+        active_scale: list[int] = self._root_note._pitch._scale
         if not active_scale:
             active_scale = self._get_time_signature() % list()
         total_keys: int = sum(1 for key in active_scale if key != 0)
@@ -4292,7 +4292,7 @@ class Chord(KeyScale):
         """Returns the elements directly, NO decoupling guaranteed (no copy)"""
         chord_notes: list[Note] = []
         for key_i in range(self._size):        # 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, ...
-            single_note: Note = Note(self)  # Owned by same clip
+            single_note: Note = self._root_note.copy(self)  # Owned by same clip
             chord_notes.append( single_note )
             key_degree: int = key_i * 2 + 1    # all odd numbers, 1, 3, 5, ...
             if key_degree == 3:   # Third
