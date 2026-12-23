@@ -3134,6 +3134,37 @@ class Duple(Rhythm):
 
 
 
+class Triplet(Rhythm):
+    """`Element -> Rhythm -> Triplet`
+
+    A `Triplet` is the given Note split three times resulting in each single note with a 1/3 of the original duration.
+
+    Parameters
+    ----------
+    Velocity(100), int : Sets the velocity of the note being pressed.
+    Gate(1.0) : Sets the `Gate` as a ratio of Duration as the respective midi message from Note On to Note Off lag.
+    Tied(False) : Sets a `Note` as tied if set as `True`.
+    Pitch(settings) : As the name implies, sets the absolute Pitch of the `Note`, the `Pitch` operand itself add many functionalities, like, \
+        `Scale`, `Degree` and `KeySignature`.
+    Position(0), TimeValue, TimeUnit : The position on the staff in `Measures`.
+    Duration(Beats(1)), float, Fraction : The `Duration` is expressed as a Note Value, like, 1/4 or 1/16.
+    Channel(1) : The Midi channel where the midi message will be sent to.
+    Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
+    """
+    def get_element_components(self) -> list[Element]:
+        """Returns the elements directly, NO decoupling guaranteed (no copy)"""
+        single_duration_beats: Fraction = self._duration_beats / 3
+        self._paired_message._position_beats = Fraction(0)
+        self._paired_message._duration_beats = single_duration_beats
+        first_paired_message = self._paired_message
+        second_paired_message = first_paired_message.copy()
+        second_paired_message._position_beats += first_paired_message._duration_beats
+        third_paired_message = second_paired_message.copy()
+        third_paired_message._position_beats += first_paired_message._duration_beats
+        return [first_paired_message, second_paired_message, third_paired_message]
+
+
+
 class Cluster(Note):
     """`Element -> DeviceElement -> ChannelElement -> Note -> Cluster`
 
@@ -3442,7 +3473,7 @@ class Duple_Old(Rhythm_Old):
 
 
 
-class Triplet(Rhythm_Old):
+class Triplet_Old(Rhythm_Old):
     """`Element -> DeviceElement -> ChannelElement -> Note -> Rhythm -> Triplet`
 
     A `Triplet` is the given Note split three times resulting in each single note with a 1/3 of the original duration.
@@ -3471,7 +3502,7 @@ class Triplet(Rhythm_Old):
 
 
 
-class Broken(Triplet):
+class Broken(Triplet_Old):
     """`Element -> DeviceElement -> ChannelElement -> Note -> Rhythm -> Triplet -> Broken`
 
     With a `Broken` triplet, it won't play the second note (plays only the first and third notes) of the triplet.
