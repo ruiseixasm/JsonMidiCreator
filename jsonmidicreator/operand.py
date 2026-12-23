@@ -1076,16 +1076,16 @@ def list_rotate(items: list[T], left: int = 1) -> list[T]:
     return items[left:] + items[:left]
 
 
-def list_get(operands: list['Operand'], parameters: any) -> list:
+def list_get(operands: list['Operand'], *parameters: any) -> list:
+    """Returns a same sized list as operands with the respective recursively parameters extracted."""
     list_parameters: list = []
-    if isinstance(parameters, list):
-        total_parameters: int = len(parameters)
-        for index, single_operand in enumerate(operands):
-            list_parameters.append(single_operand % parameters[index % total_parameters])
-    else:
-        for single_operand in operands:
-            list_parameters.append(single_operand % parameters)
+    for single_operand in operands:
+        parameter_get = single_operand
+        for single_parameter in parameters:
+            parameter_get %= single_parameter
+        list_parameters.append(parameter_get)
     return list_parameters
+
 
 def list_set(operands: list['Operand'], parameters: any) -> list:
     list_set_operands: list = deep_copy(operands)

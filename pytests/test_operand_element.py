@@ -563,6 +563,8 @@ def test_chord_element():
     triad_notes = triad.get_element_components()
     #                      +3   +4
     expected_keys = ["D", "F", "A"]
+    
+    print(f"triad_notes: {o.list_get(triad_notes, Key(), str())}")
     for key in range(3):
         triad_notes[key] % Key() % str() >> Print()
         assert triad_notes[key] % Key() % str() == expected_keys[key]
@@ -578,7 +580,7 @@ def test_chord_element():
         triad_notes[key] % Key() % str() >> Print()
         assert triad_notes[key] % Key() % str() == expected_keys[key]
 
-# test_chord_element()
+test_chord_element()
 
 
 def test_chord_degree():
