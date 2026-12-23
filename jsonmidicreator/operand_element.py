@@ -2850,34 +2850,18 @@ class Rhythm(Element):
         super().__init__(*parameters)
 
 
-    # def checksum(self) -> int:
-    #     """16-bit checksum for a `Note`."""
-    #     master: int = super().checksum()
-    #     master ^= self.get_absolute_pitch() << 4
-    #     return master & 0xFFFF  # 16-bit
+    def pitch_centroid(self) -> int:
+        return 0
 
 
-    # def is_clipped(self, pitch: int) -> bool:
-    #     return super().is_clipped() \
-    #         or pitch < 0 or pitch > 128
+    def increase_pitch_centroid(self) -> Self:
+        self._pitch += ou.Octave(1)
+        return self
 
 
-    # def pitch_centroid(self) -> int:
-    #     return self.get_absolute_pitch()
-
-
-    # def increase_pitch_centroid(self) -> Self:
-    #     self._pitch += ou.Octave(1)
-    #     return self
-
-
-    # def decrease_pitch_centroid(self) -> Self:
-    #     self._pitch -= ou.Octave(1)
-    #     return self
-
-
-    # def get_absolute_pitch(self) -> int:
-    #     return self._pitch.get_absolute_pitch()
+    def decrease_pitch_centroid(self) -> Self:
+        self._pitch -= ou.Octave(1)
+        return self
     
     
     def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> Self:
@@ -2980,10 +2964,10 @@ class Rhythm(Element):
             case _:                 return super().__mod__(operand)
 
 
-    # def getVectordict(self) -> dict[str, int]:
-    #     vectordict: dict[str, int] = super().getVectordict()
-    #     vectordict["pitch"] = self.pitch_centroid()
-    #     return vectordict
+    def getVectordict(self) -> dict[str, int]:
+        vectordict: dict[str, int] = super().getVectordict()
+        vectordict["pitch"] = self.pitch_centroid()
+        return vectordict
 
 
     # CREATION VS REPRESENTATION
@@ -2991,7 +2975,7 @@ class Rhythm(Element):
         
         self_plotlist: list[dict] = []
         component_elements: list[Element] = self.get_element_components()
-        
+
         if position_beats is not None:
             position_beats += self._position_beats
 
