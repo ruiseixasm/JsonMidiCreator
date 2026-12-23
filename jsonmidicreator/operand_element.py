@@ -213,6 +213,11 @@ class Element(o.Operand):
                         self << duration
                     case _: # Sets the Position
                         self << position
+            # Tied element
+            if 't' in field_1:
+                if isinstance(previous_element, Element):
+                    previous_element._duration_beats += self._duration_beats
+                    return False    # Don't add this element
         return True
 
 
@@ -1959,11 +1964,6 @@ class PairedMessage(ChannelElement):
         token_operand = od.Token(token)
         # Set tied or untied
         field_1: str = token_operand.get_field(1)
-        if field_1 is not None:
-            if 't' in field_1:
-                self._tied = True
-            elif 'u' in field_1:
-                self._tied = False
         # Set Velocity
         field_3: str = token_operand.get_field(3)
         if field_3 is not None:

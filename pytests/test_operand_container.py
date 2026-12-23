@@ -1204,6 +1204,12 @@ def test_clip_set():
 
 def test_tied_notes():
 
+    two_notes = Clip(":1/8, :1/4")
+    tied_notes = Clip(":1/8, :1/4t")
+    assert two_notes % int() == 2
+    assert tied_notes % int() == 1
+    assert tied_notes % Duration() == two_notes % Duration()
+
     notes = Note() * 2
     playlist = playlist_position_beats( notes.getPlaylist() )
     note_length = Length(playlist[1]["position_beats"]) - Length(playlist[0]["position_beats"])
