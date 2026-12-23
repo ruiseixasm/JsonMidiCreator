@@ -3067,6 +3067,8 @@ class Rhythm(Element):
                 match operand._data:
                     case PairedMessage():   self._paired_message = operand._data
                     case _:                 super().__lshift__(operand)
+            case PairedMessage():
+                self._paired_message = operand.copy()
             case str():
                 # ":" is what defines a Token or "_" is what defines a Field
                 if ":" in operand or "_" in operand:
@@ -3122,10 +3124,10 @@ class Duple(Rhythm):
     """
     def get_element_components(self) -> list[Element]:
         """Returns the elements directly, NO decoupling guaranteed (no copy)"""
+        single_duration_beats: Fraction = self._duration_beats / 2
         self._paired_message._position_beats = Fraction(0)
-        self._paired_message._duration_beats = self._duration_beats
+        self._paired_message._duration_beats = single_duration_beats
         first_paired_message = self._paired_message
-        first_paired_message._duration_beats /= 2
         second_paired_message = first_paired_message.copy()
         second_paired_message._position_beats += first_paired_message._duration_beats
         return [first_paired_message, second_paired_message]

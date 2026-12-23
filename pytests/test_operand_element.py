@@ -892,8 +892,16 @@ def test_sub_clip():
 
 
 def test_element_rhythm():
-    duple = Duple() # Default value of 1/4 with Note
+    # Default value of 1/4 with Note
+    duple = Duple()
     assert duple.get_element_components() == Note(1/8) * 2 % []
+    assert duple.get_element_components() != Trigger(1/8) * 2 % []
+    # Still, the default value of 1/4 with Note, Trigger just gives the PairMessage element
+    duple_trigger = Duple(Trigger())
+    # duple_trigger >> Plot()
+    assert duple_trigger.get_element_components() == Trigger(1/8) * 2 % []
+
+# test_element_rhythm()
 
 
 def test_element_multi():
