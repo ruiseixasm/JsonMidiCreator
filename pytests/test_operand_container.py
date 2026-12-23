@@ -1526,8 +1526,8 @@ def test_clip_line():
 
     cluster_line = Line("cl:3b:1n3m_3n3m_4n3m")
     single_cluster = Clip(cluster_line)
-    print(f"Main pitch: {single_cluster[0]._root_pitch.get_absolute_pitch()}")
-    assert single_cluster[0]._root_pitch.get_absolute_pitch() == 57    # A3
+    print(f"Main pitch: {single_cluster[0]._root_note._pitch.get_absolute_pitch()}")
+    assert single_cluster[0]._root_note._pitch.get_absolute_pitch() == 57    # A3
     # single_cluster >> Plot()
     assert single_cluster.len() == 1
     assert isinstance(single_cluster[0], Cluster)
@@ -1537,8 +1537,8 @@ def test_clip_line():
         "cl_3:1m:_3n_5n"
     )
     # single_cluster >> Plot()
-    print(f"Main pitch: {single_cluster[0]._root_pitch.get_absolute_pitch()}")
-    assert single_cluster[0]._root_pitch.get_absolute_pitch() == 60    # C
+    print(f"Main pitch: {single_cluster[0]._root_note._pitch.get_absolute_pitch()}")
+    assert single_cluster[0]._root_note._pitch.get_absolute_pitch() == 60    # C
     components: list[Note] = single_cluster[0].get_element_components()
     assert len(components) == 3
     print(f"Pitch 1: {components[0]._pitch.get_absolute_pitch()}")

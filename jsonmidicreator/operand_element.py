@@ -3650,7 +3650,7 @@ class Cluster(Polyphony):
     Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
     """
     def __init__(self, *parameters):
-        self._root_pitch = og.Pitch()
+        self._root_note = Note()
         self._pitches: list[og.Pitch] = [
             og.Pitch("1n"),
             og.Pitch("3n"),
@@ -3686,7 +3686,7 @@ class Cluster(Polyphony):
                     new_pitch << parameter
                     self._pitches.append(new_pitch)
             if self._pitches:
-                self._root_pitch << self._pitches[0] # Sets root pitch
+                self._root_note << self._pitches[0] # Sets root note pitch
         return True
 
 
@@ -3694,7 +3694,7 @@ class Cluster(Polyphony):
         """Returns the elements directly, NO decoupling guaranteed (no copy)"""
         cluster_elements: list[Element] = []
         for pitch_parameter in self._pitches:
-            single_note: Note = Note(self, pitch_parameter)  # Owned by same clip
+            single_note: Note = Note(self._root_note, self, pitch_parameter)  # Owned by same clip
             cluster_elements.append( single_note )
         return cluster_elements
 
@@ -3708,7 +3708,7 @@ class Cluster(Polyphony):
 
 
     def get_absolute_pitch(self) -> int:
-        return self._root_pitch.get_absolute_pitch()
+        return self._root_note.get_absolute_pitch()
 
     
     def pitch_centroid(self) -> int:
@@ -3724,7 +3724,7 @@ class Cluster(Polyphony):
             root_absolute_pitch: int = self._pitches[0].get_absolute_pitch()
             for single_pitch in self._pitches:
                 semitone_offset: int = single_pitch.get_absolute_pitch() - root_absolute_pitch
-                single_pitch << self._root_pitch
+                single_pitch << self._root_note._pitch
                 single_pitch += ou.Semitone(semitone_offset)
         return self
 
@@ -3744,13 +3744,13 @@ class Cluster(Polyphony):
         match operand:
             case od.Pipe():
                 match operand._data:
-                    case og.Pitch():        return self._root_pitch
+                    case og.Pitch():        return self._root_note
                     case list():            return self._pitches
                     case od.Pitches():      return od.Pitches(self._pitches)
                     case _:                 return super().__mod__(operand)
-            case og.Pitch():        return self._root_pitch.copy()
+            case og.Pitch():        return self._root_note.copy()
             case ou.PitchParameter() | ou.Natural() | ou.Quality() | str() | og.Scale() | ou.Mode():
-                                    return self._root_pitch % operand
+                                    return self._root_note % operand
             case ou.PitchCentroid():
                 return ou.PitchCentroid(self.pitch_centroid())
             case list():            return o.deep_copy(self._pitches)
@@ -3760,7 +3760,7 @@ class Cluster(Polyphony):
 
     def getSerialization(self) -> dict:
         serialization = super().getSerialization()
-        serialization["parameters"]["root_pitch"]   = o.serialize( self._root_pitch )
+        serialization["parameters"]["root_note"]    = o.serialize( self._root_note )
         serialization["parameters"]["pitches"]      = o.serialize( self._pitches )
         return serialization
 
@@ -3768,10 +3768,10 @@ class Cluster(Polyphony):
 
     def loadSerialization(self, serialization: dict) -> Self:
         if isinstance(serialization, dict) and ("class" in serialization and serialization["class"] == self.__class__.__name__ and "parameters" in serialization and
-            "root_pitch" in serialization["parameters"] and "pitches" in serialization["parameters"]):
+            "root_note" in serialization["parameters"] and "pitches" in serialization["parameters"]):
 
             super().loadSerialization(serialization)
-            self._root_pitch    = o.deserialize( serialization["parameters"]["root_pitch"] )
+            self._root_note     = o.deserialize( serialization["parameters"]["root_note"] )
             self._pitches       = o.deserialize( serialization["parameters"]["pitches"] )
         return self
 
@@ -3781,41 +3781,33 @@ class Cluster(Polyphony):
         match operand:
             case Cluster():
                 super().__lshift__(operand)
-                self._root_pitch << operand._root_pitch
+                self._root_note << operand._root_note
                 self._pitches = o.deep_copy( operand._pitches )
             case od.Pipe():
                 match operand._data:
-                    case og.Pitch():
-                        self._root_pitch = operand._data
+                    case Note():
+                        self._root_note = operand._data
                     case list():
                         if all(isinstance(item, og.Pitch) for item in operand._data):
                             self._pitches = operand._data
                         if self._pitches:
-                            self._root_pitch << self._pitches[0]
+                            self._root_note << self._pitches[0]
                         else:
                             super().__lshift__(operand)
                     case od.Pitches():
                         self << od.Pipe(operand._data)
-                    case og.Pitch():
-                        self._root_pitch = operand._data
-                        self._updated_pitches()
-                    case ou.PitchParameter() | ou.Natural() | ou.Quality() | str() | og.Scale():
-                        self._root_pitch << operand
-                        self._updated_pitches()
                     case _:
                         super().__lshift__(operand)
-            case og.Pitch() | ou.PitchParameter() | ou.Natural() | ou.Quality() | None | og.Scale() | ou.Mode():
-                self._root_pitch << operand
             case list():
                 if all(isinstance(item, Element) for item in operand):
                     super().__lshift__(operand)
                 else:
                     self._pitches = []
                     for pitch_parameter in operand:
-                        new_pitch = self._root_pitch.copy(pitch_parameter)
+                        new_pitch = self._root_note.copy(pitch_parameter)
                         self._pitches.append(new_pitch)
                     if self._pitches:
-                        self._root_pitch << self._pitches[0]
+                        self._root_note << self._pitches[0]
             case od.Pitches():
                 self << operand._data
             case str():
@@ -3823,35 +3815,35 @@ class Cluster(Polyphony):
                 if ":" in operand or "_" in operand:
                     super().__lshift__(operand)
                 else:
-                    self._root_pitch << operand
+                    self._root_note << operand
                     self._updated_pitches()
             case og.Pitch() | ou.PitchParameter() | ou.Natural() | ou.Quality() | None | og.Scale() | ou.Mode():
-                self._root_pitch << operand
+                self._root_note << operand
                 self._updated_pitches()
             case _:
                 super().__lshift__(operand)
         return self
 
 
-    def __iadd__(self, operand: any) -> 'Note':
+    def __iadd__(self, operand: any) -> Self:
         operand = self._tail_wrap(operand)    # Processes the tailed self operands if existent
         match operand:
             case og.Pitch() | ou.PitchParameter() | int():
                 for single_pitch in self._pitches:
                     single_pitch += operand
-                self._root_pitch += operand
+                self._root_note += operand
                 return self
             case _:
                 return super().__iadd__(operand)
 
 
-    def __isub__(self, operand: any) -> 'Note':
+    def __isub__(self, operand: any) -> Self:
         operand = self._tail_wrap(operand)    # Processes the tailed self operands if existent
         match operand:
             case og.Pitch() | ou.PitchParameter() | int():
                 for single_pitch in self._pitches:
                     single_pitch -= operand
-                self._root_pitch -= operand
+                self._root_note -= operand
                 return self
             case _:
                 return super().__isub__(operand)

@@ -840,7 +840,7 @@ def test_absolute_pitch():
 def test_cluster_setting():
     cluster = Cluster()
     # cluster >> Plot()
-    pitches = cluster % Pipe(list())
+    pitches: list[Pitch] = cluster % Pipe(list())
     assert len(pitches) == 3
     assert cluster.get_absolute_pitch() == 60
     assert pitches[0].get_absolute_pitch() == 60
