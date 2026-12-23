@@ -3575,7 +3575,82 @@ class Polyphony(Element):
     Duration(Measures(1)), float, Fraction : The `Duration` is expressed as a Note Value, like, 1/4 or 1/16.
     Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
     """
-    pass
+    
+    def pitch_centroid(self) -> int:
+        return self._paired_message.pitch_centroid()
+
+
+    def increase_pitch_centroid(self) -> Self:
+        return self
+
+
+    def decrease_pitch_centroid(self) -> Self:
+        return self
+    
+
+    def get_element_components(self) -> list[Element]:
+        """Returns the elements directly, NO decoupling guaranteed (no copy)"""
+        return []
+
+
+    def getVectordict(self) -> dict[str, int]:
+        vectordict: dict[str, int] = super().getVectordict()
+        vectordict["pitch"] = self.pitch_centroid()
+        return vectordict
+
+
+    # CREATION VS REPRESENTATION
+    def getPlotlist(self, position_beats: Fraction | None = None) -> list[dict]:
+        
+        self_plotlist: list[dict] = []
+        component_elements: list[Element] = self.get_element_components()
+
+        if position_beats is not None:
+            position_beats += self._position_beats
+
+        for single_element in component_elements:
+
+            self_plotlist.extend(
+                single_element.getPlotlist(position_beats)
+            )
+
+        return self_plotlist
+
+
+    def getPlaylist(self, position_beats: Fraction | None = None, devices_header = True) -> list[dict]:
+        if not self._enabled: return []
+
+        self_playlist: list[dict] = []
+        component_elements: list[Element] = self.get_element_components()
+
+        if position_beats is not None:
+            position_beats += self._position_beats
+
+        for single_element in component_elements:
+
+            self_playlist.extend(
+                single_element.getPlaylist(position_beats)
+            )
+
+        return self_playlist
+
+
+    def getMidilist(self, position_beats: Fraction | None = None) -> list[dict]:
+        if not self._enabled: return []
+        
+        self_midilist: list[dict] = []
+        component_elements: list[Element] = self.get_element_components()
+
+        if position_beats is not None:
+            position_beats += self._position_beats
+
+        for single_element in component_elements:
+
+            self_midilist.extend(
+                single_element.getMidilist(position_beats)
+            )
+
+        return self_midilist
 
 
 
