@@ -3967,7 +3967,8 @@ class Chord(KeyScale):
                 if isinstance(size, int):
                     self << ou.Inversion(inversion)
         return self
-    
+
+
     def __eq__(self, other: Any) -> bool:
         match other:
             case self.__class__():
