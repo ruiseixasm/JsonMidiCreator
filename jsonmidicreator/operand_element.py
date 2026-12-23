@@ -3576,8 +3576,8 @@ class ReversedOffset(Rhythm):
 
 
 
-class Polyphony(Element):
-    """`Element -> Polyphony`
+class Polyphony(Aggregated):
+    """`Element -> Aggregated -> Polyphony`
 
     A `Polyphony` represent multiple notes played at once, like chords and clusters, thus the polyphony.
 
@@ -3611,63 +3611,9 @@ class Polyphony(Element):
         return vectordict
 
 
-    # CREATION VS REPRESENTATION
-    def getPlotlist(self, position_beats: Fraction | None = None) -> list[dict]:
-        
-        self_plotlist: list[dict] = []
-        component_elements: list[Element] = self.get_element_components()
-
-        if position_beats is not None:
-            position_beats += self._position_beats
-
-        for single_element in component_elements:
-
-            self_plotlist.extend(
-                single_element.getPlotlist(position_beats)
-            )
-
-        return self_plotlist
-
-
-    def getPlaylist(self, position_beats: Fraction | None = None, devices_header = True) -> list[dict]:
-        if not self._enabled: return []
-
-        self_playlist: list[dict] = []
-        component_elements: list[Element] = self.get_element_components()
-
-        if position_beats is not None:
-            position_beats += self._position_beats
-
-        for single_element in component_elements:
-
-            self_playlist.extend(
-                single_element.getPlaylist(position_beats)
-            )
-
-        return self_playlist
-
-
-    def getMidilist(self, position_beats: Fraction | None = None) -> list[dict]:
-        if not self._enabled: return []
-        
-        self_midilist: list[dict] = []
-        component_elements: list[Element] = self.get_element_components()
-
-        if position_beats is not None:
-            position_beats += self._position_beats
-
-        for single_element in component_elements:
-
-            self_midilist.extend(
-                single_element.getMidilist(position_beats)
-            )
-
-        return self_midilist
-
-
 
 class Cluster(Polyphony):
-    """`Element -> Polyphony -> Cluster`
+    """`Element -> Aggregated -> Polyphony -> Cluster`
 
     A `Cluster` element allows the triggering of notes concerning specific pitch parameter (Ex. `Degree`) of a given `Scale`.
     Being a `Chord`, it's also able to have its own `Scale` to work on, besides being able to do inversions.
