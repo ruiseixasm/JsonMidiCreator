@@ -891,6 +891,11 @@ def test_sub_clip():
 # test_sub_clip()
 
 
+def test_element_rhythm():
+    duple = Duple() # Default value of 1/4 with Note
+    assert duple.get_element_components() == Note(1/8) * 2 % []
+
+
 def test_element_multi():
     third_degree_1 = Note(Degree(3))
     third_degree_2 = Note(Pitch(3.0))
