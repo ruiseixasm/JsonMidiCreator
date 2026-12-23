@@ -4271,11 +4271,6 @@ class Tuplet(Note):
 
 
 
-    _automation_types: set = {
-        'base', 'dot', 'interpolation'
-    }
-
-
 
 class SingleMessage(ChannelElement):
     """`Element -> DeviceElement -> ChannelElement -> SingleMessage`
