@@ -3184,6 +3184,7 @@ class Tuplet(Rhythm):
                     case ra.Swing():        return operand._data << od.Pipe(self._swing)
                     case _:                 return super().__mod__(operand)
             case ou.Count():        return ou.Count() << od.Pipe(self._count)
+            case int():             return self._count
             case ra.Swing():        return ra.Swing() << od.Pipe(self._swing)
             case _:                 return super().__mod__(operand)
 
@@ -3240,6 +3241,8 @@ class Tuplet(Rhythm):
             case ou.Count():
                 if operand > 0:
                     self._count = operand.__mod__(od.Pipe( int() ))
+            case int():
+                self._count = operand
             case ra.Swing():
                 if operand < 0:
                     self._swing = Fraction(0)

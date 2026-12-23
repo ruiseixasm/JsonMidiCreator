@@ -901,6 +901,9 @@ def test_element_rhythm():
     # duple_trigger >> Plot()
     assert duple_trigger.get_element_components() == Trigger(1/8) * 2 % []
 
+    tuplet = Tuplet(16, 1/1)
+    assert tuplet.get_element_components() == Note(1/16) * 16 % []
+
 # test_element_rhythm()
 
 
