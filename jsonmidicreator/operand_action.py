@@ -386,8 +386,8 @@ class ReverseMeasures(Action):
 
 
 
-class Aggregated(Action):
-    """`Action -> Aggregated`
+class Multiple(Action):
+    """`Action -> Multiple`
 
     `Aggregated` means that multiple Elements are processed at once and not just one by one,
     normally aggregated or grouped by `Position`.
@@ -396,8 +396,8 @@ class Aggregated(Action):
 
 
 
-class AmountedAction(Aggregated):
-    """`Action -> Aggregated -> AmountedAction`
+class AmountedAction(Multiple):
+    """`Action -> Multiple -> AmountedAction`
 
     `AmountedAction` means an `Action` with an amount associated.
     
@@ -610,7 +610,7 @@ class AmountedAction(Aggregated):
 
 
 class Rotate(AmountedAction):
-    """`Action -> Aggregated -> AmountedAction -> Rotate`
+    """`Action -> Multiple -> AmountedAction -> Rotate`
 
     `Rotate` does a left rotation of all elements by a given amount of rotation while keeping their structure.
 
@@ -632,7 +632,7 @@ class Rotate(AmountedAction):
 
 
 class RotateLoci(AmountedAction):
-    """`Action -> Aggregated -> AmountedAction -> RotateLoci`
+    """`Action -> Multiple -> AmountedAction -> RotateLoci`
 
     `RotateLoci` does a left rotation of all elements loci by a given amount of rotation.
 
@@ -652,7 +652,7 @@ class RotateLoci(AmountedAction):
 
 
 class RotateSteps(AmountedAction):
-    """`Action -> Aggregated -> AmountedAction -> RotateSteps`
+    """`Action -> Multiple -> AmountedAction -> RotateSteps`
 
     `RotateSteps` does a left rotation of all elements by a given amount of rotation among a given `Length`.
 
@@ -741,7 +741,7 @@ class RotateSteps(AmountedAction):
 
 
 class Invert(AmountedAction):
-    """`Action -> Aggregated -> AmountedAction -> Invert`
+    """`Action -> Multiple -> AmountedAction -> Invert`
 
     Invert() inverts the selected elements for each given position.
     
@@ -791,8 +791,8 @@ class Invert(AmountedAction):
         return notes
 
 
-class Sustain(Aggregated):
-    """`Action -> Aggregated -> Sustain`
+class Sustain(Multiple):
+    """`Action -> Multiple -> Sustain`
 
     `Sustain` extends the duration of all notes like if the sustain pedal was pressed all the time.
     It keeps retriggering the though, meaning, they are released only when they are retriggered.
@@ -841,8 +841,8 @@ class Sustain(Aggregated):
 
 
 
-class Arpeggiate(Aggregated):
-    """`Action -> Aggregated -> Arpeggiate`
+class Arpeggiate(Multiple):
+    """`Action -> Multiple -> Arpeggiate`
 
     `Arpeggiate` lets a group of simultaneously played notes to be played in sequence accordingly to the Arpeggio configuration.
 
@@ -1074,8 +1074,8 @@ class Arpeggiate(Aggregated):
 
 
 
-class Retrigger(Aggregated):
-    """`Action -> Aggregated -> Retrigger`
+class Retrigger(Multiple):
+    """`Action -> Multiple -> Retrigger`
 
     A `Retrigger` repeats the `Element` accordingly to a given Rate.
 
