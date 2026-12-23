@@ -3638,7 +3638,7 @@ class Polyphony(Aggregated):
                     case Note():            return self._root_note
                     case _:                 return super().__mod__(operand)
             case Note():            return self._root_note.copy()
-            case ou.PitchParameter() | ou.Natural() | ou.Quality() | str() | og.Scale() | ou.Mode():
+            case int() | ou.Channel() | ou.Velocity() | ra.Gate() | og.Pitch() | ou.PitchParameter() | ou.Natural() | ou.Quality() | None | og.Scale() | ou.Mode():
                                     return self._root_note % operand
             case ou.PitchCentroid():
                 return ou.PitchCentroid(self.pitch_centroid())
@@ -3679,7 +3679,8 @@ class Polyphony(Aggregated):
                     super().__lshift__(operand)
                 else:
                     self._root_note << operand
-            case og.Pitch() | ou.PitchParameter() | ou.Natural() | ou.Quality() | None | og.Scale() | ou.Mode():
+            case Note() | int() | ou.Channel() | ou.Velocity() | ra.Gate() | og.Pitch() | ou.PitchParameter() \
+                | ou.Natural() | ou.Quality() | None | og.Scale() | ou.Mode():
                 self._root_note << operand
             case _:
                 super().__lshift__(operand)
