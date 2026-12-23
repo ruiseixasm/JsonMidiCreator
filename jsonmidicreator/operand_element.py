@@ -2844,8 +2844,74 @@ class Note(PairedMessage):
 
 
 
-class Rhythm(Element):
-    """`Element -> Rhythm`
+class Aggregated(Element):
+    """`Element -> Aggregated`
+
+    An `Aggregated` element represents multiple elements in a single.
+
+    Parameters
+    ----------
+    Position(0), TimeValue, TimeUnit : The position on the staff in `Measures`.
+    Duration(Measures(1)), float, Fraction : The `Duration` is expressed as a Note Value, like, 1/4 or 1/16.
+    Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
+    """
+    # CREATION VS REPRESENTATION
+    def getPlotlist(self, position_beats: Fraction | None = None) -> list[dict]:
+        
+        self_plotlist: list[dict] = []
+        component_elements: list[Element] = self.get_element_components()
+
+        if position_beats is not None:
+            position_beats += self._position_beats
+
+        for single_element in component_elements:
+
+            self_plotlist.extend(
+                single_element.getPlotlist(position_beats)
+            )
+
+        return self_plotlist
+
+
+    def getPlaylist(self, position_beats: Fraction | None = None, devices_header = True) -> list[dict]:
+        if not self._enabled: return []
+
+        self_playlist: list[dict] = []
+        component_elements: list[Element] = self.get_element_components()
+
+        if position_beats is not None:
+            position_beats += self._position_beats
+
+        for single_element in component_elements:
+
+            self_playlist.extend(
+                single_element.getPlaylist(position_beats)
+            )
+
+        return self_playlist
+
+
+    def getMidilist(self, position_beats: Fraction | None = None) -> list[dict]:
+        if not self._enabled: return []
+        
+        self_midilist: list[dict] = []
+        component_elements: list[Element] = self.get_element_components()
+
+        if position_beats is not None:
+            position_beats += self._position_beats
+
+        for single_element in component_elements:
+
+            self_midilist.extend(
+                single_element.getMidilist(position_beats)
+            )
+
+        return self_midilist
+
+
+
+class Rhythm(Aggregated):
+    """`Element -> Aggregated -> Rhythm`
 
     A `Rhythm` can represent a Note or a Trigger in forms like a triplet, a shuffle or a galop.
 
@@ -2987,60 +3053,6 @@ class Rhythm(Element):
         return vectordict
 
 
-    # CREATION VS REPRESENTATION
-    def getPlotlist(self, position_beats: Fraction | None = None) -> list[dict]:
-        
-        self_plotlist: list[dict] = []
-        component_elements: list[Element] = self.get_element_components()
-
-        if position_beats is not None:
-            position_beats += self._position_beats
-
-        for single_element in component_elements:
-
-            self_plotlist.extend(
-                single_element.getPlotlist(position_beats)
-            )
-
-        return self_plotlist
-
-
-    def getPlaylist(self, position_beats: Fraction | None = None, devices_header = True) -> list[dict]:
-        if not self._enabled: return []
-
-        self_playlist: list[dict] = []
-        component_elements: list[Element] = self.get_element_components()
-
-        if position_beats is not None:
-            position_beats += self._position_beats
-
-        for single_element in component_elements:
-
-            self_playlist.extend(
-                single_element.getPlaylist(position_beats)
-            )
-
-        return self_playlist
-
-
-    def getMidilist(self, position_beats: Fraction | None = None) -> list[dict]:
-        if not self._enabled: return []
-        
-        self_midilist: list[dict] = []
-        component_elements: list[Element] = self.get_element_components()
-
-        if position_beats is not None:
-            position_beats += self._position_beats
-
-        for single_element in component_elements:
-
-            self_midilist.extend(
-                single_element.getMidilist(position_beats)
-            )
-
-        return self_midilist
-
-
     def getSerialization(self) -> dict:
         serialization = super().getSerialization()
         serialization["parameters"]["paired_message"] = o.serialize( self._paired_message )
@@ -3106,7 +3118,7 @@ class Rhythm(Element):
 
 
 class Tuplet(Rhythm):
-    """`Element -> Rhythm -> Tuplet`
+    """`Element -> Aggregated -> Rhythm -> Tuplet`
 
     A `Tuplet` element allows the repeated triggering of a `Note` accordingly to the given Count.
 
@@ -3257,7 +3269,7 @@ class Tuplet(Rhythm):
 
 
 class Duple(Rhythm):
-    """`Element -> Rhythm -> Duple`
+    """`Element -> Aggregated -> Rhythm -> Duple`
 
     A `Duple` is a note played twice in its entire durations.
 
@@ -3286,7 +3298,7 @@ class Duple(Rhythm):
 
 
 class Triplet(Rhythm):
-    """`Element -> Rhythm -> Triplet`
+    """`Element -> Aggregated -> Rhythm -> Triplet`
 
     A `Triplet` is the given Note split three times resulting in each single note with a 1/3 of the original duration.
 
@@ -3317,7 +3329,7 @@ class Triplet(Rhythm):
 
 
 class Broken(Triplet):
-    """`Element -> Rhythm -> Triplet -> Broken`
+    """`Element -> Aggregated -> Rhythm -> Triplet -> Broken`
 
     With a `Broken` triplet, it won't play the second note (plays only the first and third notes) of the triplet.
 
@@ -3342,7 +3354,7 @@ class Broken(Triplet):
 
 
 class Quadruplet(Rhythm):
-    """`Element -> Rhythm -> Quadruplet`
+    """`Element -> Aggregated -> Rhythm -> Quadruplet`
 
     A `Quadruplet` is the given Note split four times resulting in each single resulting note with a 1/4 of the original duration.
 
@@ -3369,7 +3381,7 @@ class Quadruplet(Rhythm):
 
 
 class Galop(Rhythm):
-    """`Element -> Rhythm -> Galop`
+    """`Element -> Aggregated -> Rhythm -> Galop`
 
     A `Galop` is the results in the typical sequence when a single 1/4 note is split to a 1/8 note followed by two 1/16 notes.
 
@@ -3403,7 +3415,7 @@ class Galop(Rhythm):
 
 
 class ReversedGalop(Galop):
-    """`Element -> Rhythm -> Galop -> ReversedGalop`
+    """`Element -> Aggregated -> Rhythm -> Galop -> ReversedGalop`
 
     A `ReversedGalop` is the results in the typical sequence when a single 1/4 note is expanded to two 1/16 notes followed by a 1/8 note.
 
@@ -3425,7 +3437,7 @@ class ReversedGalop(Galop):
 
 
 class Shuffle(Rhythm):
-    """`Element -> Rhythm -> Shuffle`
+    """`Element -> Aggregated -> Rhythm -> Shuffle`
 
     A `Shuffle` is the results in the typical sequence when a single 1/4 note is split to a 1/8 dotted note followed by one 1/16 note.
 
@@ -3458,7 +3470,7 @@ class Shuffle(Rhythm):
 
 
 class ReversedShuffle(Shuffle):
-    """`Element -> Rhythm -> Shuffle -> ReversedShuffle`
+    """`Element -> Aggregated -> Rhythm -> Shuffle -> ReversedShuffle`
 
     A `ReversedShuffle` is the results in the typical sequence when a single 1/4 note is expanded to a 1/16 note followed by one 1/8 dotted note.
 
@@ -3480,7 +3492,7 @@ class ReversedShuffle(Shuffle):
 
 
 class Syncopate(Rhythm):
-    """`Element -> Rhythm -> Syncopate`
+    """`Element -> Aggregated -> Rhythm -> Syncopate`
 
     A `Syncopate` is the results in the typical sequence when a single 1/4 note is split to a 1/16 note followed by a 1/8 note
     and ends with a 1/16 note.
@@ -3515,7 +3527,7 @@ class Syncopate(Rhythm):
 
 
 class Offset(Rhythm):
-    """`Element -> Rhythm -> Offset`
+    """`Element -> Aggregated -> Rhythm -> Offset`
 
     A `Offset` is the results in the typical sequence when a single 1/4 note is split to a 1/8 rest ending with a 1/8 note.
 
@@ -3543,7 +3555,7 @@ class Offset(Rhythm):
 
 
 class ReversedOffset(Rhythm):
-    """`Element -> Rhythm -> ReversedOffset`
+    """`Element -> Aggregated -> Rhythm -> ReversedOffset`
 
     A `ReversedOffset` is the results in the typical sequence when a single 1/4 note is split to a 1/8 note ending with a 1/8 rest.
 
