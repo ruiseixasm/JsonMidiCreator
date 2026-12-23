@@ -3206,41 +3206,6 @@ class Tuplet(Rhythm):
             rhythm_elements[index]._position_beats = rhythm_elements[index - 1]._position_beats + rhythm_elements[index - 1]._duration_beats
         return rhythm_elements
 
-
-    def getPlotlist(self, position_beats: Fraction | None = None) -> list[dict]:
-        self_plotlist: list[dict] = []
-        if not isinstance(position_beats, Fraction):
-            position_beats = Fraction(0)
-        for single_note in self.get_element_components():
-            self_plotlist.extend(single_note.getPlotlist(position_beats))
-        # Sets self as 'self'
-        for single_plot in self_plotlist:
-            for value in single_plot.values():
-                value["self"] = self
-        return self_plotlist
-
-    
-    def getPlaylist(self, position_beats: Fraction | None = None, devices_header = True) -> list[dict]:
-        if not self._enabled: return []
-
-        self_playlist: list[dict] = []
-        if not isinstance(position_beats, Fraction):
-            position_beats = Fraction(0)
-        for single_note in self.get_element_components():
-            self_playlist.extend(single_note.getPlaylist(position_beats, devices_header))
-        return self_playlist
-
-    
-    def getMidilist(self, position_beats: Fraction | None = None) -> list[dict]:
-        if not self._enabled: return []
-
-        self_midilist: list[dict] = []
-        if not isinstance(position_beats, Fraction):
-            position_beats = Fraction(0)
-        for single_note in self.get_element_components():
-            self_midilist.extend(single_note.getMidilist(position_beats))    # extends the list with other list
-        return self_midilist
-
     
     def getSerialization(self) -> dict:
         serialization = super().getSerialization()
