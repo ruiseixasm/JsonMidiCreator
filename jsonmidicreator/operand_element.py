@@ -3564,6 +3564,21 @@ class ReversedOffset(Rhythm):
 
 
 
+class Polyphony(Element):
+    """`Element -> Polyphony`
+
+    A `Polyphony` represent multiple notes played at once, like chords and clusters, thus the polyphony.
+
+    Parameters
+    ----------
+    Position(0), TimeValue, TimeUnit : The position on the staff in `Measures`.
+    Duration(Measures(1)), float, Fraction : The `Duration` is expressed as a Note Value, like, 1/4 or 1/16.
+    Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
+    """
+    pass
+
+
+
 class Cluster(Note):
     """`Element -> DeviceElement -> ChannelElement -> Note -> Cluster`
 
