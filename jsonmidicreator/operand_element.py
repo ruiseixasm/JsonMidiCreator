@@ -150,7 +150,7 @@ class Element(o.Operand):
         return ra.Length(self.finish())
 
 
-    def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> Self:
+    def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> bool:
         if isinstance(previous_element, Element):   # Same as `previous_element.finish()`
             self._position_beats = previous_element._position_beats + previous_element._duration_beats
         token = od._normalize_dsl(token)
@@ -213,7 +213,7 @@ class Element(o.Operand):
                         self << duration
                     case _: # Sets the Position
                         self << position
-        return self
+        return True
 
 
     def start(self) -> ra.Position:
@@ -1764,7 +1764,7 @@ class ChannelElement(DeviceElement):
         return self
 
 
-    def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> Self:
+    def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> bool:
         super()._set_element_from_token(token, previous_element)
         token = od._normalize_dsl(token)
         token_operand = od.Token(token)
@@ -1776,7 +1776,7 @@ class ChannelElement(DeviceElement):
                 channel = o.string_to_number(parameter)
                 if isinstance(channel, int):
                     self << ou.Channel(channel)
-        return self
+        return True
 
     
     def __eq__(self, other: Any) -> bool:
@@ -1951,7 +1951,7 @@ class PairedMessage(ChannelElement):
             or self._velocity < 0 or self._velocity > 128
     
     
-    def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> Self:
+    def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> bool:
         super()._set_element_from_token(token, previous_element)
         token = od._normalize_dsl(token)
         token_operand = od.Token(token)
@@ -1968,7 +1968,7 @@ class PairedMessage(ChannelElement):
             number = o.string_to_number(field_3)
             if isinstance(number, int):
                 self << ou.Velocity(number)
-        return self
+        return True
     
 
     def __eq__(self, other: Any) -> bool:
@@ -2094,7 +2094,7 @@ class Trigger(PairedMessage):
             self << single_parameter
 
 
-    def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> Self:
+    def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> bool:
         super()._set_element_from_token(token, previous_element)
         token = od._normalize_dsl(token)
         token_operand = od.Token(token)
@@ -2107,7 +2107,7 @@ class Trigger(PairedMessage):
                 self << sample_nth
             elif field_2 != "":
                 self << field_2
-        return self
+        return True
     
 
     def pitch_centroid(self) -> int:
@@ -2547,7 +2547,7 @@ class Note(PairedMessage):
         return self._pitch.get_absolute_pitch()
     
     
-    def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> Self:
+    def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> bool:
         super()._set_element_from_token(token, previous_element)
         token = od._normalize_dsl(token)
         token_operand = od.Token(token)
@@ -2565,7 +2565,7 @@ class Note(PairedMessage):
             elif minor:
                 self._pitch << ou.Minor()
             self._pitch << field_2
-        return self
+        return True
     
 
     def __eq__(self, other: Any) -> bool:
@@ -2876,7 +2876,7 @@ class Rhythm(Element):
         return self
     
     
-    def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> Self:
+    def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> bool:
         super()._set_element_from_token(token, previous_element)
         token = od._normalize_dsl(token)
         token_fields: list[str] = token.split(":")
@@ -2897,7 +2897,7 @@ class Rhythm(Element):
             if len(field_parameters) > 1:
                 channel: str = field_parameters[1]
                 self._paired_message << ou.Channel(channel)
-        return self
+        return True
 
 
     def get_element_components(self) -> list[Element]:
@@ -3173,7 +3173,7 @@ class Cluster(Note):
         super().__init__( *parameters )
 
 
-    def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> Self:
+    def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> bool:
         super()._set_element_from_token(token, previous_element)
         token = od._normalize_dsl(token)
         token_operand = od.Token(token)
@@ -3200,7 +3200,7 @@ class Cluster(Note):
                     self._pitches.append(new_pitch)
             if self._pitches:
                 self._pitch << self._pitches[0] # Sets root pitch
-        return self
+        return True
 
 
     def get_element_components(self) -> list[Element]:
@@ -3947,7 +3947,7 @@ class Chord(KeyScale):
         return self
 
 
-    def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> Self:
+    def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> bool:
         super()._set_element_from_token(token, previous_element)
         token = od._normalize_dsl(token)
         token_operand = od.Token(token)
@@ -3960,13 +3960,13 @@ class Chord(KeyScale):
                 if isinstance(size, int):
                     self << ou.Size(size)
             else:
-                return self
+                return True
             if len(field_parameters) > 3:
                 inversion = field_parameters[3]
                 size = o.string_to_number(inversion)
                 if isinstance(size, int):
                     self << ou.Inversion(inversion)
-        return self
+        return True
 
 
     def __eq__(self, other: Any) -> bool:
@@ -4174,7 +4174,7 @@ class Tuplet(Note):
         return self
 
 
-    def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> Self:
+    def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> bool:
         super()._set_element_from_token(token, previous_element)
         token = od._normalize_dsl(token)
         token_operand = od.Token(token)
@@ -4186,7 +4186,7 @@ class Tuplet(Note):
                 count = o.string_to_number(parameter)
                 if isinstance(count, int):
                     self << ou.Count(count)
-        return self
+        return True
     
 
     def __mod__(self, operand: o.T) -> o.T:
@@ -4401,7 +4401,7 @@ class ControlChange(Automatable):
             or self._number < 0 or self._number > 128
 
 
-    def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> Self:
+    def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> bool:
         super()._set_element_from_token(token, previous_element)
         token = od._normalize_dsl(token)
         token_operand = od.Token(token)
@@ -4415,7 +4415,7 @@ class ControlChange(Automatable):
                 if isinstance(number, (int, float, Fraction)):
                     self.set_from_value(number)
             else:
-                return self
+                return True
             if len(field_parameters) > 1:
                 parameter = field_parameters[1]
                 if parameter is not None:
@@ -4431,7 +4431,7 @@ class ControlChange(Automatable):
                                 default_value: int = ou.Number._controllers[controller_id]["default_value"]
                                 self << ou.Number(midi_number)
                                 self._value = default_value
-        return self
+        return True
 
 
     def __eq__(self, other: Any) -> bool:
@@ -5369,7 +5369,7 @@ class Aftertouch(Automatable):
         return master & 0xFFFF  # 16-bit
 
 
-    def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> Self:
+    def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> bool:
         super()._set_element_from_token(token, previous_element)
         token = od._normalize_dsl(token)
         token_operand = od.Token(token)
@@ -5379,7 +5379,7 @@ class Aftertouch(Automatable):
             number = o.string_to_number(field_2)
             if isinstance(number, (int, float, Fraction)):
                 self.set_from_value(number)
-        return self
+        return True
 
 
     def __eq__(self, other: Any) -> bool:
@@ -5764,7 +5764,7 @@ class PitchBend(Automatable):
                 return super().__eq__(other)
 
 
-    def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> Self:
+    def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> bool:
         super()._set_element_from_token(token, previous_element)
         token = od._normalize_dsl(token)
         token_operand = od.Token(token)
@@ -5774,7 +5774,7 @@ class PitchBend(Automatable):
             number = o.string_to_number(field_2)
             if isinstance(number, (int, float, Fraction)):
                 self.set_from_value(number)
-        return self
+        return True
 
 
     def __mod__(self, operand: o.T) -> o.T:
@@ -6025,8 +6025,8 @@ class Automation(Element):
 
     _automatable_types: set[str] = {'cc', 'at', 'pb'}
 
-    def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> Self:
-        super()._set_element_from_token(token)    # Sets the Duration and Position ONLY (not stackable)
+    def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> bool:
+        super()._set_element_from_token(token, previous_element) # !!! REVERSED   # Sets the Duration and Position ONLY (not stackable)
         token = od._normalize_dsl(token)
         token_operand = od.Token(token)
         # Sets the parameter element
@@ -6039,7 +6039,9 @@ class Automation(Element):
                 parameter_field_2 = token_operand.get_field(2)
                 parameter_token: str = parameter_field_0 + "::" + parameter_field_2
                 if field_parameters[0] in Automation._automatable_types:
-                    self._parameter = _get_element_from_token(parameter_token)
+                    element_from_token = _get_element_from_token(parameter_token)
+                    if isinstance(element_from_token, Element):
+                        self._parameter = element_from_token
                 else:
                     self._parameter << od.Token(parameter_token)
         # Set Interpolation type and Dots
@@ -6091,7 +6093,7 @@ class Automation(Element):
         # Only resets dots if new dots are set (No point of an automation without dots)
         if dots:
             self._dots = dots
-        return self
+        return True
 
 
     def len(self) -> int:
@@ -6337,7 +6339,7 @@ class ProgramChange(SingleMessage):
         return self
 
 
-    def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> Self:
+    def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> bool:
         super()._set_element_from_token(token, previous_element)
         token = od._normalize_dsl(token)
         token_operand = od.Token(token)
@@ -6350,7 +6352,7 @@ class ProgramChange(SingleMessage):
                 self << ou.Program(program_nth)
             elif field_2 != "":
                 self << field_2
-        return self
+        return True
 
 
     def __eq__(self, other: Any) -> bool:
@@ -6603,7 +6605,8 @@ def _get_element_from_token(token: str, previous_element: Union['Element', None]
             element << previous_element
         elif isinstance(owner_clip, oc.Clip):
             element._set_owner_clip(owner_clip)
-        element._set_element_from_token(token, previous_element)
+        if not element._set_element_from_token(token, previous_element):
+            return ol.Null()    # Not to be added, bad setting or simple tied
     return element
 
 
@@ -6613,8 +6616,8 @@ def get_elements_from_line(line: od.Line, owner_clip: 'Clip' = None) -> list[Ele
     previous_element: Element | None = None
     for token in line_tokens:
         element = _get_element_from_token(token, previous_element, owner_clip)
-        previous_element = element
         if isinstance(element, Element):
+            previous_element = element
             line_elements.append(element)
     return line_elements
 
