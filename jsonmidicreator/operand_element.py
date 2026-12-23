@@ -1765,7 +1765,8 @@ class ChannelElement(DeviceElement):
 
 
     def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> bool:
-        super()._set_element_from_token(token, previous_element)
+        if not super()._set_element_from_token(token, previous_element):
+            return False
         token = od._normalize_dsl(token)
         token_operand = od.Token(token)
         field_0: str = token_operand.get_field(0)
@@ -1952,7 +1953,8 @@ class PairedMessage(ChannelElement):
     
     
     def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> bool:
-        super()._set_element_from_token(token, previous_element)
+        if not super()._set_element_from_token(token, previous_element):
+            return False
         token = od._normalize_dsl(token)
         token_operand = od.Token(token)
         # Set tied or untied
@@ -2095,7 +2097,8 @@ class Trigger(PairedMessage):
 
 
     def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> bool:
-        super()._set_element_from_token(token, previous_element)
+        if not super()._set_element_from_token(token, previous_element):
+            return False
         token = od._normalize_dsl(token)
         token_operand = od.Token(token)
         # Set Pitch
@@ -2548,7 +2551,8 @@ class Note(PairedMessage):
     
     
     def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> bool:
-        super()._set_element_from_token(token, previous_element)
+        if not super()._set_element_from_token(token, previous_element):
+            return False
         token = od._normalize_dsl(token)
         token_operand = od.Token(token)
         # Set Pitch
@@ -2877,7 +2881,8 @@ class Rhythm(Element):
     
     
     def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> bool:
-        super()._set_element_from_token(token, previous_element)
+        if not super()._set_element_from_token(token, previous_element):
+            return False
         token = od._normalize_dsl(token)
         token_fields: list[str] = token.split(":")
         # Remove the positional and duration field from the token
@@ -3174,7 +3179,8 @@ class Cluster(Note):
 
 
     def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> bool:
-        super()._set_element_from_token(token, previous_element)
+        if not super()._set_element_from_token(token, previous_element):
+            return False
         token = od._normalize_dsl(token)
         token_operand = od.Token(token)
         # Set Pitches
@@ -3948,7 +3954,8 @@ class Chord(KeyScale):
 
 
     def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> bool:
-        super()._set_element_from_token(token, previous_element)
+        if not super()._set_element_from_token(token, previous_element):
+            return False
         token = od._normalize_dsl(token)
         token_operand = od.Token(token)
         field_0: str = token_operand.get_field(0)
@@ -4175,7 +4182,8 @@ class Tuplet(Note):
 
 
     def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> bool:
-        super()._set_element_from_token(token, previous_element)
+        if not super()._set_element_from_token(token, previous_element):
+            return False
         token = od._normalize_dsl(token)
         token_operand = od.Token(token)
         field_0: str = token_operand.get_field(0)
@@ -4402,7 +4410,8 @@ class ControlChange(Automatable):
 
 
     def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> bool:
-        super()._set_element_from_token(token, previous_element)
+        if not super()._set_element_from_token(token, previous_element):
+            return False
         token = od._normalize_dsl(token)
         token_operand = od.Token(token)
         # Set Value and Number for the controller
@@ -5370,7 +5379,8 @@ class Aftertouch(Automatable):
 
 
     def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> bool:
-        super()._set_element_from_token(token, previous_element)
+        if not super()._set_element_from_token(token, previous_element):
+            return False
         token = od._normalize_dsl(token)
         token_operand = od.Token(token)
         # Set Pressure
@@ -5765,7 +5775,8 @@ class PitchBend(Automatable):
 
 
     def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> bool:
-        super()._set_element_from_token(token, previous_element)
+        if not super()._set_element_from_token(token, previous_element):
+            return False
         token = od._normalize_dsl(token)
         token_operand = od.Token(token)
         # Set Pressure
@@ -6026,7 +6037,9 @@ class Automation(Element):
     _automatable_types: set[str] = {'cc', 'at', 'pb'}
 
     def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> bool:
-        super()._set_element_from_token(token, previous_element) # !!! REVERSED   # Sets the Duration and Position ONLY (not stackable)
+        # !!! REVERSED   # Sets the Duration and Position ONLY (not stackable)
+        if not super()._set_element_from_token(token, previous_element):
+            return False
         token = od._normalize_dsl(token)
         token_operand = od.Token(token)
         # Sets the parameter element
@@ -6340,7 +6353,8 @@ class ProgramChange(SingleMessage):
 
 
     def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> bool:
-        super()._set_element_from_token(token, previous_element)
+        if not super()._set_element_from_token(token, previous_element):
+            return False
         token = od._normalize_dsl(token)
         token_operand = od.Token(token)
         # Set Program number (nth based (1))
@@ -6555,6 +6569,7 @@ class Panic(DeviceElement):
                 )
 
         return self_playlist
+
 
 
 _element_type: dict[str, type] = {
