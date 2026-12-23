@@ -3105,6 +3105,189 @@ class Rhythm(Element):
 
 
 
+class Tuplet(Rhythm):
+    """`Element -> Rhythm -> Tuplet`
+
+    A `Tuplet` element allows the repeated triggering of a `Note` accordingly to the given Count.
+
+    Parameters
+    ----------
+    Count(8) : The number above the notation beam with 3 as being a triplet.
+    Swing(0.5) : The ratio of time the `Note` is pressed.
+    Velocity(100), int : Sets the velocity of the note being pressed.
+    Gate(1.0) : Sets the `Gate` as a ratio of Duration as the respective midi message from Note On to Note Off lag.
+    Tied(False) : Sets a `Note` as tied if set as `True`.
+    Pitch(settings) : As the name implies, sets the absolute Pitch of the `Note`, the `Pitch` operand itself add many functionalities, like, \
+        `Scale`, `Degree` and `KeySignature`.
+    Position(0), TimeValue, TimeUnit : The position on the staff in `Measures`.
+    Duration(Beats(1)), float, Fraction : The `Duration` is expressed as a Note Value, like, 1/4 or 1/16.
+    Channel(1) : The Midi channel where the midi message will be sent to.
+    Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
+    """
+    def __init__(self, *parameters):
+        self._count: int        = 8
+        self._swing: Fraction   = Fraction(1, 2)
+        super().__init__()
+        for single_parameter in parameters: # Faster than passing a tuple
+            self << single_parameter
+
+
+    def checksum(self) -> int:
+        """16-bit checksum for a `Tuplet`."""
+        master: int = 0 # It's just a wrapper
+        for single_element in self.get_element_components():
+            master += single_element.checksum()
+        return master & 0xFFFF  # 16-bit
+
+
+    def count(self, count: int = 8) -> Self:
+        self._count = count
+        return self
+
+    def swing(self, swing: float = 0.5) -> Self:
+        self._swing = Fraction(swing)
+        return self
+
+
+    def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> bool:
+        if not super()._set_element_from_token(token, previous_element):
+            return False
+        token = od._normalize_dsl(token)
+        token_operand = od.Token(token)
+        field_0: str = token_operand.get_field(0)
+        if field_0 is not None and field_0 != "":
+            field_parameters: list[str] = field_0.split("_")
+            if len(field_parameters) > 2:
+                parameter = field_parameters[2]
+                count = o.string_to_number(parameter)
+                if isinstance(count, int):
+                    self << ou.Count(count)
+        return True
+    
+
+    def __mod__(self, operand: o.T) -> o.T:
+        """
+        The % symbol is used to extract a Parameter, in the case of a Retrigger,
+        those Parameters are the ones of the Element, like Position and Duration,
+        plus the ones of a Note and the Count as 16 by default.
+
+        Examples
+        --------
+        >>> retrigger = Retrigger("G") << Count(32)
+        >>> retrigger % Count() % int() >> Print()
+        32
+        """
+        match operand:
+            case od.Pipe():
+                match operand._data:
+                    case ou.Count():        return operand._data << od.Pipe(self._count)
+                    case ra.Swing():        return operand._data << od.Pipe(self._swing)
+                    case _:                 return super().__mod__(operand)
+            case ou.Count():        return ou.Count() << od.Pipe(self._count)
+            case ra.Swing():        return ra.Swing() << od.Pipe(self._swing)
+            case _:                 return super().__mod__(operand)
+
+
+    def get_element_components(self) -> list[Element]:
+        """Returns the elements directly, NO decoupling guaranteed (no copy)"""
+        single_duration_beats: Fraction = self._duration_beats / self._count
+        single_durations: list[Fraction] = []
+        for index in range(self._count):
+            swing_ratio: Fraction = self._swing
+            if index % 2:
+                swing_ratio = 1 - swing_ratio
+            element_duration_beats: Fraction = single_duration_beats * Fraction(2) * swing_ratio
+            single_durations.append(element_duration_beats)
+        self._paired_message._position_beats = Fraction(0)
+        rhythm_elements = [
+            self._paired_message.copy(ra.Duration(single_durations[index])) for index in range(len(single_durations))
+        ]
+        for index in range(1, len(single_durations)):
+            rhythm_elements[index]._position_beats = rhythm_elements[index - 1]._position_beats + rhythm_elements[index - 1]._duration_beats
+        return rhythm_elements
+
+
+    def getPlotlist(self, position_beats: Fraction | None = None) -> list[dict]:
+        self_plotlist: list[dict] = []
+        if not isinstance(position_beats, Fraction):
+            position_beats = Fraction(0)
+        for single_note in self.get_element_components():
+            self_plotlist.extend(single_note.getPlotlist(position_beats))
+        # Sets self as 'self'
+        for single_plot in self_plotlist:
+            for value in single_plot.values():
+                value["self"] = self
+        return self_plotlist
+
+    
+    def getPlaylist(self, position_beats: Fraction | None = None, devices_header = True) -> list[dict]:
+        if not self._enabled: return []
+
+        self_playlist: list[dict] = []
+        if not isinstance(position_beats, Fraction):
+            position_beats = Fraction(0)
+        for single_note in self.get_element_components():
+            self_playlist.extend(single_note.getPlaylist(position_beats, devices_header))
+        return self_playlist
+
+    
+    def getMidilist(self, position_beats: Fraction | None = None) -> list[dict]:
+        if not self._enabled: return []
+
+        self_midilist: list[dict] = []
+        if not isinstance(position_beats, Fraction):
+            position_beats = Fraction(0)
+        for single_note in self.get_element_components():
+            self_midilist.extend(single_note.getMidilist(position_beats))    # extends the list with other list
+        return self_midilist
+
+    
+    def getSerialization(self) -> dict:
+        serialization = super().getSerialization()
+        serialization["parameters"]["count"]    = o.serialize( self._count )
+        serialization["parameters"]["swing"]    = o.serialize( self._swing )
+        return serialization
+
+    # CHAINABLE OPERATIONS
+
+    def loadSerialization(self, serialization: dict) -> Self:
+        if isinstance(serialization, dict) and ("class" in serialization and serialization["class"] == self.__class__.__name__ and "parameters" in serialization and
+            "count" in serialization["parameters"] and "swing" in serialization["parameters"]):
+
+            super().loadSerialization(serialization)
+            self._count     = o.deserialize( serialization["parameters"]["count"] )
+            self._swing     = o.deserialize( serialization["parameters"]["swing"] )
+        return self
+
+
+    def __lshift__(self, operand: any) -> Self:
+        operand = self._tail_wrap(operand)    # Processes the tailed self operands if existent
+        match operand:
+            case Tuplet():
+                super().__lshift__(operand)
+                self._count  = operand._count
+                self._swing  = operand._swing
+            case od.Pipe():
+                match operand._data:
+                    case ou.Count():                self._count = operand._data.__mod__(od.Pipe( int() ))
+                    case ra.Swing():                self._swing = operand._data._rational
+                    case _:                         super().__lshift__(operand)
+            case ou.Count():
+                if operand > 0:
+                    self._count = operand.__mod__(od.Pipe( int() ))
+            case ra.Swing():
+                if operand < 0:
+                    self._swing = Fraction(0)
+                elif operand > 1:
+                    self._swing = Fraction(1)
+                else:
+                    self._swing = operand._rational
+            case _:
+                super().__lshift__(operand)
+        return self
+
+
+
 class Duple(Rhythm):
     """`Element -> Rhythm -> Duple`
 
@@ -4087,188 +4270,6 @@ class Chord(KeyScale):
         self._augmented     = ou.Augmented(od.Pipe( self._augmented ), data).__mod__(od.Pipe( bool() ))
         self._sus2          = ou.Sus2(od.Pipe( self._sus2 ), data).__mod__(od.Pipe( bool() ))
         self._sus4          = ou.Sus4(od.Pipe( self._sus4 ), data).__mod__(od.Pipe( bool() ))
-
-
-
-class Tuplet(Note):
-    """`Element -> DeviceElement -> ChannelElement -> Note -> Tuplet`
-
-    A `Tuplet` element allows the repeated triggering of a `Note` accordingly to the given Count.
-
-    Parameters
-    ----------
-    Count(8) : The number above the notation beam with 3 as being a triplet.
-    Swing(0.5) : The ratio of time the `Note` is pressed.
-    Velocity(100), int : Sets the velocity of the note being pressed.
-    Gate(1.0) : Sets the `Gate` as a ratio of Duration as the respective midi message from Note On to Note Off lag.
-    Tied(False) : Sets a `Note` as tied if set as `True`.
-    Pitch(settings) : As the name implies, sets the absolute Pitch of the `Note`, the `Pitch` operand itself add many functionalities, like, \
-        `Scale`, `Degree` and `KeySignature`.
-    Position(0), TimeValue, TimeUnit : The position on the staff in `Measures`.
-    Duration(Beats(1)), float, Fraction : The `Duration` is expressed as a Note Value, like, 1/4 or 1/16.
-    Channel(1) : The Midi channel where the midi message will be sent to.
-    Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
-    """
-    def __init__(self, *parameters):
-        self._count: int        = 8
-        self._swing: Fraction   = Fraction(1, 2)
-        super().__init__()
-        for single_parameter in parameters: # Faster than passing a tuple
-            self << single_parameter
-
-
-    def checksum(self) -> int:
-        """16-bit checksum for a `Tuplet`."""
-        master: int = 0 # It's just a wrapper
-        for single_element in self.get_element_components():
-            master += single_element.checksum()
-        return master & 0xFFFF  # 16-bit
-
-
-    def count(self, count: int = 8) -> Self:
-        self._count = count
-        return self
-
-    def swing(self, swing: float = 0.5) -> Self:
-        self._swing = Fraction(swing)
-        return self
-
-
-    def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> bool:
-        if not super()._set_element_from_token(token, previous_element):
-            return False
-        token = od._normalize_dsl(token)
-        token_operand = od.Token(token)
-        field_0: str = token_operand.get_field(0)
-        if field_0 is not None and field_0 != "":
-            field_parameters: list[str] = field_0.split("_")
-            if len(field_parameters) > 2:
-                parameter = field_parameters[2]
-                count = o.string_to_number(parameter)
-                if isinstance(count, int):
-                    self << ou.Count(count)
-        return True
-    
-
-    def __mod__(self, operand: o.T) -> o.T:
-        """
-        The % symbol is used to extract a Parameter, in the case of a Retrigger,
-        those Parameters are the ones of the Element, like Position and Duration,
-        plus the ones of a Note and the Count as 16 by default.
-
-        Examples
-        --------
-        >>> retrigger = Retrigger("G") << Count(32)
-        >>> retrigger % Count() % int() >> Print()
-        32
-        """
-        match operand:
-            case od.Pipe():
-                match operand._data:
-                    case ou.Count():        return operand._data << od.Pipe(self._count)
-                    case ra.Swing():        return operand._data << od.Pipe(self._swing)
-                    case _:                 return super().__mod__(operand)
-            case ou.Count():        return ou.Count() << od.Pipe(self._count)
-            case ra.Swing():        return ra.Swing() << od.Pipe(self._swing)
-            case _:                 return super().__mod__(operand)
-
-
-    def get_element_components(self) -> list[Element]:
-        """Returns the elements directly, NO decoupling guaranteed (no copy)"""
-        retrigger_notes: list[Note] = []
-        self_iteration: int = 0
-        note_position: ra.Position = ra.Position(self, self._position_beats)
-        single_note_duration: ra.Duration = ra.Duration( self._duration_beats/self._count ) # Already 2x single note duration
-        for _ in range(self._count):
-            swing_ratio: Fraction = self._swing
-            if self_iteration % 2:
-                swing_ratio = 1 - swing_ratio
-            note_duration: ra.Duration = single_note_duration * Fraction(2) * swing_ratio
-            single_note = Note(self, note_duration, note_position)
-            retrigger_notes.append( single_note )
-            note_position += note_duration
-            self_iteration += 1
-        return retrigger_notes
-
-
-    def getPlotlist(self, position_beats: Fraction | None = None) -> list[dict]:
-        self_plotlist: list[dict] = []
-        if not isinstance(position_beats, Fraction):
-            position_beats = Fraction(0)
-        for single_note in self.get_element_components():
-            self_plotlist.extend(single_note.getPlotlist(position_beats))
-        # Sets self as 'self'
-        for single_plot in self_plotlist:
-            for value in single_plot.values():
-                value["self"] = self
-        return self_plotlist
-
-    
-    def getPlaylist(self, position_beats: Fraction | None = None, devices_header = True) -> list[dict]:
-        if not self._enabled: return []
-
-        self_playlist: list[dict] = []
-        if not isinstance(position_beats, Fraction):
-            position_beats = Fraction(0)
-        for single_note in self.get_element_components():
-            self_playlist.extend(single_note.getPlaylist(position_beats, devices_header))
-        return self_playlist
-
-    
-    def getMidilist(self, position_beats: Fraction | None = None) -> list[dict]:
-        if not self._enabled: return []
-
-        self_midilist: list[dict] = []
-        if not isinstance(position_beats, Fraction):
-            position_beats = Fraction(0)
-        for single_note in self.get_element_components():
-            self_midilist.extend(single_note.getMidilist(position_beats))    # extends the list with other list
-        return self_midilist
-
-    
-    def getSerialization(self) -> dict:
-        serialization = super().getSerialization()
-        serialization["parameters"]["count"]    = o.serialize( self._count )
-        serialization["parameters"]["swing"]    = o.serialize( self._swing )
-        return serialization
-
-    # CHAINABLE OPERATIONS
-
-    def loadSerialization(self, serialization: dict) -> Self:
-        if isinstance(serialization, dict) and ("class" in serialization and serialization["class"] == self.__class__.__name__ and "parameters" in serialization and
-            "count" in serialization["parameters"] and "swing" in serialization["parameters"]):
-
-            super().loadSerialization(serialization)
-            self._count     = o.deserialize( serialization["parameters"]["count"] )
-            self._swing     = o.deserialize( serialization["parameters"]["swing"] )
-        return self
-
-    def __lshift__(self, operand: any) -> Self:
-        operand = self._tail_wrap(operand)    # Processes the tailed self operands if existent
-        match operand:
-            case Tuplet():
-                super().__lshift__(operand)
-                self._count  = operand._count
-                self._swing     = operand._swing
-            case od.Pipe():
-                match operand._data:
-                    case ou.Count():                self._count = operand._data.__mod__(od.Pipe( int() ))
-                    case ra.Swing():                self._swing = operand._data._rational
-                    case _:                         super().__lshift__(operand)
-            case ou.Count():
-                if operand > 0:
-                    self._count = operand.__mod__(od.Pipe( int() ))
-            case ra.Swing():
-                if operand < 0:
-                    self._swing = Fraction(0)
-                elif operand > 1:
-                    self._swing = Fraction(1)
-                else:
-                    self._swing = operand._rational
-            case _:
-                super().__lshift__(operand)
-        return self
-
 
 
 
