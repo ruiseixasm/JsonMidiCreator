@@ -2621,12 +2621,13 @@ class Composed(Element):
         self_plotlist: list[dict] = []
         component_elements: list[Element] = self.get_element_components()
 
+        composed_position_beats = Fraction(0)
         if position_beats is not None:
-            position_beats += self._position_beats
+            composed_position_beats += position_beats + self._position_beats
 
         for single_element in component_elements:
 
-            element_plotlist: list[dict] = single_element.getPlotlist(position_beats)
+            element_plotlist: list[dict] = single_element.getPlotlist(composed_position_beats)
             if mask_self:
                 for single_dict in element_plotlist:
                     for value in single_dict.values():
@@ -2642,13 +2643,14 @@ class Composed(Element):
         self_playlist: list[dict] = []
         component_elements: list[Element] = self.get_element_components()
 
+        composed_position_beats = Fraction(0)
         if position_beats is not None:
-            position_beats += self._position_beats
+            composed_position_beats += position_beats + self._position_beats
 
         for single_element in component_elements:
 
             self_playlist.extend(
-                single_element.getPlaylist(position_beats)
+                single_element.getPlaylist(composed_position_beats)
             )
 
         return self_playlist
@@ -2660,13 +2662,14 @@ class Composed(Element):
         self_midilist: list[dict] = []
         component_elements: list[Element] = self.get_element_components()
 
+        composed_position_beats = Fraction(0)
         if position_beats is not None:
-            position_beats += self._position_beats
+            composed_position_beats += position_beats + self._position_beats
 
         for single_element in component_elements:
 
             self_midilist.extend(
-                single_element.getMidilist(position_beats)
+                single_element.getMidilist(composed_position_beats)
             )
 
         return self_midilist
