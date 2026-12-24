@@ -714,7 +714,7 @@ def test_element_token():
     assert oe._get_element_from_token("_9::5") == Note(Channel(9), Octave(5))
     assert oe._get_element_from_token(":1/8:D5") == Length(1/2) # 1/8 == 1/2 Beats
 
-    subclip = oe._get_element_from_token("sc:1/2:(:1/4, :1/4, :1/4)") << Name("Subclip")
+    subclip = oe._get_element_from_token("sc:1/2:(:1/4, :1/4, :1/4)") * 1 << Name("Subclip")
     clip = Note(1/6) * 3 << Name("Clip")
     # subclip >> Plot(block=False)
     # clip >> Plot()

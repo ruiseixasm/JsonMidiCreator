@@ -951,236 +951,7 @@ class Element(o.Operand):
         kb.unblock_key('shift')
 
         return new_clip
-
-
-
-class Subclip(Element):
-    """`Element -> Subclip`
-
-    `Subclip` Allows a `Clip` to be treated like an Element making it grouped together.
-    All settings not concerning Convertibles like Position or Duration, are passed to the Subclip.
-
-    Parameters
-    ----------
-    Clip() : The `Clip` to be used as Subclip inside an `Element`
-    Position(0), TimeValue, TimeUnit, int : The position on the staff in `Measures`.
-    Duration(Beats(1)), float, Fraction : The `Duration` is expressed as a Note Value, like, 1/4 or 1/16.
-    Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
-    """
-    def __init__(self, *parameters):
-        from . import operand_container as oc
-        self._clip: oc.Clip = oc.Clip()
-        super().__init__(*parameters)
-
-
-    def _set_owner_clip(self, owner_clip: 'Clip') -> Self:
-        from . import operand_container as oc
-        if isinstance(owner_clip, oc.Clip):
-            self._owner_clip = owner_clip
-            self._clip._set_owner_clip(owner_clip)
-        return self
-
-
-    def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> bool:
-        if not super()._set_element_from_token(token, previous_element):
-            return False
-        token_operand = od.Token(token)
-        token_operand.remove_field(1).remove_field(0)
-        token_fields = token_operand.get_fields()
-        for clip_line in token_fields:
-            self._clip << od.Line(clip_line)
-        return True
-
-
-    def __eq__(self, other: Any) -> bool:
-        from . import operand_container as oc
-        match other:
-            case self.__class__():
-                return super().__eq__(other) and self._clip == other._clip
-            case Element():
-                # Makes a playlist comparison
-                return self.getPlaylist(devices_header=False) == other.getPlaylist(devices_header=False)
-            case _:
-                return super().__eq__(other)
-
-
-    def __mod__(self, operand: o.T) -> o.T:
-        from . import operand_container as oc
-        match operand:
-            case od.Pipe():
-                match operand._data:
-                    case oc.Clip():
-                        return self._clip
-                    case _:
-                        return super().__mod__(operand)
-            case oc.Clip():
-                return self._clip.copy()
-            case od.InSubclip():
-                parameter = operand._data
-                return self._clip % parameter
-            case _:
-                return super().__mod__(operand)
-
-
-    def get_element_components(self) -> list[Element]:
-        """Returns the elements directly, NO decoupling guaranteed (no copy)"""
-        return self._clip.get_element_components()
-
-
-    def getPlotlist(self, position_beats: Fraction | None = None) -> list[dict]:
-        if not isinstance(position_beats, Fraction):
-            position_beats = Fraction(0)
-        self_plotlist: list[dict] = self._clip.getPlotlist(position_beats + self._position_beats)
-        for plot_dict in self_plotlist:
-            plot_dict["self"] = self # Makes sure it's identified as `Subclip`
-        return self_plotlist
     
-
-    def getPlaylist(self, position_beats: Fraction | None = None, devices_header = True) -> list[dict]:
-        if not self._enabled: return []
-
-        if not isinstance(position_beats, Fraction):
-            position_beats = Fraction(0)
-        return self._clip.getPlaylist(position_beats + self._position_beats, devices_header)
-    
-
-    def getMidilist(self, position_beats: Fraction | None = None) -> list[dict]:
-        if not self._enabled: return []
-
-        if not isinstance(position_beats, Fraction):
-            position_beats = Fraction(0)
-        return self._clip.getMidilist(position_beats + self._position_beats)
-    
-    
-    def getSerialization(self) -> dict:
-        serialization = super().getSerialization()
-        serialization["parameters"]["clip"] = o.serialize( self._clip )
-        return serialization
-
-    # CHAINABLE OPERATIONS
-
-    def loadSerialization(self, serialization: dict) -> Self:
-        if isinstance(serialization, dict) and ("class" in serialization and serialization["class"] == self.__class__.__name__ and "parameters" in serialization and
-            "clip" in serialization["parameters"]):
-
-            super().loadSerialization(serialization)
-            self._clip = o.deserialize( serialization["parameters"]["clip"] )
-        return self
-
-
-    def _update_clip_duration(self) -> Self:
-        clip_duration_beats: Fraction = self._clip.duration() % Fraction()
-        if clip_duration_beats != self._duration_beats and clip_duration_beats > 0:
-            ratio: Fraction = self._duration_beats / clip_duration_beats
-            for single_element in self._clip._items:
-                single_element._position_beats *= ratio
-                single_element._duration_beats *= ratio
-        return self
-
-
-    def __lshift__(self, operand: any) -> Self:
-        from . import operand_container as oc
-        from . import operand_frame as of
-        operand = self._tail_wrap(operand)    # Processes the tailed self operands if existent
-        match operand:
-            case Subclip():
-                super().__lshift__(operand)
-                self._clip = operand._clip.copy()
-            case od.Pipe():
-                match operand._data:
-                    case oc.Clip():
-                        self._clip = operand._data
-                    case _:
-                        super().__lshift__(operand)
-            case oc.Clip():
-                self._clip = operand.copy()
-                self << ra.Duration(self._clip.net_finish()) # Updates the Element Duration
-
-            # Allows the setting of the Clip via Line
-            case od.Line(): # Place to set Line processing            
-                self._clip << operand
-            case str():
-                if od.Line.is_a_line(operand):
-                    self._clip.__lshift__(operand)
-                else:
-                    super().__lshift__(operand)
-
-            case ou.Enabled() | ou.Disabled() | ol.Enable() | ol.Disable() | Element() | ra.Convertible() | tuple() | float() | Fraction():
-                super().__lshift__(operand)
-            case od.InSubclip():
-                parameter = operand._data
-                self._clip << parameter
-            case _:
-                if isinstance(operand, of.Frame):
-                    operand = operand.frame(self)   # Unwraps the frame
-                self._clip.__lshift__(operand)
-        return self._update_clip_duration()
-
-
-    def __iadd__(self, operand: any) -> Union[TypeElement, 'Clip']:
-        match operand:
-            case od.InSubclip():
-                parameter = operand._data
-                self._clip += parameter
-                self._update_clip_duration()
-            case _:
-                result = super().__iadd__(operand)
-                self._update_clip_duration()
-                return result
-        return self
-
-
-    def __isub__(self, operand: any) -> Union[TypeElement, 'Clip']:
-        match operand:
-            case od.InSubclip():
-                parameter = operand._data
-                self._clip -= parameter
-                self._update_clip_duration()
-            case _:
-                result = super().__isub__(operand)
-                self._update_clip_duration()
-                return result
-        return self
-    
-
-    def __imul__(self, operand: any) -> Union[TypeElement, 'Clip']:
-        match operand:
-            case od.InSubclip():
-                parameter = operand._data
-                self._clip *= parameter
-                self._update_clip_duration()
-            case _:
-                result = super().__imul__(operand)
-                self._update_clip_duration()
-                return result
-        return self
-
-
-    def __itruediv__(self, operand: any) -> Union[TypeElement, 'Clip']:
-        match operand:
-            case od.InSubclip():
-                parameter = operand._data
-                self._clip /= parameter
-                self._update_clip_duration()
-            case _:
-                result = super().__itruediv__(operand)
-                self._update_clip_duration()
-                return result
-        return self
-
-
-    def __ifloordiv__(self, operand: any) -> Union[TypeElement, 'Clip']:
-        match operand:
-            case od.InSubclip():
-                parameter = operand._data
-                self._clip //= parameter
-                self._update_clip_duration()
-            case _:
-                result = super().__ifloordiv__(operand)
-                self._update_clip_duration()
-                return result
-        return self
-
 
 
 class Unison(Element):
@@ -2898,6 +2669,210 @@ class Aggregated(Element):
             )
 
         return self_midilist
+
+
+
+class Subclip(Aggregated):
+    """`Element -> Aggregated -> Subclip`
+
+    `Subclip` Allows a `Clip` to be treated like an Element making it grouped together.
+    All settings not concerning Convertibles like Position or Duration, are passed to the Subclip.
+
+    Parameters
+    ----------
+    Clip() : The `Clip` to be used as Subclip inside an `Element`
+    Position(0), TimeValue, TimeUnit, int : The position on the staff in `Measures`.
+    Duration(Beats(1)), float, Fraction : The `Duration` is expressed as a Note Value, like, 1/4 or 1/16.
+    Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
+    """
+    def __init__(self, *parameters):
+        from . import operand_container as oc
+        self._clip: oc.Clip = oc.Clip()
+        super().__init__(*parameters)
+
+
+    def _set_owner_clip(self, owner_clip: 'Clip') -> Self:
+        from . import operand_container as oc
+        if isinstance(owner_clip, oc.Clip):
+            self._owner_clip = owner_clip
+            self._clip._set_owner_clip(owner_clip)
+        return self
+
+
+    def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> bool:
+        if not super()._set_element_from_token(token, previous_element):
+            return False
+        token_operand = od.Token(token)
+        token_operand.remove_field(1).remove_field(0)
+        token_fields = token_operand.get_fields()
+        for clip_line in token_fields:
+            self._clip << od.Line(clip_line)
+        return True
+
+
+    def __eq__(self, other: Any) -> bool:
+        from . import operand_container as oc
+        match other:
+            case self.__class__():
+                return super().__eq__(other) and self._clip == other._clip
+            case Element():
+                # Makes a playlist comparison
+                return self.getPlaylist(devices_header=False) == other.getPlaylist(devices_header=False)
+            case _:
+                return super().__eq__(other)
+
+
+    def __mod__(self, operand: o.T) -> o.T:
+        from . import operand_container as oc
+        match operand:
+            case od.Pipe():
+                match operand._data:
+                    case oc.Clip():
+                        return self._clip
+                    case _:
+                        return super().__mod__(operand)
+            case oc.Clip():
+                return self._clip.copy()
+            case od.InSubclip():
+                parameter = operand._data
+                return self._clip % parameter
+            case _:
+                return super().__mod__(operand)
+
+
+    def get_element_components(self) -> list[Element]:
+        """Returns the elements directly, NO decoupling guaranteed (no copy)"""
+        return self._clip.get_element_components()
+
+    
+    def getSerialization(self) -> dict:
+        serialization = super().getSerialization()
+        serialization["parameters"]["clip"] = o.serialize( self._clip )
+        return serialization
+
+    # CHAINABLE OPERATIONS
+
+    def loadSerialization(self, serialization: dict) -> Self:
+        if isinstance(serialization, dict) and ("class" in serialization and serialization["class"] == self.__class__.__name__ and "parameters" in serialization and
+            "clip" in serialization["parameters"]):
+
+            super().loadSerialization(serialization)
+            self._clip = o.deserialize( serialization["parameters"]["clip"] )
+        return self
+
+
+    def _update_clip_duration(self) -> Self:
+        clip_duration_beats: Fraction = self._clip.duration() % Fraction()
+        if clip_duration_beats != self._duration_beats and clip_duration_beats > 0:
+            ratio: Fraction = self._duration_beats / clip_duration_beats
+            for single_element in self._clip._items:
+                single_element._position_beats *= ratio
+                single_element._duration_beats *= ratio
+        return self
+
+
+    def __lshift__(self, operand: any) -> Self:
+        from . import operand_container as oc
+        from . import operand_frame as of
+        operand = self._tail_wrap(operand)    # Processes the tailed self operands if existent
+        match operand:
+            case Subclip():
+                super().__lshift__(operand)
+                self._clip = operand._clip.copy()
+            case od.Pipe():
+                match operand._data:
+                    case oc.Clip():
+                        self._clip = operand._data
+                    case _:
+                        super().__lshift__(operand)
+            case oc.Clip():
+                self._clip = operand.copy()
+                self << ra.Duration(self._clip.net_finish()) # Updates the Element Duration
+
+            # Allows the setting of the Clip via Line
+            case od.Line(): # Place to set Line processing            
+                self._clip << operand
+            case str():
+                if od.Line.is_a_line(operand):
+                    self._clip.__lshift__(operand)
+                else:
+                    super().__lshift__(operand)
+
+            case ou.Enabled() | ou.Disabled() | ol.Enable() | ol.Disable() | Element() | ra.Convertible() | tuple() | float() | Fraction():
+                super().__lshift__(operand)
+            case od.InSubclip():
+                parameter = operand._data
+                self._clip << parameter
+            case _:
+                if isinstance(operand, of.Frame):
+                    operand = operand.frame(self)   # Unwraps the frame
+                self._clip.__lshift__(operand)
+        return self._update_clip_duration()
+
+
+    def __iadd__(self, operand: any) -> Union[TypeElement, 'Clip']:
+        match operand:
+            case od.InSubclip():
+                parameter = operand._data
+                self._clip += parameter
+                self._update_clip_duration()
+            case _:
+                result = super().__iadd__(operand)
+                self._update_clip_duration()
+                return result
+        return self
+
+
+    def __isub__(self, operand: any) -> Union[TypeElement, 'Clip']:
+        match operand:
+            case od.InSubclip():
+                parameter = operand._data
+                self._clip -= parameter
+                self._update_clip_duration()
+            case _:
+                result = super().__isub__(operand)
+                self._update_clip_duration()
+                return result
+        return self
+    
+
+    def __imul__(self, operand: any) -> Union[TypeElement, 'Clip']:
+        match operand:
+            case od.InSubclip():
+                parameter = operand._data
+                self._clip *= parameter
+                self._update_clip_duration()
+            case _:
+                result = super().__imul__(operand)
+                self._update_clip_duration()
+                return result
+        return self
+
+
+    def __itruediv__(self, operand: any) -> Union[TypeElement, 'Clip']:
+        match operand:
+            case od.InSubclip():
+                parameter = operand._data
+                self._clip /= parameter
+                self._update_clip_duration()
+            case _:
+                result = super().__itruediv__(operand)
+                self._update_clip_duration()
+                return result
+        return self
+
+
+    def __ifloordiv__(self, operand: any) -> Union[TypeElement, 'Clip']:
+        match operand:
+            case od.InSubclip():
+                parameter = operand._data
+                self._clip //= parameter
+                self._update_clip_duration()
+            case _:
+                result = super().__ifloordiv__(operand)
+                self._update_clip_duration()
+                return result
+        return self
 
 
 
