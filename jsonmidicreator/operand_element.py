@@ -973,6 +973,14 @@ class Subclip(Element):
         super().__init__(*parameters)
 
 
+    def _set_owner_clip(self, owner_clip: 'Clip') -> Self:
+        from . import operand_container as oc
+        if isinstance(owner_clip, oc.Clip):
+            self._owner_clip = owner_clip
+            self._clip._set_owner_clip(owner_clip)
+        return self
+
+
     def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> bool:
         if not super()._set_element_from_token(token, previous_element):
             return False
@@ -1090,9 +1098,7 @@ class Subclip(Element):
 
             # Allows the setting of the Clip via Line
             case od.Line(): # Place to set Line processing            
-                line_elements: list[Element] = get_elements_from_line(operand)
-                self._clip._items = line_elements
-                self._clip._set_owner_clip()
+                self._clip << operand
             case str():
                 if od.Line.is_a_line(operand):
                     self._clip.__lshift__(operand)
