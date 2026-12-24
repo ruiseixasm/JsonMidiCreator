@@ -4069,41 +4069,11 @@ class KeyScale(Polyphony):
     
 
     def getPlotlist(self, position_beats: Fraction | None = None) -> list[dict]:
-        self_plotlist: list[dict] = []
-        if not isinstance(position_beats, Fraction):
-            position_beats = Fraction(0)
-        for single_note in self.get_element_components():
-            self_plotlist.extend(single_note.getPlotlist(position_beats))
-        # Sets self as 'self'
-        for single_plot in self_plotlist:
-            for value in single_plot.values():
-                value["self"] = self
+        self_plotlist: list[dict] = super().getPlotlist(position_beats)
         # Makes sure the self middle pitch os passed once and only once to the last dict to be added on top of it
         if self_plotlist:
             self_plotlist[-1]["note"]["middle_pitch"] = self.get_absolute_pitch()
         return self_plotlist
-
-
-    def getPlaylist(self, position_beats: Fraction | None = None, devices_header = True) -> list[dict]:
-        if not self._enabled: return []
-
-        self_playlist: list[dict] = []
-        if not isinstance(position_beats, Fraction):
-            position_beats = Fraction(0)
-        for single_note in self.get_element_components():
-            self_playlist.extend(single_note.getPlaylist(position_beats, devices_header))
-        return self_playlist
-
-
-    def getMidilist(self, position_beats: Fraction | None = None) -> list[dict]:
-        if not self._enabled: return []
-
-        self_midilist: list[dict] = []
-        if not isinstance(position_beats, Fraction):
-            position_beats = Fraction(0)
-        for single_note in self.get_element_components():
-            self_midilist.extend(single_note.getMidilist(position_beats))
-        return self_midilist
 
 
     def getSerialization(self) -> dict:
