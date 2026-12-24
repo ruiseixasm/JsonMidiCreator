@@ -389,7 +389,7 @@ class ReverseMeasures(Action):
 class Multiple(Action):
     """`Action -> Multiple`
 
-    `Aggregated` means that multiple Elements are processed at once and not just one by one,
+    `Multiple` means that multiple Elements are processed at once and not just one by one,
     normally aggregated or grouped by `Position`.
     """
     pass

@@ -2604,10 +2604,10 @@ class Note(PairedMessage):
 
 
 
-class Aggregated(Element):
-    """`Element -> Aggregated`
+class Composed(Element):
+    """`Element -> Composed`
 
-    An `Aggregated` element represents multiple elements in a single.
+    An `Composed` element represents multiple elements in a single.
 
     Parameters
     ----------
@@ -2672,8 +2672,8 @@ class Aggregated(Element):
 
 
 
-class Subclip(Aggregated):
-    """`Element -> Aggregated -> Subclip`
+class Subclip(Composed):
+    """`Element -> Composed -> Subclip`
 
     `Subclip` Allows a `Clip` to be treated like an Element making it grouped together.
     All settings not concerning Convertibles like Position or Duration, are passed to the Subclip.
@@ -2877,8 +2877,8 @@ class Subclip(Aggregated):
 
 
 
-class Rhythm(Aggregated):
-    """`Element -> Aggregated -> Rhythm`
+class Rhythm(Composed):
+    """`Element -> Composed -> Rhythm`
 
     A `Rhythm` can represent a Note or a Trigger in forms like a triplet, a shuffle or a galop.
 
@@ -3097,7 +3097,7 @@ class Rhythm(Aggregated):
 
 
 class Tuplet(Rhythm):
-    """`Element -> Aggregated -> Rhythm -> Tuplet`
+    """`Element -> Composed -> Rhythm -> Tuplet`
 
     A `Tuplet` element allows the repeated triggering of a `Note` accordingly to the given Count.
 
@@ -3248,7 +3248,7 @@ class Tuplet(Rhythm):
 
 
 class Duple(Rhythm):
-    """`Element -> Aggregated -> Rhythm -> Duple`
+    """`Element -> Composed -> Rhythm -> Duple`
 
     A `Duple` is a note played twice in its entire durations.
 
@@ -3277,7 +3277,7 @@ class Duple(Rhythm):
 
 
 class Triplet(Rhythm):
-    """`Element -> Aggregated -> Rhythm -> Triplet`
+    """`Element -> Composed -> Rhythm -> Triplet`
 
     A `Triplet` is the given Note split three times resulting in each single note with a 1/3 of the original duration.
 
@@ -3308,7 +3308,7 @@ class Triplet(Rhythm):
 
 
 class Broken(Triplet):
-    """`Element -> Aggregated -> Rhythm -> Triplet -> Broken`
+    """`Element -> Composed -> Rhythm -> Triplet -> Broken`
 
     With a `Broken` triplet, it won't play the second note (plays only the first and third notes) of the triplet.
 
@@ -3333,7 +3333,7 @@ class Broken(Triplet):
 
 
 class Quadruplet(Rhythm):
-    """`Element -> Aggregated -> Rhythm -> Quadruplet`
+    """`Element -> Composed -> Rhythm -> Quadruplet`
 
     A `Quadruplet` is the given Note split four times resulting in each single resulting note with a 1/4 of the original duration.
 
@@ -3360,7 +3360,7 @@ class Quadruplet(Rhythm):
 
 
 class Galop(Rhythm):
-    """`Element -> Aggregated -> Rhythm -> Galop`
+    """`Element -> Composed -> Rhythm -> Galop`
 
     A `Galop` is the results in the typical sequence when a single 1/4 note is split to a 1/8 note followed by two 1/16 notes.
 
@@ -3394,7 +3394,7 @@ class Galop(Rhythm):
 
 
 class ReversedGalop(Galop):
-    """`Element -> Aggregated -> Rhythm -> Galop -> ReversedGalop`
+    """`Element -> Composed -> Rhythm -> Galop -> ReversedGalop`
 
     A `ReversedGalop` is the results in the typical sequence when a single 1/4 note is expanded to two 1/16 notes followed by a 1/8 note.
 
@@ -3416,7 +3416,7 @@ class ReversedGalop(Galop):
 
 
 class Shuffle(Rhythm):
-    """`Element -> Aggregated -> Rhythm -> Shuffle`
+    """`Element -> Composed -> Rhythm -> Shuffle`
 
     A `Shuffle` is the results in the typical sequence when a single 1/4 note is split to a 1/8 dotted note followed by one 1/16 note.
 
@@ -3449,7 +3449,7 @@ class Shuffle(Rhythm):
 
 
 class ReversedShuffle(Shuffle):
-    """`Element -> Aggregated -> Rhythm -> Shuffle -> ReversedShuffle`
+    """`Element -> Composed -> Rhythm -> Shuffle -> ReversedShuffle`
 
     A `ReversedShuffle` is the results in the typical sequence when a single 1/4 note is expanded to a 1/16 note followed by one 1/8 dotted note.
 
@@ -3471,7 +3471,7 @@ class ReversedShuffle(Shuffle):
 
 
 class Syncopate(Rhythm):
-    """`Element -> Aggregated -> Rhythm -> Syncopate`
+    """`Element -> Composed -> Rhythm -> Syncopate`
 
     A `Syncopate` is the results in the typical sequence when a single 1/4 note is split to a 1/16 note followed by a 1/8 note
     and ends with a 1/16 note.
@@ -3506,7 +3506,7 @@ class Syncopate(Rhythm):
 
 
 class Offset(Rhythm):
-    """`Element -> Aggregated -> Rhythm -> Offset`
+    """`Element -> Composed -> Rhythm -> Offset`
 
     A `Offset` is the results in the typical sequence when a single 1/4 note is split to a 1/8 rest ending with a 1/8 note.
 
@@ -3534,7 +3534,7 @@ class Offset(Rhythm):
 
 
 class ReversedOffset(Rhythm):
-    """`Element -> Aggregated -> Rhythm -> ReversedOffset`
+    """`Element -> Composed -> Rhythm -> ReversedOffset`
 
     A `ReversedOffset` is the results in the typical sequence when a single 1/4 note is split to a 1/8 note ending with a 1/8 rest.
 
@@ -3555,8 +3555,8 @@ class ReversedOffset(Rhythm):
 
 
 
-class Polyphony(Aggregated):
-    """`Element -> Aggregated -> Polyphony`
+class Polyphony(Composed):
+    """`Element -> Composed -> Polyphony`
 
     A `Polyphony` represent multiple notes played at once, like chords and clusters, thus the polyphony.
 
@@ -3713,7 +3713,7 @@ class Polyphony(Aggregated):
 
 
 class Cluster(Polyphony):
-    """`Element -> Aggregated -> Polyphony -> Cluster`
+    """`Element -> Composed -> Polyphony -> Cluster`
 
     A `Cluster` element allows the triggering of notes concerning specific pitch parameter (Ex. `Degree`) of a given `Scale`.
     Being a `Chord`, it's also able to have its own `Scale` to work on, besides being able to do inversions.
@@ -3927,7 +3927,7 @@ class Cluster(Polyphony):
 
 
 class KeyScale(Polyphony):
-    """`Element -> Aggregated -> Polyphony -> KeyScale`
+    """`Element -> Composed -> Polyphony -> KeyScale`
 
     A `KeyScale` element allows the triggering of all notes concerning a specific `Scale`.
 
@@ -4078,7 +4078,7 @@ class KeyScale(Polyphony):
 
 
 class Chord(KeyScale):
-    """`Element -> Aggregated -> Polyphony -> KeyScale -> Chord`
+    """`Element -> Composed -> Polyphony -> KeyScale -> Chord`
 
     A `Chord` element allows the triggering of notes belonging to a specific `Scale`.
 

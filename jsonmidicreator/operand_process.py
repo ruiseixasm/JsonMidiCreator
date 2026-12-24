@@ -603,7 +603,7 @@ class Plot(Process):
                             height=bar_height, color=channel_color, hatch=bar_hatch, edgecolor=edge_color, linewidth=1.0, linestyle=line_style, alpha=color_alpha)
 
                     info: str = ""
-                    if isinstance(single_note["self"], oe.Aggregated):
+                    if isinstance(single_note["self"], oe.Composed):
                         info += " " + single_note["self"].__class__.__name__
                     self._ax.text(float(single_note["position_on"]), single_note["pitch"] + 0.3, info, ha='left', va='bottom', fontsize=4,
                         color='black',  # Outline color
@@ -797,7 +797,7 @@ class Plot(Process):
                         height=0.3, color=channel_color, hatch=bar_hatch, edgecolor=edge_color, linewidth=1.0, linestyle=line_style, alpha=color_alpha)
 
                 info: str = ""
-                if isinstance(single_trigger["self"], oe.Aggregated):
+                if isinstance(single_trigger["self"], oe.Composed):
                     info += " " + single_trigger["self"].__class__.__name__
                 self._ax.text(float(single_trigger["position_on"]), single_trigger["sample_id"] + 0.3, info, ha='left', va='bottom', fontsize=4,
                     color='black',  # Outline color
