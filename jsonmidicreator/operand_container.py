@@ -2033,8 +2033,7 @@ class Clip(Composition):  # Just a container of Elements
         else:
             position_beats += self._position_beats
 
-        component_elements = self.get_element_components()
-        for single_element in component_elements:
+        for single_element in self._items:
             self_playlist.extend(
                 single_element.getPlaylist(position_beats, False)
             )
@@ -2056,13 +2055,11 @@ class Clip(Composition):  # Just a container of Elements
         else:
             position_beats += self._position_beats
 
-        self_midilist: list[dict] = []
-        component_elements = self.get_element_components()
-        for single_element in component_elements:
-            self_midilist.extend(
-                single_element.getMidilist(position_beats)
-            )
-        return self_midilist
+        return [
+            single_playlist
+                for single_element in self._items
+                    for single_playlist in single_element.getMidilist(position_beats)
+        ]
 
 
     def getSerialization(self) -> dict:
