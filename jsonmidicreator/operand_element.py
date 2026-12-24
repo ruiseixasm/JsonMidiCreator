@@ -3086,6 +3086,10 @@ class Rhythm(Aggregated):
             case od.Pipe():
                 match operand._data:
                     case PairedMessage():   self._paired_message = operand._data
+                    case int() | None | ou.Channel() | ou.Velocity() | ra.Gate() | ou.Tied() | \
+                        og.Pitch() | ou.PitchParameter() | ou.Natural() | ou.Quality() | og.Scale() | ou.Mode() | \
+                        od.Sample() | ou.PitchCentroid():
+                        self._paired_message << operand
                     case _:                 super().__lshift__(operand)
             case PairedMessage():
                 self._paired_message = operand.copy()
