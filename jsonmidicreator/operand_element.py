@@ -978,6 +978,7 @@ class Subclip(Element):
             return False
         token = od.DSL.normalize(token)
         token_operand = od.Token(token)
+        token_operand.remove_field(0)
         # Set Pitches
         field_2: str = token_operand.get_field(2)
         if field_2 is not None:

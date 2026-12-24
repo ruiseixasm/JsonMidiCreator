@@ -792,27 +792,6 @@ class Line(DSL):
             return tokens[index]
         return None
 
-
-    def delete_token(self, index: int) -> str | None:
-        tokens = self.get_tokens()
-        if index < len(tokens):
-            old_token = tokens[index]
-            tokens[index] = ""
-            # Rebuild the token string
-            self._data = ",".join(tokens)
-            return old_token
-        return None
-
-
-    def remove_token(self, index: int) -> str | None:
-        tokens = self.get_tokens()
-        if index < len(tokens):
-            old_token = tokens.pop(index)
-            # Rebuild the token string
-            self._data = ",".join(tokens)
-            return old_token
-        return None
-
     # CHAINABLE OPERATIONS
 
     def replace_token(self, index: int, token: str) -> Self:
@@ -826,6 +805,24 @@ class Line(DSL):
         return self
 
     
+    def delete_token(self, index: int) -> Self:
+        tokens = self.get_tokens()
+        if index < len(tokens):
+            tokens[index] = ""
+            # Rebuild the token string
+            self._data = ",".join(tokens)
+        return self
+
+
+    def remove_token(self, index: int) -> Self:
+        tokens = self.get_tokens()
+        if index < len(tokens):
+            tokens.pop(index)
+            # Rebuild the token string
+            self._data = ",".join(tokens)
+        return self
+
+
     def __iadd__(self, operand: any) -> Self:
         match operand:
             case Line():
@@ -926,26 +923,6 @@ class Token(DSL):
         return len(self.get_fields())
 
 
-    def delete_field(self, index: int) -> str | None:
-        fields = self.get_fields()
-        if index < len(fields):
-            old_field = fields[index]
-            fields[index] = ""
-            # Rebuild the token string
-            self._data = ":".join(fields)
-            return old_field
-        return None
-
-
-    def remove_field(self, index: int) -> str | None:
-        fields = self.get_fields()
-        if index < len(fields):
-            old_field = fields.pop(index)
-            # Rebuild the field string
-            self._data = ":".join(fields)
-            return old_field
-        return None
-
     # CHAINABLE OPERATIONS
 
     def replace_field(self, index: int, field: str) -> Self:
@@ -957,7 +934,25 @@ class Token(DSL):
             # Rebuild the token string
             self._data = ":".join(fields)
         return self
-    
+
+
+    def delete_field(self, index: int) -> Self:
+        fields = self.get_fields()
+        if index < len(fields):
+            fields[index] = ""
+            # Rebuild the token string
+            self._data = ":".join(fields)
+        return self
+
+
+    def remove_field(self, index: int) -> Self:
+        fields = self.get_fields()
+        if index < len(fields):
+            fields.pop(index)
+            # Rebuild the field string
+            self._data = ":".join(fields)
+        return self
+
 
     def __iadd__(self, operand: any) -> Self:
         match operand:
@@ -1057,27 +1052,6 @@ class Field(DSL):
     def len(self) -> int:
         return len(self.get_parameters())
 
-
-    def delete_parameter(self, index: int) -> str | None:
-        parameters = self.get_parameters()
-        if index < len(parameters):
-            old_parameter = parameters[index]
-            parameters[index] = ""
-            # Rebuild the token string
-            self._data = "_".join(parameters)
-            return old_parameter
-        return None
-
-
-    def remove_parameter(self, index: int) -> str | None:
-        parameters = self.get_parameters()
-        if index < len(parameters):
-            old_parameter = parameters.pop(index)
-            # Rebuild the parameter string
-            self._data = ":".join(parameters)
-            return old_parameter
-        return None
-
     # CHAINABLE OPERATIONS
 
     def replace_parameter(self, index: int, parameter: str) -> Self:
@@ -1088,6 +1062,24 @@ class Field(DSL):
             parameters[index] = parameter
             # Rebuild the token string
             self._data = "_".join(parameters)
+        return self
+
+
+    def delete_parameter(self, index: int) -> Self:
+        parameters = self.get_parameters()
+        if index < len(parameters):
+            parameters[index] = ""
+            # Rebuild the token string
+            self._data = "_".join(parameters)
+        return self
+
+
+    def remove_parameter(self, index: int) -> Self:
+        parameters = self.get_parameters()
+        if index < len(parameters):
+            parameters.pop(index)
+            # Rebuild the parameter string
+            self._data = ":".join(parameters)
         return self
 
 
