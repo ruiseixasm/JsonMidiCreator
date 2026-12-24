@@ -3629,6 +3629,10 @@ class Polyphony(Aggregated):
         return True
     
 
+    def get_absolute_pitch(self) -> int:
+        return self._root_note.get_absolute_pitch()
+
+
     def pitch_centroid(self) -> int:
         return self._paired_message.pitch_centroid()
 
@@ -3835,10 +3839,6 @@ class Cluster(Polyphony):
         for single_element in self.get_element_components():
             master += single_element.checksum()
         return master & 0xFFFF  # 16-bit
-
-
-    def get_absolute_pitch(self) -> int:
-        return self._root_note.get_absolute_pitch()
 
     
     def pitch_centroid(self) -> int:
@@ -4074,7 +4074,7 @@ class KeyScale(Polyphony):
         self_plotlist: list[dict] = super().getPlotlist(position_beats)
         # Makes sure the self middle pitch os passed once and only once to the last dict to be added on top of it
         if self_plotlist:
-            self_plotlist[-1]["note"]["middle_pitch"] = self._root_note.get_absolute_pitch()
+            self_plotlist[-1]["note"]["middle_pitch"] = self.get_absolute_pitch()
         return self_plotlist
 
 
