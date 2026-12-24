@@ -1922,7 +1922,6 @@ class PairedMessage(ChannelElement):
     def __init__(self, *parameters):
         self._velocity: int         = 100
         self._gate: Fraction        = Fraction(1)
-        self._tied: bool            = False
         super().__init__(*parameters)
 
 
@@ -1933,11 +1932,6 @@ class PairedMessage(ChannelElement):
 
     def gate(self, gate: float = None) -> Self:
         self._gate = ra.Gate(gate)._rational
-        return self
-
-
-    def tied(self, tied: bool = True) -> Self:
-        self._tied = tied
         return self
 
 
@@ -1977,8 +1971,7 @@ class PairedMessage(ChannelElement):
                     return self.getPlaylist(devices_header=False) == other.getPlaylist(devices_header=False)
                 return super().__eq__(other) \
                     and self._velocity  == other._velocity \
-                    and self._gate      == other._gate \
-                    and self._tied      == other._tied
+                    and self._gate      == other._gate
             case Element():
                 # Makes a playlist comparison
                 return self.getPlaylist(devices_header=False) == other.getPlaylist(devices_header=False)
@@ -1997,11 +1990,9 @@ class PairedMessage(ChannelElement):
                 match operand._data:
                     case ou.Velocity():     return ou.Velocity() << od.Pipe(self._velocity)
                     case ra.Gate():         return ra.Gate() << od.Pipe(self._gate)
-                    case ou.Tied():         return ou.Tied() << od.Pipe( self._tied )
                     case _:                 return super().__mod__(operand)
             case ou.Velocity():     return ou.Velocity() << od.Pipe(self._velocity)
             case ra.Gate():         return ra.Gate() << od.Pipe(self._gate)
-            case ou.Tied():         return ou.Tied() << od.Pipe( self._tied )
             case _:                 return super().__mod__(operand)
 
 
@@ -2015,19 +2006,17 @@ class PairedMessage(ChannelElement):
         serialization = super().getSerialization()
         serialization["parameters"]["velocity"] = o.serialize( self._velocity )
         serialization["parameters"]["gate"]     = o.serialize( self._gate )
-        serialization["parameters"]["tied_to_previous"]     = o.serialize( self._tied )
         return serialization
 
     # CHAINABLE OPERATIONS
 
     def loadSerialization(self, serialization: dict) -> 'Note':
         if isinstance(serialization, dict) and ("class" in serialization and serialization["class"] == self.__class__.__name__ and "parameters" in serialization and
-            "velocity" in serialization["parameters"] and "gate" in serialization["parameters"] and "tied_to_previous" in serialization["parameters"]):
+            "velocity" in serialization["parameters"] and "gate" in serialization["parameters"]):
 
             super().loadSerialization(serialization)
             self._velocity  = o.deserialize( serialization["parameters"]["velocity"] )
             self._gate      = o.deserialize( serialization["parameters"]["gate"] )
-            self._tied      = o.deserialize( serialization["parameters"]["tied_to_previous"] )
         return self
 
 
@@ -2038,17 +2027,13 @@ class PairedMessage(ChannelElement):
                 super().__lshift__(operand)
                 self._velocity      = operand._velocity
                 self._gate          = operand._gate
-                self._tied          = operand._tied
             case od.Pipe():
                 match operand._data:
                     case ou.Velocity():     self._velocity  = operand._data._unit
                     case ra.Gate():         self._gate      = operand._data._rational
-                    case ou.Tied():         self._tied      = operand._data.__mod__(od.Pipe( bool() ))
                     case _:                 super().__lshift__(operand)
             case ou.Velocity():     self._velocity = operand._unit
             case ra.Gate():         self._gate = operand._rational
-            case ou.Tied():
-                self._tied = operand % bool()
             case _:
                 super().__lshift__(operand)
         return self

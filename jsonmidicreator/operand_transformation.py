@@ -253,6 +253,8 @@ class Tie(Transformation):
         clip_notes: list[oe.Note] = [
             single_note for single_note in clip.elements_unmasked() if type(single_note) is oe.Note
         ]
+        remaining_notes: list[oe.Note] = []
+        clip.delete(clip_notes, True)
         last_extended_notes: dict[int, oe.Note] = {}
         for single_note in clip_notes:
             note_channel_pitch: int = single_note._channel_0 << 8 | single_note._pitch.get_absolute_pitch()
@@ -261,9 +263,11 @@ class Tie(Transformation):
                 homologous_note_finish_position_beats: Fraction = homologous_note.finish()._rational
                 single_note_start_position_beats: Fraction = single_note._position_beats
                 if single_note_start_position_beats == homologous_note_finish_position_beats:
-                    single_note << ou.Tied(True)
-            last_extended_notes[note_channel_pitch] = single_note   # Overrides previous existing notes (sorted by position)
-        return clip._sort_items()
+                    homologous_note._duration_beats += single_note._duration_beats  # Tie previous Note
+                else:
+                    remaining_notes.append(single_note)
+                    last_extended_notes[note_channel_pitch] = single_note   # Overrides previous existing notes (sorted by position)
+        return clip.extend(remaining_notes)._sort_items()
 
 
 
