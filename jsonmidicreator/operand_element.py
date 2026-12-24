@@ -3697,6 +3697,9 @@ class Polyphony(Aggregated):
                 match operand._data:
                     case Note():
                         self._root_note = operand._data
+                    case Note() | int() | ou.Channel() | ou.Velocity() | ra.Gate() | og.Pitch() | ou.PitchParameter() \
+                        | ou.Natural() | ou.Quality() | None | og.Scale() | ou.Mode():
+                        self._root_note << operand
                     case _:
                         super().__lshift__(operand)
             case str():
