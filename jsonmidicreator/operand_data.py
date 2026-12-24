@@ -1007,79 +1007,59 @@ class Field(DSL):
         return DSL.has_top_level(string, "_")
 
     
+    def get_parameters(self) -> list[str]:
+        """For things like: `n_10`"""
+        parameter_dsl: str = DSL.normalize(self._data)
+        parameters: list[str] = []
+        depth: int = 0
+        start: int = 0
+
+        for index, char in enumerate(parameter_dsl):
+            if char == "(":
+                depth += 1
+            elif char == ")":
+                depth -= 1
+            elif char == "_" and depth == 0:
+                parameters.append(DSL.strip_parentheses(parameter_dsl[start:index]))
+                start = index + 1
+
+        parameters.append(DSL.strip_parentheses(parameter_dsl[start:]))
+        return parameters
+
+
     def get_parameter(self, index: int) -> str | None:
-        token_dsl: str = self._data
-        normalized_dsl: str = DSL.normalize(token_dsl)
-        element_fields: list[str] = normalized_dsl.split("_")
-        if index < len(element_fields):
-            return element_fields[index]
+        parameters = self.get_parameters()
+        if index < len(parameters):
+            return parameters[index]
         return None
 
-
-    def get_parameters(self) -> list[str]:
-        line_dsl: str = self._data
-        normalized_dsl: str = DSL.normalize(line_dsl)
-        return normalized_dsl.split("_")
-
-
-
-    # def get_parameters(self) -> list[str]:
-    #     """For things like: `n_10`"""
-    #     parameter_dsl: str = DSL.normalize(self._data)
-    #     parameters: list[str] = []
-    #     depth: int = 0
-    #     start: int = 0
-
-    #     for index, char in enumerate(parameter_dsl):
-    #         if char == "(":
-    #             depth += 1
-    #         elif char == ")":
-    #             depth -= 1
-    #         elif char == ":" and depth == 0:
-    #             parameters.append(DSL.strip_parentheses(parameter_dsl[start:index]))
-    #             start = index + 1
-
-    #     parameters.append(DSL.strip_parentheses(parameter_dsl[start:]))
-    #     return parameters
-
-
-    # def get_parameter(self, index: int) -> str | None:
-    #     parameters = self.get_parameters()
-    #     if index < len(parameters):
-    #         return parameters[index]
-    #     return None
-
     
-    # def len(self) -> int:
-    #     return len(self.get_parameters())
+    def len(self) -> int:
+        return len(self.get_parameters())
 
 
-    # def delete_parameter(self, index: int) -> str | None:
-    #     parameters = self.get_parameters()
-    #     if index < len(parameters):
-    #         old_parameter = parameters[index]
-    #         parameters[index] = ""
-    #         # Rebuild the token string
-    #         self._data = "_".join(parameters)
-    #         return old_parameter
-    #     return None
-
-    # # CHAINABLE OPERATIONS
-
-    # def replace_parameter(self, index: int, parameter: str) -> Self:
-    #     parameters = self.get_parameters()
-    #     # Ensure the index exists
-    #     if index < len(parameters):
-    #         # Replace the field
-    #         parameters[index] = parameter
-    #         # Rebuild the token string
-    #         self._data = "_".join(parameters)
-    #     return self
-
-
-
+    def delete_parameter(self, index: int) -> str | None:
+        parameters = self.get_parameters()
+        if index < len(parameters):
+            old_parameter = parameters[index]
+            parameters[index] = ""
+            # Rebuild the token string
+            self._data = "_".join(parameters)
+            return old_parameter
+        return None
 
     # CHAINABLE OPERATIONS
+
+    def replace_parameter(self, index: int, parameter: str) -> Self:
+        parameters = self.get_parameters()
+        # Ensure the index exists
+        if index < len(parameters):
+            # Replace the field
+            parameters[index] = parameter
+            # Rebuild the token string
+            self._data = "_".join(parameters)
+        return self
+
 
     def __iadd__(self, operand: any) -> Self:
         match operand:
