@@ -803,6 +803,16 @@ class Line(DSL):
             return old_token
         return None
 
+
+    def remove_token(self, index: int) -> str | None:
+        tokens = self.get_tokens()
+        if index < len(tokens):
+            old_token = tokens.pop(index)
+            # Rebuild the token string
+            self._data = ",".join(tokens)
+            return old_token
+        return None
+
     # CHAINABLE OPERATIONS
 
     def replace_token(self, index: int, token: str) -> Self:
@@ -922,7 +932,17 @@ class Token(DSL):
             old_field = fields[index]
             fields[index] = ""
             # Rebuild the token string
-            self._data = ",".join(fields)
+            self._data = ":".join(fields)
+            return old_field
+        return None
+
+
+    def remove_field(self, index: int) -> str | None:
+        fields = self.get_fields()
+        if index < len(fields):
+            old_field = fields.pop(index)
+            # Rebuild the field string
+            self._data = ":".join(fields)
             return old_field
         return None
 
@@ -1045,6 +1065,16 @@ class Field(DSL):
             parameters[index] = ""
             # Rebuild the token string
             self._data = "_".join(parameters)
+            return old_parameter
+        return None
+
+
+    def remove_parameter(self, index: int) -> str | None:
+        parameters = self.get_parameters()
+        if index < len(parameters):
+            old_parameter = parameters.pop(index)
+            # Rebuild the parameter string
+            self._data = ":".join(parameters)
             return old_parameter
         return None
 
