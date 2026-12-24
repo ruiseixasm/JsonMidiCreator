@@ -6606,6 +6606,7 @@ _element_type: dict[str, type] = {
     'r':        Rest,
     't':        Trigger,
     'n':        Note,
+    'sc':       Subclip,
     'c':        Chord,
     'cl':       Cluster,
     'tu':       Tuplet,

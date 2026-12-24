@@ -732,6 +732,7 @@ class Line(DSL):
         | "r"   | Rest            |
         | "t"   | Trigger         |
         | "n"   | Note (default)  |
+        | "sc"  | Subclip         |
         | "c"   | Chord           |
         | "cl"  | Cluster         |
         | "tu"  | Tuplet          |
@@ -828,6 +829,7 @@ class Token(DSL):
         | "r"   | Rest            |
         | "t"   | Trigger         |
         | "n"   | Note (default)  |
+        | "sc"  | Subclip         |
         | "c"   | Chord           |
         | "cl"  | Cluster         |
         | "tu"  | Tuplet          |
