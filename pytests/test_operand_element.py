@@ -714,6 +714,8 @@ def test_element_token():
     assert oe._get_element_from_token("_9::5") == Note(Channel(9), Octave(5))
     assert oe._get_element_from_token(":1/8:D5") == Length(1/2) # 1/8 == 1/2 Beats
 
+    assert oe._get_element_from_token("sc:1/2:(:1/4, :1/4, :1/4)") == Note(1/6) * 3
+
 # test_element_token()
 
 

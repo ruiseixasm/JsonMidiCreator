@@ -1010,11 +1010,11 @@ class Subclip(Element):
             case od.Pipe():
                 match operand._data:
                     case oc.Clip():
-                        return operand._subclip
+                        return self._clip
                     case _:
                         return super().__mod__(operand)
             case oc.Clip():
-                return operand._subclip.copy()
+                return self._clip.copy()
             case od.InSubclip():
                 parameter = operand._data
                 return self._clip % parameter
