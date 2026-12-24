@@ -459,160 +459,6 @@ class InSubclip(Data):
 
 
 
-class Field(Data):
-    """`Data -> Field`
-
-    A `Field` represents the Token components separated with '_', like in `"cl_8:3b:D_-_F_A"`.
-    
-    Parameters
-    ----------
-    str("") : Any type of operand.
-    """
-    def __init__(self, *parameters):
-        super().__init__(*parameters)
-        if not isinstance(self._data, str): # Makes sure it's a string
-            self._data = ""
-
-    def get_parameter(self, index: int) -> str | None:
-        token_dsl: str = self._data
-        normalized_dsl: str = _normalize_dsl(token_dsl)
-        element_fields: list[str] = normalized_dsl.split("_")
-        if index < len(element_fields):
-            return element_fields[index]
-        return None
-
-    def get_parameters(self) -> list[str]:
-        line_dsl: str = self._data
-        normalized_dsl: str = _normalize_dsl(line_dsl)
-        return normalized_dsl.split("_")
-
-    def __mod__(self, operand: o.T) -> o.T:
-        match operand:
-            case str():
-                if not isinstance(self._data, str):
-                    self._data = ""
-                return self._data
-        return super().__mod__(operand)
-    
-    # CHAINABLE OPERATIONS
-
-    def __iadd__(self, operand: any) -> Self:
-        match operand:
-            case Parameter():
-                if isinstance(operand._data, str):
-                    if self._data == "":
-                        self._data = operand._data
-                    elif operand._data != "":
-                        self._data += "_" + operand._data
-            case str():
-                self.__iadd__(Parameter(operand))
-        return self # remains as an Inline operand
-    
-    def __imul__(self, operand: any) -> Self:
-        if isinstance(operand, int) and self._data != "":
-            if operand > 1:
-                new_line = self._data
-                for _ in range(operand - 1):
-                    new_line += "_" + self._data
-                self._data = new_line
-            elif operand == 0:
-                self._data = ""
-        return self # remains as an Inline operand
-    
-
-
-class Token(Data):
-    """`Data -> Token`
-
-    `Token` allows an Element to receive multiple parameters in a single string.
-    
-    The first field(:) for a token(,), has a tag, where where in `"c:3b:F"` is the tag "c", this tag represents the
-    `Chord` element, these are the all available tags:
-
-        +------+-----------------+
-        | Tag  | Element         |
-        +------+-----------------+
-        | "r"  | Rest            |
-        | "n"  | Note (optional) |
-        | "c"  | Chord           |
-        | "rt" | Retrigger       |
-        | "cl" | Cluster         |
-        | "cc" | ControlChange   |
-        | "pb" | PitchBend       |
-        | "pc" | ProgramChange   |
-        | "at" | Aftertouch      |
-        +------+-----------------+
-        
-    Parameters
-    ----------
-    str("") : A DSL string with multiple parameters, like, "n:1/8:C5#".
-    """
-    def __init__(self, *parameters):
-        super().__init__(*parameters)
-        if not isinstance(self._data, str): # Makes sure it's a string
-            self._data = ""
-
-    def get_field(self, index: int) -> str | None:
-        token_dsl: str = self._data
-        normalized_dsl: str = _normalize_dsl(token_dsl)
-        element_fields: list[str] = normalized_dsl.split(":")
-        if index < len(element_fields):
-            return element_fields[index]
-        return None
-
-    def get_fields(self) -> list[str]:
-        line_dsl: str = self._data
-        normalized_dsl: str = _normalize_dsl(line_dsl)
-        return normalized_dsl.split(":")
-    
-    def len(self) -> int:
-        return len(self.get_fields())
-
-    def __mod__(self, operand: o.T) -> o.T:
-        match operand:
-            case str():
-                if not isinstance(self._data, str):
-                    self._data = ""
-                return self._data
-        return super().__mod__(operand)
-    
-    # CHAINABLE OPERATIONS
-
-    def replace_field(self, index: int, field: str) -> Self:
-        fields = self.get_fields()
-        # Ensure the index exists
-        if index < len(fields):
-            # Replace the field
-            fields[index] = field
-            # Rebuild the token string
-            self._data = ":".join(fields)
-        return self
-    
-
-    def __iadd__(self, operand: any) -> Self:
-        match operand:
-            case Line():
-                if self._data == "":
-                    self._data = operand._data
-                elif operand._data != "":
-                    self._data += ":" + operand._data
-            case str():
-                self.__iadd__(Line(operand))
-        return self # remains as an Inline operand
-    
-    def __imul__(self, operand: any) -> Self:
-        if isinstance(operand, int) and self._data != "":
-            if operand > 1:
-                new_line = self._data
-                for _ in range(operand - 1):
-                    new_line += ":" + self._data
-                self._data = new_line
-            elif operand == 0:
-                self._data = ""
-        return self # remains as an Inline operand
-    
-
-
 class Inline(Data):
     """`Data -> Inline`
 
@@ -893,6 +739,169 @@ class Line(String):
                 new_line = self._data
                 for _ in range(operand - 1):
                     new_line += ", " + self._data
+                self._data = new_line
+            elif operand == 0:
+                self._data = ""
+        return self # remains as an Inline operand
+    
+
+
+class Token(String):
+    """`Data -> String -> Token`
+
+    `Token` allows an Element to receive multiple parameters in a single string.
+    
+    The first field(:) for a token(,), has a tag, where where in `"c:3b:F"` is the tag "c", this tag represents the
+    `Chord` element, these are the all available tags:
+
+        +------+-----------------+
+        | Tag  | Element         |
+        +------+-----------------+
+        | "r"  | Rest            |
+        | "n"  | Note (optional) |
+        | "c"  | Chord           |
+        | "rt" | Retrigger       |
+        | "cl" | Cluster         |
+        | "cc" | ControlChange   |
+        | "pb" | PitchBend       |
+        | "pc" | ProgramChange   |
+        | "at" | Aftertouch      |
+        +------+-----------------+
+        
+    Parameters
+    ----------
+    str("") : A DSL string with multiple parameters, like, "n:1/8:C5#".
+    """
+    def __init__(self, *parameters):
+        super().__init__(*parameters)
+        if not isinstance(self._data, str): # Makes sure it's a string
+            self._data = ""
+
+
+    def get_field(self, index: int) -> str | None:
+        token_dsl: str = self._data
+        normalized_dsl: str = _normalize_dsl(token_dsl)
+        element_fields: list[str] = normalized_dsl.split(":")
+        if index < len(element_fields):
+            return element_fields[index]
+        return None
+
+
+    def get_fields(self) -> list[str]:
+        line_dsl: str = self._data
+        normalized_dsl: str = _normalize_dsl(line_dsl)
+        return normalized_dsl.split(":")
+
+    
+    def len(self) -> int:
+        return len(self.get_fields())
+
+
+    def __mod__(self, operand: o.T) -> o.T:
+        match operand:
+            case str():
+                if not isinstance(self._data, str):
+                    self._data = ""
+                return self._data
+        return super().__mod__(operand)
+    
+    # CHAINABLE OPERATIONS
+
+    def replace_field(self, index: int, field: str) -> Self:
+        fields = self.get_fields()
+        # Ensure the index exists
+        if index < len(fields):
+            # Replace the field
+            fields[index] = field
+            # Rebuild the token string
+            self._data = ":".join(fields)
+        return self
+    
+
+    def __iadd__(self, operand: any) -> Self:
+        match operand:
+            case Line():
+                if self._data == "":
+                    self._data = operand._data
+                elif operand._data != "":
+                    self._data += ":" + operand._data
+            case str():
+                self.__iadd__(Line(operand))
+        return self # remains as an Inline operand
+
+
+    def __imul__(self, operand: any) -> Self:
+        if isinstance(operand, int) and self._data != "":
+            if operand > 1:
+                new_line = self._data
+                for _ in range(operand - 1):
+                    new_line += ":" + self._data
+                self._data = new_line
+            elif operand == 0:
+                self._data = ""
+        return self # remains as an Inline operand
+    
+
+
+class Field(String):
+    """`Data -> String -> Field`
+
+    A `Field` represents the Token components separated with '_', like in `"cl_8:3b:D_-_F_A"`.
+    
+    Parameters
+    ----------
+    str("") : Any type of operand.
+    """
+    def __init__(self, *parameters):
+        super().__init__(*parameters)
+        if not isinstance(self._data, str): # Makes sure it's a string
+            self._data = ""
+
+
+    def get_parameter(self, index: int) -> str | None:
+        token_dsl: str = self._data
+        normalized_dsl: str = _normalize_dsl(token_dsl)
+        element_fields: list[str] = normalized_dsl.split("_")
+        if index < len(element_fields):
+            return element_fields[index]
+        return None
+
+
+    def get_parameters(self) -> list[str]:
+        line_dsl: str = self._data
+        normalized_dsl: str = _normalize_dsl(line_dsl)
+        return normalized_dsl.split("_")
+
+
+    def __mod__(self, operand: o.T) -> o.T:
+        match operand:
+            case str():
+                if not isinstance(self._data, str):
+                    self._data = ""
+                return self._data
+        return super().__mod__(operand)
+    
+    # CHAINABLE OPERATIONS
+
+    def __iadd__(self, operand: any) -> Self:
+        match operand:
+            case Parameter():
+                if isinstance(operand._data, str):
+                    if self._data == "":
+                        self._data = operand._data
+                    elif operand._data != "":
+                        self._data += "_" + operand._data
+            case str():
+                self.__iadd__(Parameter(operand))
+        return self # remains as an Inline operand
+
+    
+    def __imul__(self, operand: any) -> Self:
+        if isinstance(operand, int) and self._data != "":
+            if operand > 1:
+                new_line = self._data
+                for _ in range(operand - 1):
+                    new_line += "_" + self._data
                 self._data = new_line
             elif operand == 0:
                 self._data = ""
