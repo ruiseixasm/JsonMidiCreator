@@ -666,6 +666,15 @@ class String(Data):
             super().__init__()
 
 
+    def __mod__(self, operand: o.T) -> o.T:
+        match operand:
+            case str():
+                if not isinstance(self._data, str):
+                    self._data = ""
+                return self._data
+        return super().__mod__(operand)
+    
+
 
 class Line(String):
     """`Data -> String -> Line`
@@ -698,7 +707,6 @@ class Line(String):
     ----------
     str("") : A DSL string with multiple tokens separated with `,` like `"n:1/8:C5#, n_9:1/8::75"`.
     """
-
     def get_token(self, index: int) -> str | None:
         line_dsl: str = self._data
         normalized_dsl: str = _normalize_dsl(line_dsl)
@@ -707,19 +715,12 @@ class Line(String):
             return element_tokens[index]
         return None
 
+
     def get_tokens(self) -> list[str]:
         line_dsl: str = self._data
         normalized_dsl: str = _normalize_dsl(line_dsl)
         return normalized_dsl.split(",")
 
-    def __mod__(self, operand: o.T) -> o.T:
-        match operand:
-            case str():
-                if not isinstance(self._data, str):
-                    self._data = ""
-                return self._data
-        return super().__mod__(operand)
-    
     # CHAINABLE OPERATIONS
 
     def __iadd__(self, operand: any) -> Self:
@@ -732,7 +733,8 @@ class Line(String):
             case str():
                 self.__iadd__(Line(operand))
         return self # remains as an Inline operand
-    
+
+
     def __imul__(self, operand: any) -> Self:
         if isinstance(operand, int) and self._data != "":
             if operand > 1:
@@ -796,15 +798,6 @@ class Token(String):
     def len(self) -> int:
         return len(self.get_fields())
 
-
-    def __mod__(self, operand: o.T) -> o.T:
-        match operand:
-            case str():
-                if not isinstance(self._data, str):
-                    self._data = ""
-                return self._data
-        return super().__mod__(operand)
-    
     # CHAINABLE OPERATIONS
 
     def replace_field(self, index: int, field: str) -> Self:
@@ -872,15 +865,6 @@ class Field(String):
         normalized_dsl: str = _normalize_dsl(line_dsl)
         return normalized_dsl.split("_")
 
-
-    def __mod__(self, operand: o.T) -> o.T:
-        match operand:
-            case str():
-                if not isinstance(self._data, str):
-                    self._data = ""
-                return self._data
-        return super().__mod__(operand)
-    
     # CHAINABLE OPERATIONS
 
     def __iadd__(self, operand: any) -> Self:
