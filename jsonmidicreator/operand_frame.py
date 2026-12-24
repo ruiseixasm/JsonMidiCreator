@@ -1628,6 +1628,52 @@ class OnBeat(ClipFilter):
 
 
 
+class StrongBeat(OnBeat):
+    """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> OnBeat -> StrongBeat`
+
+    A `StrongBeat` selects only elements with their `Position` on the odd `Beat`.
+
+    In *1 & 2 & 3 & 4* are the *1* and *3* beats.
+
+    Parameters
+    ----------
+    None : `OnBeat` doesn't have parameters to be set.
+    """
+    def _update_filtered_elements(self, filtered_elements: list['oe.Element']) -> Self:
+        strong_beat_elements: list[oe.Element] = []
+        
+        for single_element in filtered_elements:
+            position_beat: int = single_element % ra.Beat() % int()
+            if position_beat % 2 == 0:
+                strong_beat_elements.append(single_element)
+
+        return super()._update_filtered_elements(strong_beat_elements)
+
+
+
+class WeakBeat(OnBeat):
+    """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> OnBeat -> WeakBeat`
+
+    A `WeakBeat` selects only elements with their `Position` on the even `Beat`.
+
+    In *1 & 2 & 3 & 4* are the *2* and *4* beats.
+
+    Parameters
+    ----------
+    None : `OnBeat` doesn't have parameters to be set.
+    """
+    def _update_filtered_elements(self, filtered_elements: list['oe.Element']) -> Self:
+        strong_beat_elements: list[oe.Element] = []
+        
+        for single_element in filtered_elements:
+            position_beat: int = single_element % ra.Beat() % int()
+            if position_beat % 2 == 1:
+                strong_beat_elements.append(single_element)
+
+        return super()._update_filtered_elements(strong_beat_elements)
+
+
+
 class OffBeat(ClipFilter):
     """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> OffBeat`
 
