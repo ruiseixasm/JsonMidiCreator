@@ -673,7 +673,15 @@ class String(Data):
                     self._data = ""
                 return self._data
         return super().__mod__(operand)
-    
+
+    # CHAINABLE OPERATIONS
+
+    def __lshift__(self, operand: any) -> Self:
+        super().__lshift__(operand)
+        if not isinstance(self._data, str):
+            self._data = ""
+        return self
+
 
 
 class Line(String):
@@ -989,6 +997,7 @@ class Serialization(Data):
             case _:
                 self._data = ol.Null()  # Contrary to None, ol.Null allows .copy() of itself
 
+
     def __mod__(self, operand: o.T) -> o.T:
         """
         The % symbol is used to extract a Parameter, for the case a Serialization(),
@@ -1012,6 +1021,7 @@ class Serialization(Data):
                     return dict()
         return super().__mod__(operand)
 
+
     def __eq__(self, other: o.Operand | dict) -> bool:
         if self._data is None:
             if isinstance(other, Data) and other._data is None:
@@ -1028,9 +1038,11 @@ class Serialization(Data):
                 case _:
                     return False
         return super().__eq__(other)
-    
+
+
     if TYPE_CHECKING:
         from .operand_rational import Position
+
 
     def getPlaylist(self, position_beats: Fraction | None = None) -> list:
         match self._data:
@@ -1040,6 +1052,7 @@ class Serialization(Data):
                 return self._data
         return []
 
+
     def getMidilist(self, midi_track = None, position_beats: Fraction | None = None) -> list:
         match self._data:
             case o.Operand():
@@ -1047,6 +1060,7 @@ class Serialization(Data):
             case list():
                 return self._data
         return []
+
 
     def getSerialization(self) -> dict:
         match self._data:
@@ -1059,6 +1073,7 @@ class Serialization(Data):
     def loadSerialization(self, serialization: dict) -> 'Serialization':
         self._data = o.deserialize(serialization)
         return self
+
 
     def __lshift__(self, operand: any) -> Self:
         operand = self._tail_wrap(operand)    # Processes the tailed self operands if existent
@@ -1078,20 +1093,25 @@ class Serialization(Data):
                 self._data = o.deserialize(operand)
         return self
 
+
     def __rrshift__(self, operand: o.T) -> o.T:
         if not isinstance(self._data, ol.Null) and isinstance(operand, o.Operand) and isinstance(self._data, o.Operand):
             return operand >> self._data
         else:
             return super().__rrshift__(operand)
 
+
     def __add__(self, operand: 'o.Operand') -> 'o.Operand':
         return self._data + operand
+
 
     def __sub__(self, operand: any) -> 'o.Operand':
         return self._data - operand
 
+
     def __mul__(self, operand: any) -> 'o.Operand':
         return self._data * operand
+
 
     def __truediv__(self, operand: any) -> 'o.Operand':
         return self._data / operand
@@ -1131,6 +1151,7 @@ class Load(Serialization):
             if operand_data:
                 return o.deserialize(operand_data)   # Must convert to an Operand
             return None
+
 
     @staticmethod
     def load_operand_data(filename: str) -> dict:
