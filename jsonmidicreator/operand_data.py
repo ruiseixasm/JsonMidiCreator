@@ -714,6 +714,29 @@ class DSL(String):
         return False
 
 
+    def get_substrings(self, delimiter: str = ",", keep_parenthesis: bool = False) -> list[str]:
+        """For things like: `sc:1/4:(:, r:, n:):(:, :):(:, :, :, :), n:1/4`"""
+        token_dsl: str = DSL.normalize(self._data)
+        tokens: list[str] = []
+        depth: int = 0
+        start: int = 0
+
+        for index, char in enumerate(token_dsl):
+            if char == "(":
+                depth += 1
+            elif char == ")":
+                depth -= 1
+            elif char == delimiter and depth == 0:
+                token = token_dsl[start:index]
+                tokens.append(token if keep_parenthesis else DSL.strip_parentheses(token))
+                start = index + 1
+
+        token = token_dsl[start:]
+        tokens.append(token if keep_parenthesis else DSL.strip_parentheses(token))
+
+        return tokens
+
+
 
 class Line(DSL):
     """`Data -> String -> DSL -> Line`
@@ -763,7 +786,7 @@ class Line(DSL):
 
 
     def get_tokens(self, keep_parenthesis: bool = False) -> list[str]:
-        """For things like: `n_10`"""
+        """For things like: `sc:1/4:(:, r:, n:):(:, :):(:, :, :, :), n:1/4`"""
         token_dsl: str = DSL.normalize(self._data)
         tokens: list[str] = []
         depth: int = 0
@@ -896,7 +919,7 @@ class Token(DSL):
 
 
     def get_fields(self, keep_parenthesis: bool = False) -> list[str]:
-        """For things like: `n_10`"""
+        """For things like: `sc:1/4:(:, r:, n:):(:, :):(:, :, :, :)`"""
         field_dsl: str = DSL.normalize(self._data)
         fields: list[str] = []
         depth: int = 0
