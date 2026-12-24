@@ -684,8 +684,19 @@ class String(Data):
 
 
 
-class Line(String):
-    """`Data -> String -> Line`
+class DSL(String):
+    """`Data -> String -> DSL`
+
+    This class represents *Domain-Specific Language* concerning the setting of Elements and creation of Clips.
+
+    Keeps a string and not any other type of data.
+    """
+    pass
+
+
+
+class Line(DSL):
+    """`Data -> String -> DSL -> Line`
 
     A `Line` is a string representing a series of Elements set by multiple tokens and fields.
     The previous `Element` configurations transit to the following ones.
@@ -766,8 +777,8 @@ class Line(String):
     
 
 
-class Token(String):
-    """`Data -> String -> Token`
+class Token(DSL):
+    """`Data -> String -> DSL -> Token`
 
     `Token` allows an Element to receive multiple parameters in a single string.
     
@@ -866,8 +877,8 @@ class Token(String):
     
 
 
-class Field(String):
-    """`Data -> String -> Field`
+class Field(DSL):
+    """`Data -> String -> DSL -> Field`
 
     A `Field` represents the Token components separated with '_', like in `"cl_8:3b:D_-_F_A"`.
     
