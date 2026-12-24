@@ -796,11 +796,13 @@ class Plot(Process):
                 self._ax.barh(y = single_trigger["sample_id"], width = float(single_trigger["position_off"] - single_trigger["position_on"]), left = float(single_trigger["position_on"]), 
                         height=0.3, color=channel_color, hatch=bar_hatch, edgecolor=edge_color, linewidth=1.0, linestyle=line_style, alpha=color_alpha)
 
-                if single_trigger["self"]._tied:
-                    self._ax.text(float(single_trigger["position_on"]), single_trigger["sample_id"], " Tied", ha='left', va='bottom', fontsize=4,
-                        color='black',  # Outline color
-                        path_effects=[patheffects.withStroke(linewidth=1.0, foreground=channel_color)],
-                        alpha=color_alpha)
+                info: str = ""
+                if isinstance(single_trigger["self"], oe.Aggregated):
+                    info += " " + single_trigger["self"].__class__.__name__
+                self._ax.text(float(single_trigger["position_on"]), single_trigger["sample_id"] + 0.3, info, ha='left', va='bottom', fontsize=4,
+                    color='black',  # Outline color
+                    path_effects=[patheffects.withStroke(linewidth=1.0, foreground=channel_color)],
+                    alpha=color_alpha)
 
                 if trigger_channel_0 not in printed_channel_number:
                     y_pos: int = single_trigger["sample_id"] + 0.2

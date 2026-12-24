@@ -1663,6 +1663,21 @@ def test_field_clip():
 # test_field_clip()
 
 
+def test_basic_patterns():
+    son_clave_notes = Note(3/8) * 2 * Note() * Rest() * Note() * Note() * Rest() << Name("By Notes")
+    son_clave_clip = Clip(":1/4d, :1/8, :1/4t, :1/4, r:, n:, :, r:") << Name("By Line")
+    # son_clave_notes >> Plot(block=False)
+    # son_clave_clip >> Plot()
+    assert son_clave_clip == son_clave_notes
+    son_clave_triggers = ~son_clave_notes << Trigger() << Nth(4, 7)**Rest() << Name("By Triggers")
+    son_clave_clip = Clip("t:1/4d, :1/8, :1/4t, :1/4, r:, t:, :, r:") << Name("By Line")
+    # son_clave_triggers >> Plot(block=False)
+    # son_clave_clip >> Plot()
+    assert son_clave_clip == son_clave_triggers
+
+# test_basic_patterns()
+
+
 def test_clip_multi():
     pitch_bends = PitchBend() * 17
     assert pitch_bends.len() == 17
