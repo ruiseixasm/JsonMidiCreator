@@ -6229,7 +6229,7 @@ class Automation(Composed):
     def getPlotlist(self, position_beats: Fraction | None = None) -> list[dict]:
         self_playlist: list[dict] = []
         if not isinstance(position_beats, Fraction):
-            position_beats = Fraction(0)
+            position_beats = Fraction(0)    # In this case can't be `None`
         else:
             position_beats += self._position_beats
         
@@ -6245,10 +6245,10 @@ class Automation(Composed):
 
         self_playlist: list[dict] = []
         if not isinstance(position_beats, Fraction):
-            position_beats = Fraction(0)
+            position_beats = Fraction(0)    # In this case can't be `None`
         else:
             position_beats += self._position_beats
-            
+
         for single_element in self.get_element_components():
             self_playlist.extend(single_element.getPlaylist(position_beats, devices_header))
         return self_playlist
@@ -6259,7 +6259,7 @@ class Automation(Composed):
 
         self_midilist: list[dict] = []
         if not isinstance(position_beats, Fraction):
-            position_beats = Fraction(0)
+            position_beats = Fraction(0)    # In this case can't be `None`
         else:
             position_beats += self._position_beats
 
