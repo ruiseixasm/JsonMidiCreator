@@ -2698,53 +2698,48 @@ class Note(PairedMessage):
         if not self._enabled: return []
 
         self_playlist: list[dict] = []
-        component_elements: list[Element] = self.get_element_components()
 
-        for single_note in component_elements:
+        absolute_position_beats: Fraction = Fraction(0)
+        if position_beats is not None:
+            absolute_position_beats = position_beats + self._position_beats
 
-            absolute_position_beats: Fraction = Fraction(0)
-            if position_beats is not None:
-                absolute_position_beats = position_beats + single_note._position_beats
+        if self._duration_beats <= 0:
+            return []
 
-            if single_note._duration_beats <= 0:
-                continue    # Next note
+        pitch_int: int = self._pitch.get_absolute_pitch()
+        if self.is_clipped(pitch_int):
+            return []
 
-            pitch_int: int = single_note._pitch.get_absolute_pitch()
-            if single_note.is_clipped(pitch_int):
-                continue    # Next note
-
-            if devices_header:
-                devices: list[str] = og.settings._devices
-                if self._owner_clip is not None:
-                    devices = self._owner_clip._devices
-                self_playlist.append(
-                    {"devices": devices}
-                )
-
-            # Midi validation is done in the JsonMidiPlayer program
+        if devices_header:
+            devices: list[str] = og.settings._devices
+            if self._owner_clip is not None:
+                devices = self._owner_clip._devices
             self_playlist.append(
-                {
-                    "position_beats": [absolute_position_beats.numerator, absolute_position_beats.denominator],
-                    "midi_message": {
-                        "status_byte": 0x90 | single_note._channel_0,
-                        "data_byte_1": pitch_int,
-                        "data_byte_2": single_note._velocity
-                    }
-                }
-            )
-            finish_position_beats: Fraction = absolute_position_beats + single_note._duration_beats * single_note._gate
-            self_playlist.append(
-                {
-                    "position_beats": [finish_position_beats.numerator, finish_position_beats.denominator],
-                    "midi_message": {
-                        "status_byte": 0x80 | single_note._channel_0,
-                        "data_byte_1": pitch_int,
-                        "data_byte_2": 0
-                    }
-                }
+                {"devices": devices}
             )
 
-            # Already with a Playlist at this point
+        # Midi validation is done in the JsonMidiPlayer program
+        self_playlist.append(
+            {
+                "position_beats": [absolute_position_beats.numerator, absolute_position_beats.denominator],
+                "midi_message": {
+                    "status_byte": 0x90 | self._channel_0,
+                    "data_byte_1": pitch_int,
+                    "data_byte_2": self._velocity
+                }
+            }
+        )
+        finish_position_beats: Fraction = absolute_position_beats + self._duration_beats * self._gate
+        self_playlist.append(
+            {
+                "position_beats": [finish_position_beats.numerator, finish_position_beats.denominator],
+                "midi_message": {
+                    "status_byte": 0x80 | self._channel_0,
+                    "data_byte_1": pitch_int,
+                    "data_byte_2": 0
+                }
+            }
+        )
 
         return self_playlist
 
@@ -2753,28 +2748,25 @@ class Note(PairedMessage):
         if not self._enabled: return []
         
         self_midilist: list[dict] = []
-        component_elements: list[Element] = self.get_element_components()
 
-        for single_note in component_elements:
+        self_duration_beats: Fraction = self._duration_beats * self._gate
+        self_duration: float = float(self_duration_beats)
+        if self_duration == 0:
+            return []
 
-            self_duration_beats: Fraction = single_note._duration_beats * single_note._gate
-            self_duration: float = float(self_duration_beats)
-            if self_duration == 0:
-                continue    # Next note
+        pitch_int: int = self._pitch.get_absolute_pitch()
+        if self.is_clipped(pitch_int):
+            return []
 
-            pitch_int: int = single_note._pitch.get_absolute_pitch()
-            if single_note.is_clipped(pitch_int):
-                continue    # Next note
+        # Validation is done by midiutil Midi Range Validation
+        note_dict: dict             = super().getMidilist(position_beats)[0]
+        note_dict["event"]          = "Note"
+        note_dict["duration"]       = self_duration
+        note_dict["velocity"]       = self._velocity
+        note_dict["pitch"]          = pitch_int
+        note_dict["priority"]       = 0x60
 
-            # Validation is done by midiutil Midi Range Validation
-            note_dict: dict             = super().getMidilist(position_beats)[0]
-            note_dict["event"]          = "Note"
-            note_dict["duration"]       = self_duration
-            note_dict["velocity"]       = single_note._velocity
-            note_dict["pitch"]          = pitch_int
-            note_dict["priority"]       = 0x60
-
-            self_midilist.append(note_dict)
+        self_midilist.append(note_dict)
 
         return self_midilist
 
