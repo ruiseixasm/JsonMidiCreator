@@ -4072,7 +4072,7 @@ class KeyScale(Polyphony):
         self_plotlist: list[dict] = super().getPlotlist(position_beats)
         # Makes sure the self middle pitch os passed once and only once to the last dict to be added on top of it
         if self_plotlist:
-            self_plotlist[-1]["note"]["middle_pitch"] = self.get_absolute_pitch()
+            self_plotlist[-1]["note"]["middle_pitch"] = self._root_note.get_absolute_pitch()
         return self_plotlist
 
 
