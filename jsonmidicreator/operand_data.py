@@ -781,6 +781,10 @@ class Line(DSL):
         tokens.append(line_dsl[start:])
         return tokens
 
+
+    def len(self) -> int:
+        return len(self.get_tokens())
+
     
     def get_token(self, index: int) -> str | None:
         tokens = self.get_tokens()
@@ -788,8 +792,30 @@ class Line(DSL):
             return tokens[index]
         return None
 
+
+    def delete_token(self, index: int) -> str | None:
+        tokens = self.get_tokens()
+        if index < len(tokens):
+            old_token = tokens[index]
+            tokens[index] = ""
+            # Rebuild the token string
+            self._data = ",".join(tokens)
+            return old_token
+        return None
+
     # CHAINABLE OPERATIONS
 
+    def replace_token(self, index: int, token: str) -> Self:
+        tokens = self.get_tokens()
+        # Ensure the index exists
+        if index < len(tokens):
+            # Replace the token
+            tokens[index] = token
+            # Rebuild the token string
+            self._data = ",".join(tokens)
+        return self
+
+    
     def __iadd__(self, operand: any) -> Self:
         match operand:
             case Line():
@@ -889,6 +915,17 @@ class Token(DSL):
     def len(self) -> int:
         return len(self.get_fields())
 
+
+    def delete_field(self, index: int) -> str | None:
+        fields = self.get_fields()
+        if index < len(fields):
+            old_field = fields[index]
+            fields[index] = ""
+            # Rebuild the token string
+            self._data = ",".join(fields)
+            return old_field
+        return None
+
     # CHAINABLE OPERATIONS
 
     def replace_field(self, index: int, field: str) -> Self:
@@ -983,6 +1020,64 @@ class Field(DSL):
         line_dsl: str = self._data
         normalized_dsl: str = DSL.normalize(line_dsl)
         return normalized_dsl.split("_")
+
+
+
+    # def get_parameters(self) -> list[str]:
+    #     """For things like: `n_10`"""
+    #     parameter_dsl: str = DSL.normalize(self._data)
+    #     parameters: list[str] = []
+    #     depth: int = 0
+    #     start: int = 0
+
+    #     for index, char in enumerate(parameter_dsl):
+    #         if char == "(":
+    #             depth += 1
+    #         elif char == ")":
+    #             depth -= 1
+    #         elif char == ":" and depth == 0:
+    #             parameters.append(DSL.strip_parentheses(parameter_dsl[start:index]))
+    #             start = index + 1
+
+    #     parameters.append(DSL.strip_parentheses(parameter_dsl[start:]))
+    #     return parameters
+
+
+    # def get_parameter(self, index: int) -> str | None:
+    #     parameters = self.get_parameters()
+    #     if index < len(parameters):
+    #         return parameters[index]
+    #     return None
+
+    
+    # def len(self) -> int:
+    #     return len(self.get_parameters())
+
+
+    # def delete_parameter(self, index: int) -> str | None:
+    #     parameters = self.get_parameters()
+    #     if index < len(parameters):
+    #         old_parameter = parameters[index]
+    #         parameters[index] = ""
+    #         # Rebuild the token string
+    #         self._data = "_".join(parameters)
+    #         return old_parameter
+    #     return None
+
+    # # CHAINABLE OPERATIONS
+
+    # def replace_parameter(self, index: int, parameter: str) -> Self:
+    #     parameters = self.get_parameters()
+    #     # Ensure the index exists
+    #     if index < len(parameters):
+    #         # Replace the field
+    #         parameters[index] = parameter
+    #         # Rebuild the token string
+    #         self._data = "_".join(parameters)
+    #     return self
+
+
+
 
     # CHAINABLE OPERATIONS
 
