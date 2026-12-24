@@ -702,8 +702,8 @@ class DSL(String):
         return field
 
     
-    @staticmethod
-    def has_top_level(text: str, separator: str) -> bool:
+    @classmethod
+    def has_top_level(cls, text: str) -> bool:
         depth = 0
 
         for char in text:
@@ -711,7 +711,7 @@ class DSL(String):
                 depth += 1
             elif char == ")":
                 depth -= 1
-            elif char == separator and depth == 0:
+            elif char == cls._delimiter and depth == 0:
                 return True
 
         return False
@@ -815,9 +815,9 @@ class Line(DSL):
     
     _delimiter: str = ","
 
-    @staticmethod
-    def is_a_line(string: str) -> bool:
-        return DSL.has_top_level(string, ",") and DSL.has_top_level(string, ":")
+    @classmethod
+    def is_a_line(cls, string: str) -> bool:
+        return cls.has_top_level(string) and Token.has_top_level(string)
 
 
     def get_tokens(self, keep_parenthesis: bool = False) -> list[str]:
@@ -916,9 +916,9 @@ class Token(DSL):
     
     _delimiter: str = ":"
 
-    @staticmethod
-    def is_a_token(string: str) -> bool:
-        return DSL.has_top_level(string, ":")
+    @classmethod
+    def is_a_token(cls, string: str) -> bool:
+        return cls.has_top_level(string)
 
 
     def get_fields(self, keep_parenthesis: bool = False) -> list[str]:
@@ -1017,9 +1017,9 @@ class Field(DSL):
     
     _delimiter: str = "_"
 
-    @staticmethod
-    def is_a_field(string: str) -> bool:
-        return DSL.has_top_level(string, "_")
+    @classmethod
+    def is_a_field(cls, string: str) -> bool:
+        return cls.has_top_level(string)
 
     
     def get_parameters(self, keep_parenthesis: bool = False) -> list[str]:
