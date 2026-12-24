@@ -653,6 +653,9 @@ class DSL(String):
 
     Keeps a string and not any other type of data.
     """
+
+    _delimiter: str = ","
+
     @staticmethod
     def normalize(dsl: str) -> str:
         """
@@ -726,7 +729,7 @@ class DSL(String):
                 depth += 1
             elif char == ")":
                 depth -= 1
-            elif char == delimiter and depth == 0:
+            elif char == self._delimiter and depth == 0:
                 token = token_dsl[start:index]
                 tokens.append(token if keep_parenthesis else DSL.strip_parentheses(token))
                 start = index + 1
@@ -744,7 +747,7 @@ class DSL(String):
             # Replace the substring
             substrings[index] = substring
             # Rebuild the substring string
-            self._data = delimiter.join(substrings)
+            self._data = self._delimiter.join(substrings)
         return self
 
     
@@ -753,7 +756,7 @@ class DSL(String):
         if index < len(substrings):
             substrings[index] = ""
             # Rebuild the substring string
-            self._data = delimiter.join(substrings)
+            self._data = self._delimiter.join(substrings)
         return self
 
 
@@ -762,7 +765,7 @@ class DSL(String):
         if index < len(substrings):
             substrings.pop(index)
             # Rebuild the substring string
-            self._data = delimiter.join(substrings)
+            self._data = self._delimiter.join(substrings)
         return self
 
 
@@ -809,6 +812,9 @@ class Line(DSL):
     ----------
     str("") : A DSL string with multiple tokens separated with `,` like `"n:1/8:C5#, n_9:1/8::75"`.
     """
+    
+    _delimiter: str = ","
+
     @staticmethod
     def is_a_line(string: str) -> bool:
         return DSL.has_top_level(string, ",") and DSL.has_top_level(string, ":")
@@ -832,32 +838,15 @@ class Line(DSL):
     # CHAINABLE OPERATIONS
 
     def replace_token(self, index: int, token: str) -> Self:
-        tokens = self.get_tokens(keep_parenthesis=True)
-        # Ensure the index exists
-        if index < len(tokens):
-            # Replace the token
-            tokens[index] = token
-            # Rebuild the token string
-            self._data = ",".join(tokens)
-        return self
+        return self.replace_substring(index, token, ",")
 
     
     def delete_token(self, index: int) -> Self:
-        tokens = self.get_tokens(keep_parenthesis=True)
-        if index < len(tokens):
-            tokens[index] = ""
-            # Rebuild the token string
-            self._data = ",".join(tokens)
-        return self
+        return self.delete_substring(index, ",")
 
 
     def remove_token(self, index: int) -> Self:
-        tokens = self.get_tokens(keep_parenthesis=True)
-        if index < len(tokens):
-            tokens.pop(index)
-            # Rebuild the token string
-            self._data = ",".join(tokens)
-        return self
+        return self.remove_substring(index, ",")
 
 
     def __iadd__(self, operand: any) -> Self:
@@ -924,6 +913,9 @@ class Token(DSL):
     ----------
     str("") : A DSL string with multiple parameters, like, "n:1/8:C5#".
     """
+    
+    _delimiter: str = ":"
+
     @staticmethod
     def is_a_token(string: str) -> bool:
         return DSL.has_top_level(string, ":")
@@ -948,32 +940,15 @@ class Token(DSL):
     # CHAINABLE OPERATIONS
 
     def replace_field(self, index: int, field: str) -> Self:
-        fields = self.get_fields(keep_parenthesis=True)
-        # Ensure the index exists
-        if index < len(fields):
-            # Replace the field
-            fields[index] = field
-            # Rebuild the token string
-            self._data = ":".join(fields)
-        return self
+        return self.replace_substring(index, field, ":")
 
 
     def delete_field(self, index: int) -> Self:
-        fields = self.get_fields(keep_parenthesis=True)
-        if index < len(fields):
-            fields[index] = ""
-            # Rebuild the token string
-            self._data = ":".join(fields)
-        return self
+        return self.delete_substring(index, ":")
 
 
     def remove_field(self, index: int) -> Self:
-        fields = self.get_fields(keep_parenthesis=True)
-        if index < len(fields):
-            fields.pop(index)
-            # Rebuild the field string
-            self._data = ":".join(fields)
-        return self
+        return self.remove_substring(index, ":")
 
 
     def __iadd__(self, operand: any) -> Self:
@@ -1039,6 +1014,9 @@ class Field(DSL):
     ----------
     str("") : Any type of operand.
     """
+    
+    _delimiter: str = "_"
+
     @staticmethod
     def is_a_field(string: str) -> bool:
         return DSL.has_top_level(string, "_")
@@ -1062,32 +1040,15 @@ class Field(DSL):
     # CHAINABLE OPERATIONS
 
     def replace_parameter(self, index: int, parameter: str) -> Self:
-        parameters = self.get_parameters(keep_parenthesis=True)
-        # Ensure the index exists
-        if index < len(parameters):
-            # Replace the field
-            parameters[index] = parameter
-            # Rebuild the token string
-            self._data = "_".join(parameters)
-        return self
+        return self.replace_substring(index, parameter, "_")
 
 
     def delete_parameter(self, index: int) -> Self:
-        parameters = self.get_parameters(keep_parenthesis=True)
-        if index < len(parameters):
-            parameters[index] = ""
-            # Rebuild the token string
-            self._data = "_".join(parameters)
-        return self
+        return self.delete_substring(index, "_")
 
 
     def remove_parameter(self, index: int) -> Self:
-        parameters = self.get_parameters(keep_parenthesis=True)
-        if index < len(parameters):
-            parameters.pop(index)
-            # Rebuild the parameter string
-            self._data = ":".join(parameters)
-        return self
+        return self.remove_substring(index, "_")
 
 
     def __iadd__(self, operand: any) -> Self:
