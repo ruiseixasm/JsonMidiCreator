@@ -843,55 +843,55 @@ class Plot(Process):
                     if "automation" in element_dict and isinstance(element_dict["automation"]["self"], oe.Automatable)
                 ]
 
-            # Updates X-Axis data
-            last_position = max(automation["position"] for automation in automation_plotlist)
-            last_position_measures = last_position / beats_per_measure
-            last_position_measure = int(last_position_measures)
-            if last_position_measure != last_position_measures:
-                last_position_measure += 1
+            if automation_plotlist:
 
-            # Axis limits
-            self._ax.set_ylim(-1, 128)
-            # Ticks
-            self._ax.set_yticks(range(0, 129, 8))
+                # Updates X-Axis data
+                last_position = max(automation["position"] for automation in automation_plotlist)
+                last_position_measures = last_position / beats_per_measure
+                last_position_measure = int(last_position_measures)
+                if last_position_measure != last_position_measures:
+                    last_position_measure += 1
 
-            # Dashed horizontal lines at multiples of 16 (except 64)
-            for i in range(0, 129, 16):
-                if i != 64:
-                    self._ax.axhline(y=i, color='gray', linestyle='--', linewidth=1)
-            # Dashed line at y = 127
-            self._ax.axhline(y=127, color='gray', linestyle='--', linewidth=1)
-            # Solid line at y = 64
-            self._ax.axhline(y=64, color='gray', linestyle='-', linewidth=1.5)
+                # Axis limits
+                self._ax.set_ylim(-1, 128)
+                # Ticks
+                self._ax.set_yticks(range(0, 129, 8))
 
-            automation_channel_groups: list[tuple[int, int]] = []
-            for single_automation in automation_plotlist:
-                channel_group = (
-                    single_automation["channel"],
-                    single_automation["group_id"]
-                )
-                if channel_group not in automation_channel_groups:
-                    automation_channel_groups.append(channel_group)
+                # Dashed horizontal lines at multiples of 16 (except 64)
+                for i in range(0, 129, 16):
+                    if i != 64:
+                        self._ax.axhline(y=i, color='gray', linestyle='--', linewidth=1)
+                # Dashed line at y = 127
+                self._ax.axhline(y=127, color='gray', linestyle='--', linewidth=1)
+                # Solid line at y = 64
+                self._ax.axhline(y=64, color='gray', linestyle='-', linewidth=1.5)
 
-            # Plot automations
-            for channel_group in automation_channel_groups:
-                channel_color = Plot._channel_colors[channel_group[0]]
-                channel_group_plotlist = [
-                    channel_automation for channel_automation in automation_plotlist
-                    if channel_automation["channel"] == channel_group[0]
-                    and channel_automation["group_id"] == channel_group[1]
-                ]
+                automation_channel_groups: list[tuple[int, int]] = []
+                for single_automation in automation_plotlist:
+                    channel_group = (
+                        single_automation["channel"],
+                        single_automation["group_id"]
+                    )
+                    if channel_group not in automation_channel_groups:
+                        automation_channel_groups.append(channel_group)
 
-                if channel_group_plotlist:
+                # Plot automations
+                for channel_group in automation_channel_groups:
+                    channel_color = Plot._channel_colors[channel_group[0]]
+                    channel_group_plotlist = [
+                        channel_automation for channel_automation in automation_plotlist
+                        if channel_automation["channel"] == channel_group[0]
+                        and channel_automation["group_id"] == channel_group[1]
+                    ]
 
-                    # Plot the stepped line connecting all points
-                    x: list[float]  = [float(a["position"]) for a in channel_group_plotlist]
-                    y: list[int]    = [a["value"] for a in channel_group_plotlist]
+                    if channel_group_plotlist:
 
-                    automation_last_dot: dict = channel_group_plotlist[-1]
-                    automation_operand = automation_last_dot["self"]
+                        # Plot the stepped line connecting all points
+                        x: list[float]  = [float(a["position"]) for a in channel_group_plotlist]
+                        y: list[int]    = [a["value"] for a in channel_group_plotlist]
 
-                    if isinstance(automation_operand, oe.Automatable):
+                        automation_last_dot: dict = channel_group_plotlist[-1]
+                        automation_operand = automation_last_dot["self"]
 
                         # Stepped line connecting the points
                         self._ax.plot(x, y, linestyle='-', drawstyle='steps-post', color=channel_color, linewidth=0.5)
