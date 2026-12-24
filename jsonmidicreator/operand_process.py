@@ -884,63 +884,65 @@ class Plot(Process):
 
                 if channel_group_plotlist:
 
-                    # Plotting point lists
-                    x: list[float]  = []
-                    y: list[int]    = []
-                    for automation in channel_group_plotlist:
-                        x.append( float(automation["position"]) )
-                        y.append( automation["value"] )
+                    # Plot the stepped line connecting all points
+                    x: list[float]  = [float(a["position"]) for a in channel_group_plotlist]
+                    y: list[int]    = [a["value"] for a in channel_group_plotlist]
 
-                    # Stepped line connecting the points
-                    self._ax.plot(x, y, linestyle='-', drawstyle='steps-post', color=channel_color, linewidth=0.5)
-                    
-                    if automation["masked"]:
-                        color_alpha = 0.2
-                    else:
-                        color_alpha = 1.0
+                    automation_last_dot: dict = channel_group_plotlist[-1]
+                    automation_operand = automation_last_dot["self"]
 
-                    edge_color: str = 'black'
-                    if not automation["enabled"]:
-                        edge_color = 'white'
-                        color_alpha = 0.25
-                    
-                    # Actual data points
-                    marker: str = 'o'
-                    info: str = str(channel_group[0] + 1)
-                    match automation["self"]:
-                        case oe.ControlChange():
-                            info += f".{automation["self"]._number}"
-                        case oe.Aftertouch():
-                            marker = 'v'
-                            info += f".A"
-                        case _: # PitchBend
-                            marker = 'P'
-                            info += f".P"
+                    if isinstance(automation_operand, oe.Automatable):
 
-                    self._ax.plot(x, y, marker=marker, linestyle='None', color=channel_color,
-                                markeredgecolor=edge_color, markeredgewidth=1, markersize=6, alpha = color_alpha)
+                        # Stepped line connecting the points
+                        self._ax.plot(x, y, linestyle='-', drawstyle='steps-post', color=channel_color, linewidth=0.5)
+                        
+                        if automation_last_dot["masked"]:
+                            color_alpha = 0.2
+                        else:
+                            color_alpha = 1.0
 
-                    # Add the tailed line up to the end of the chart
-                    x = [
-                        float(channel_group_plotlist[-1]["position"]),
-                        float(last_position_measure * beats_per_measure)
-                    ]
-                    y = [
-                        channel_group_plotlist[-1]["value"],
-                        channel_group_plotlist[-1]["value"]
-                    ]
+                        edge_color: str = 'black'
+                        if not automation_last_dot["enabled"]:
+                            edge_color = 'white'
+                            color_alpha = 0.25
+                        
+                        # Actual data points
+                        marker: str = 'o'
+                        info: str = str(channel_group[0] + 1)
+                        match automation_operand:
+                            case oe.ControlChange():
+                                info += f".{automation_operand._number}"
+                            case oe.Aftertouch():
+                                marker = 'v'
+                                info += f".A"
+                            case _: # PitchBend
+                                marker = 'P'
+                                info += f".P"
 
-                    # Stepped line connecting the points
-                    self._ax.plot(x, y, linestyle='-', drawstyle='steps-post', color=channel_color, linewidth=0.5)
-                    # Actual data points
-                    self._ax.plot(x, y, marker='None', linestyle='None', color=channel_color, markersize=6)
+                        self._ax.plot(x, y, marker=marker, linestyle='None', color=channel_color,
+                                    markeredgecolor=edge_color, markeredgewidth=1, markersize=6, alpha = color_alpha)
 
-                    y_pos: int = automation["value"] + 2
-                    x_pos = automation["position"]
-                    self._ax.text(x_pos, y_pos, info, ha='center', va='bottom', fontsize=8,
-                        color='black',  # Outline color
-                        path_effects=[patheffects.withStroke(linewidth=1.0, foreground=channel_color)],
-                        alpha=color_alpha)
+                        # Add the tailed line up to the end of the chart
+                        x = [
+                            float(channel_group_plotlist[-1]["position"]),
+                            float(last_position_measure * beats_per_measure)
+                        ]
+                        y = [
+                            channel_group_plotlist[-1]["value"],
+                            channel_group_plotlist[-1]["value"]
+                        ]
+
+                        # Stepped line connecting the points
+                        self._ax.plot(x, y, linestyle='-', drawstyle='steps-post', color=channel_color, linewidth=0.5)
+                        # Actual data points
+                        self._ax.plot(x, y, marker='None', linestyle='None', color=channel_color, markersize=6)
+
+                        y_pos: int = automation_last_dot["value"] + 2
+                        x_pos = automation_last_dot["position"]
+                        self._ax.text(x_pos, y_pos, info, ha='center', va='bottom', fontsize=8,
+                            color='black',  # Outline color
+                            path_effects=[patheffects.withStroke(linewidth=1.0, foreground=channel_color)],
+                            alpha=color_alpha)
 
         else:  # Empty watermark
 

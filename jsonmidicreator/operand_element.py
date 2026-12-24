@@ -6230,6 +6230,8 @@ class Automation(Composed):
         self_playlist: list[dict] = []
         if not isinstance(position_beats, Fraction):
             position_beats = Fraction(0)
+        # Returns with the wrong self class
+        # return super().getPlotlist(position_beats)
         for single_element in self.get_element_components():
             self_playlist.extend(single_element.getPlotlist(position_beats))
         return self_playlist
