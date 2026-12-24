@@ -25,44 +25,6 @@ from . import operand as o
 from . import operand_label as ol
 
 
-def _normalize_dsl(dsl: str) -> str:
-    """
-    Converts a raw DSL string into a strict canonical format:
-    - elements separated by ','
-    - whitespace removed as structure
-    - preserves ':' and '_'
-
-    Literal Syntax instead of Inference Syntax
-    DSL stands for Domain-Specific Language
-    """
-
-    # 1. Normalize line breaks to spaces
-    dsl = dsl.replace("\n", " ")
-
-    # # 2. Remove spaces
-    # dsl = dsl.replace(" ", "")  # DON'T DO THIS, SAMPLES HAVE SPACES IN NAMES
-
-    # 2a. Remove spaces around commas
-    dsl = re.sub(r"\s*,\s*", ",", dsl)
-
-    # 2b. Remove spaces around colons
-    dsl = re.sub(r"\s*:\s*", ":", dsl)
-
-    # 2c. Remove spaces around underscores
-    dsl = re.sub(r"\s*_\s*", "_", dsl)
-
-    # 4. Collapse multiple commas
-    dsl = re.sub(r",+", ",", dsl)
-
-    # 5. Remove leading/trailing commas
-    dsl = dsl.strip(",")
-
-    # 6. Remove leading/trailing spaces
-    dsl = dsl.strip(" ")
-
-    return dsl
-
-
 
 class Data(o.Operand):
     """`Data`
@@ -691,7 +653,43 @@ class DSL(String):
 
     Keeps a string and not any other type of data.
     """
-    pass
+    @staticmethod
+    def normalize(dsl: str) -> str:
+        """
+        Converts a raw DSL string into a strict canonical format:
+        - elements separated by ','
+        - whitespace removed as structure
+        - preserves ':' and '_'
+
+        Literal Syntax instead of Inference Syntax
+        DSL stands for Domain-Specific Language
+        """
+
+        # 1. Normalize line breaks to spaces
+        dsl = dsl.replace("\n", " ")
+
+        # # 2. Remove spaces
+        # dsl = dsl.replace(" ", "")  # DON'T DO THIS, SAMPLES HAVE SPACES IN NAMES
+
+        # 2a. Remove spaces around commas
+        dsl = re.sub(r"\s*,\s*", ",", dsl)
+
+        # 2b. Remove spaces around colons
+        dsl = re.sub(r"\s*:\s*", ":", dsl)
+
+        # 2c. Remove spaces around underscores
+        dsl = re.sub(r"\s*_\s*", "_", dsl)
+
+        # 4. Collapse multiple commas
+        dsl = re.sub(r",+", ",", dsl)
+
+        # 5. Remove leading/trailing commas
+        dsl = dsl.strip(",")
+
+        # 6. Remove leading/trailing spaces
+        dsl = dsl.strip(" ")
+
+        return dsl
 
 
 
@@ -738,7 +736,7 @@ class Line(DSL):
     """
     def get_token(self, index: int) -> str | None:
         line_dsl: str = self._data
-        normalized_dsl: str = _normalize_dsl(line_dsl)
+        normalized_dsl: str = DSL.normalize(line_dsl)
         element_tokens: list[str] = normalized_dsl.split(",")
         if index < len(element_tokens):
             return element_tokens[index]
@@ -747,7 +745,7 @@ class Line(DSL):
 
     def get_tokens(self) -> list[str]:
         line_dsl: str = self._data
-        normalized_dsl: str = _normalize_dsl(line_dsl)
+        normalized_dsl: str = DSL.normalize(line_dsl)
         return normalized_dsl.split(",")
 
     # CHAINABLE OPERATIONS
@@ -823,7 +821,7 @@ class Token(DSL):
 
     def get_field(self, index: int) -> str | None:
         token_dsl: str = self._data
-        normalized_dsl: str = _normalize_dsl(token_dsl)
+        normalized_dsl: str = DSL.normalize(token_dsl)
         element_fields: list[str] = normalized_dsl.split(":")
         if index < len(element_fields):
             return element_fields[index]
@@ -832,7 +830,7 @@ class Token(DSL):
 
     def get_fields(self) -> list[str]:
         line_dsl: str = self._data
-        normalized_dsl: str = _normalize_dsl(line_dsl)
+        normalized_dsl: str = DSL.normalize(line_dsl)
         return normalized_dsl.split(":")
 
     
@@ -923,7 +921,7 @@ class Field(DSL):
 
     def get_parameter(self, index: int) -> str | None:
         token_dsl: str = self._data
-        normalized_dsl: str = _normalize_dsl(token_dsl)
+        normalized_dsl: str = DSL.normalize(token_dsl)
         element_fields: list[str] = normalized_dsl.split("_")
         if index < len(element_fields):
             return element_fields[index]
@@ -932,7 +930,7 @@ class Field(DSL):
 
     def get_parameters(self) -> list[str]:
         line_dsl: str = self._data
-        normalized_dsl: str = _normalize_dsl(line_dsl)
+        normalized_dsl: str = DSL.normalize(line_dsl)
         return normalized_dsl.split("_")
 
     # CHAINABLE OPERATIONS

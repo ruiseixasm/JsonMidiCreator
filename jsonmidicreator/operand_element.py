@@ -153,7 +153,7 @@ class Element(o.Operand):
     def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> bool:
         if isinstance(previous_element, Element):   # Same as `previous_element.finish()`
             self._position_beats = previous_element._position_beats + previous_element._duration_beats
-        token = od._normalize_dsl(token)
+        token = od.DSL.normalize(token)
         token_operand = od.Token(token)
         field_1: str = token_operand.get_field(1)
         if field_1 is not None and field_1 != "":
@@ -1769,7 +1769,7 @@ class ChannelElement(DeviceElement):
     def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> bool:
         if not super()._set_element_from_token(token, previous_element):
             return False
-        token = od._normalize_dsl(token)
+        token = od.DSL.normalize(token)
         token_operand = od.Token(token)
         field_0: str = token_operand.get_field(0)
         if field_0 is not None and field_0 != "":
@@ -1951,7 +1951,7 @@ class PairedMessage(ChannelElement):
     def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> bool:
         if not super()._set_element_from_token(token, previous_element):
             return False
-        token = od._normalize_dsl(token)
+        token = od.DSL.normalize(token)
         token_operand = od.Token(token)
         # Set tied or untied
         field_1: str = token_operand.get_field(1)
@@ -2081,7 +2081,7 @@ class Trigger(PairedMessage):
     def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> bool:
         if not super()._set_element_from_token(token, previous_element):
             return False
-        token = od._normalize_dsl(token)
+        token = od.DSL.normalize(token)
         token_operand = od.Token(token)
         # Set Pitch
         field_2: str = token_operand.get_field(2)
@@ -2535,7 +2535,7 @@ class Note(PairedMessage):
     def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> bool:
         if not super()._set_element_from_token(token, previous_element):
             return False
-        token = od._normalize_dsl(token)
+        token = od.DSL.normalize(token)
         token_operand = od.Token(token)
         # Set Pitch
         field_2: str = token_operand.get_field(2)
@@ -2930,7 +2930,7 @@ class Rhythm(Aggregated):
     def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> bool:
         if not super()._set_element_from_token(token, previous_element):
             return False
-        token = od._normalize_dsl(token)
+        token = od.DSL.normalize(token)
         token_fields: list[str] = token.split(":")
         # Remove the positional and duration field from the token
         if len(token_fields) > 2:
@@ -3149,7 +3149,7 @@ class Tuplet(Rhythm):
     def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> bool:
         if not super()._set_element_from_token(token, previous_element):
             return False
-        token = od._normalize_dsl(token)
+        token = od.DSL.normalize(token)
         token_operand = od.Token(token)
         field_0: str = token_operand.get_field(0)
         if field_0 is not None and field_0 != "":
@@ -3767,7 +3767,7 @@ class Cluster(Polyphony):
     def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> bool:
         if not super()._set_element_from_token(token, previous_element):
             return False
-        token = od._normalize_dsl(token)
+        token = od.DSL.normalize(token)
         token_operand = od.Token(token)
         # Set Pitches
         field_2: str = token_operand.get_field(2)
@@ -4170,7 +4170,7 @@ class Chord(KeyScale):
     def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> bool:
         if not super()._set_element_from_token(token, previous_element):
             return False
-        token = od._normalize_dsl(token)
+        token = od.DSL.normalize(token)
         token_operand = od.Token(token)
         field_0: str = token_operand.get_field(0)
         if field_0 is not None and field_0 != "":
@@ -4440,7 +4440,7 @@ class ControlChange(Automatable):
     def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> bool:
         if not super()._set_element_from_token(token, previous_element):
             return False
-        token = od._normalize_dsl(token)
+        token = od.DSL.normalize(token)
         token_operand = od.Token(token)
         # Set Value and Number for the controller
         field_2: str = token_operand.get_field(2)
@@ -5409,7 +5409,7 @@ class Aftertouch(Automatable):
     def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> bool:
         if not super()._set_element_from_token(token, previous_element):
             return False
-        token = od._normalize_dsl(token)
+        token = od.DSL.normalize(token)
         token_operand = od.Token(token)
         # Set Pressure
         field_2: str = token_operand.get_field(2)
@@ -5805,7 +5805,7 @@ class PitchBend(Automatable):
     def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> bool:
         if not super()._set_element_from_token(token, previous_element):
             return False
-        token = od._normalize_dsl(token)
+        token = od.DSL.normalize(token)
         token_operand = od.Token(token)
         # Set Pressure
         field_2: str = token_operand.get_field(2)
@@ -6068,7 +6068,7 @@ class Automation(Element):
         # !!! REVERSED   # Sets the Duration and Position ONLY (not stackable)
         if not super()._set_element_from_token(token, previous_element):
             return False
-        token = od._normalize_dsl(token)
+        token = od.DSL.normalize(token)
         token_operand = od.Token(token)
         # Sets the parameter element
         field_0: str = token_operand.get_field(0)
@@ -6383,7 +6383,7 @@ class ProgramChange(SingleMessage):
     def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> bool:
         if not super()._set_element_from_token(token, previous_element):
             return False
-        token = od._normalize_dsl(token)
+        token = od.DSL.normalize(token)
         token_operand = od.Token(token)
         # Set Program number (nth based (1))
         field_2: str = token_operand.get_field(2)
@@ -6628,7 +6628,7 @@ _element_type: dict[str, type] = {
 def _get_element_from_token(token: str, previous_element: Union['Element', None] = None, owner_clip: 'Clip' = None) -> Element | ol.Null:
     from . import operand_container as oc
     element: Element | ol.Null = ol.Null()
-    token = od._normalize_dsl(token)
+    token = od.DSL.normalize(token)
     if token != "":
         element_class: type = Note
         if isinstance(previous_element, Element):
@@ -6695,7 +6695,7 @@ _operand_type: dict[str, type] = {
 
 def _get_operand_from_field(field: str) -> o.Operand:
     operand: o.Operand = ol.Null()
-    field = od._normalize_dsl(field)
+    field = od.DSL.normalize(field)
     if field != "":
         operand_class: type = ra.Position
         # Get Parameter

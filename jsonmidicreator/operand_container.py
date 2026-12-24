@@ -1395,7 +1395,7 @@ class Composition(Container):
             case og.TimeSignature():
                 self._set_time_signature(operand, False)
             case str():
-                field = od._normalize_dsl(operand)
+                field = od.DSL.normalize(operand)
                 if field.find("ts_") == 0:
                     timesignature_parameters = field.split("_")
                     if len(timesignature_parameters) > 1:
