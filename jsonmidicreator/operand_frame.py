@@ -1606,18 +1606,29 @@ class OnBeat(ClipFilter):
 
     An `OnBeat` selects only elements with their `Position` on the `Beat`.
 
+    In *1 & 2 & 3 & 4* are the *1*, *2*, *3* and *4* beats.
+
     Parameters
     ----------
     None : `OnBeat` doesn't have parameters to be set.
     """
     def _update_filtered_elements(self, filtered_elements: list['oe.Element']) -> Self:
         on_beat_elements: list[oe.Element] = []
-        steps_per_beat: int = int(1 / og.settings._quantization)
-        for single_item in filtered_elements:
-            if isinstance(single_item, oe.Element):
-                position_step: int = single_item % ra.Step() % int()
-                if position_step % steps_per_beat == 0:
-                    on_beat_elements.append(single_item)
+
+        if filtered_elements:
+            # Elements have a common Time Signature
+            ts = filtered_elements[0]._get_time_signature()
+            # Steps per beat derived from TimeSignature beat unit and quantization resolution
+            steps_per_beat: int = int(1 / og.settings._quantization)
+            steps_per_measure: int = steps_per_beat * ts._top
+            
+            if steps_per_beat > 0 and steps_per_measure > 0:
+                for single_element in filtered_elements:
+                    position_step: int = single_element % ra.Step() % int()
+                    step_in_bar: int = position_step % steps_per_measure
+                    if step_in_bar % steps_per_beat == 0:
+                        on_beat_elements.append(single_element)
+
         return super()._update_filtered_elements(on_beat_elements)
 
 
@@ -1627,18 +1638,29 @@ class OffBeat(ClipFilter):
 
     An `OffBeat` selects only elements with their `Position` off the `Beat`.
 
+    In *1 & 2 & 3 & 4* are the *&* beats.
+
     Parameters
     ----------
     None : `OffBeat` doesn't have parameters to be set.
     """
     def _update_filtered_elements(self, filtered_elements: list['oe.Element']) -> Self:
         off_beat_elements: list[oe.Element] = []
-        steps_per_beat: int = int(1 / og.settings._quantization)
-        for single_item in filtered_elements:
-            if isinstance(single_item, oe.Element):
-                position_step: int = single_item % ra.Step() % int()
-                if position_step % steps_per_beat == round(steps_per_beat / 2):
-                    off_beat_elements.append(single_item)
+        
+        if filtered_elements:
+            # Elements have a common Time Signature
+            ts = filtered_elements[0]._get_time_signature()
+            # Steps per beat derived from TimeSignature beat unit and quantization resolution
+            steps_per_beat: int = int(1 / og.settings._quantization)
+            steps_per_measure: int = steps_per_beat * ts._top
+            
+            if steps_per_beat > 0 and steps_per_measure > 0:
+                for single_element in filtered_elements:
+                    position_step: int = single_element % ra.Step() % int()
+                    step_in_bar: int = position_step % steps_per_measure
+                    if step_in_bar % steps_per_beat == int(steps_per_beat / 2):
+                        off_beat_elements.append(single_element)
+                        
         return super()._update_filtered_elements(off_beat_elements)
 
 
