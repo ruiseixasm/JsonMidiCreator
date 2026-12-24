@@ -6023,8 +6023,8 @@ class PitchBend(Automatable):
 
 
 
-class Automation(Element):
-    """`Element -> Automation`
+class Automation(Composed):
+    """`Element -> Composed -> Automation`
 
     An `Automation` is an element that controls the values as parameters like `ControlChange`, `Aftertouch` or `PitchBend`
     elements.
