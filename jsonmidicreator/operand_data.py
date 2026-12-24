@@ -692,6 +692,13 @@ class DSL(String):
         return dsl
 
 
+    @staticmethod
+    def strip_parentheses(field: str) -> str:
+        if field.startswith("(") and field.endswith(")"):
+            return field[1:-1]
+        return field
+
+
 
 class Line(DSL):
     """`Data -> String -> DSL -> Line`
@@ -845,10 +852,10 @@ class Token(DSL):
             elif char == ")":
                 depth -= 1
             elif char == ":" and depth == 0:
-                fields.append(token_dsl[start:index])
+                fields.append(DSL.strip_parentheses(token_dsl[start:index]))
                 start = index + 1
 
-        fields.append(token_dsl[start:])
+        fields.append(DSL.strip_parentheses(token_dsl[start:]))
         return fields
 
 
