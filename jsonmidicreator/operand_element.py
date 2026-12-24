@@ -2657,42 +2657,39 @@ class Note(PairedMessage):
     def getPlotlist(self, position_beats: Fraction | None = None) -> list[dict]:
         
         self_plotlist: list[dict] = []
-        component_elements: list[Element] = self.get_element_components()
+        
+        if self._duration_beats == 0:
+            return []
 
-        for single_note in component_elements:
+        pitch_int: int = self._pitch.get_absolute_pitch()
+        if self.is_clipped(pitch_int):
+            return []
 
-            if single_note._duration_beats == 0:
-                continue    # Next note
+        position_on: Fraction = Fraction(0)
+        if position_beats is not None:
+            position_on = position_beats + self._position_beats
 
-            pitch_int: int = single_note._pitch.get_absolute_pitch()
-            if single_note.is_clipped(pitch_int):
-                continue    # Next note
+        position_off: Fraction = position_on + self._duration_beats
 
-            position_on: Fraction = Fraction(0)
-            if position_beats is not None:
-                position_on = position_beats + single_note._position_beats
-
-            position_off: Fraction = position_on + single_note._duration_beats
-
-            self_plotlist.append(
-                {
-                    "note": {
-                        "position_on": position_on,
-                        "position_off": position_off,
-                        "pitch": pitch_int,
-                        "tonic_key": single_note._pitch._tonic_key % 12,
-                        "sharps": single_note._pitch.get_sharps(),
-                        "mode": single_note._pitch._diatonic_mode_0,
-                        "key_tonic": single_note._pitch._tonic_key,
-                        "accidentals": single_note._pitch % ou.Accidental() % int(),
-                        "velocity": single_note._velocity,
-                        "channel": single_note._channel_0,
-                        "enabled": single_note._enabled,
-                        "masked": single_note._masked,
-                        "self": self
-                    }
+        self_plotlist.append(
+            {
+                "note": {
+                    "position_on": position_on,
+                    "position_off": position_off,
+                    "pitch": pitch_int,
+                    "tonic_key": self._pitch._tonic_key % 12,
+                    "sharps": self._pitch.get_sharps(),
+                    "mode": self._pitch._diatonic_mode_0,
+                    "key_tonic": self._pitch._tonic_key,
+                    "accidentals": self._pitch % ou.Accidental() % int(),
+                    "velocity": self._velocity,
+                    "channel": self._channel_0,
+                    "enabled": self._enabled,
+                    "masked": self._masked,
+                    "self": self
                 }
-            )
+            }
+        )
 
         return self_plotlist
 
