@@ -6166,7 +6166,7 @@ class Automation(Composed):
         component_elements: list[ChannelElement] = []
         if isinstance(self._parameter, Automatable):
             first_element = self._parameter.copy()
-            first_element._position_beats = self._position_beats
+            first_element._position_beats = Fraction(0)
             first_element._duration_beats = self._duration_beats
             component_elements.append(first_element)
             if self._dots:
@@ -6230,6 +6230,9 @@ class Automation(Composed):
         self_playlist: list[dict] = []
         if not isinstance(position_beats, Fraction):
             position_beats = Fraction(0)
+        else:
+            position_beats += self._position_beats
+        
         # Returns with the wrong self class
         # return super().getPlotlist(position_beats)
         for single_element in self.get_element_components():
@@ -6243,6 +6246,9 @@ class Automation(Composed):
         self_playlist: list[dict] = []
         if not isinstance(position_beats, Fraction):
             position_beats = Fraction(0)
+        else:
+            position_beats += self._position_beats
+            
         for single_element in self.get_element_components():
             self_playlist.extend(single_element.getPlaylist(position_beats, devices_header))
         return self_playlist
@@ -6254,6 +6260,9 @@ class Automation(Composed):
         self_midilist: list[dict] = []
         if not isinstance(position_beats, Fraction):
             position_beats = Fraction(0)
+        else:
+            position_beats += self._position_beats
+
         for single_element in self.get_element_components():
             self_midilist.extend(single_element.getMidilist(position_beats))    # extends the list with other list
         return self_midilist
