@@ -976,32 +976,11 @@ class Subclip(Element):
     def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> bool:
         if not super()._set_element_from_token(token, previous_element):
             return False
-        token = od.DSL.normalize(token)
         token_operand = od.Token(token)
-        token_operand.remove_field(0)
-        # Set Pitches
-        field_2: str = token_operand.get_field(2)
-        if field_2 is not None:
-            self._pitches = []
-            field = od.Field(field_2)
-            field_parameters = field.get_parameters()
-            for parameter in field_parameters:
-                if parameter is not None:
-                    new_pitch = og.Pitch()
-                    # Extract Major and minor
-                    major = 'M' if 'M' in parameter else ''
-                    minor = 'm' if 'm' in parameter else ''
-                    # Get the remaining string without letter and accidental
-                    parameter = parameter.replace(major, '')
-                    parameter = parameter.replace(minor, '')
-                    if major:
-                        new_pitch << ou.Major()
-                    elif minor:
-                        new_pitch << ou.Minor()
-                    new_pitch << parameter
-                    self._pitches.append(new_pitch)
-            if self._pitches:
-                self._root_note << self._pitches[0] # Sets root note pitch
+        token_operand.remove_field(1).remove_field(0)
+        token_fields = token_operand.get_fields()
+        for clip_line in token_fields:
+            self._clip << od.Line(clip_line)
         return True
 
 
