@@ -578,7 +578,7 @@ class Plot(Process):
                         bar_height: float = 0.40
                     bar_hatch: str = ''
                     line_style: str = 'solid'
-                    if isinstance(single_note["self"], oe.KeyScale):
+                    if isinstance(single_note["self"], oe.Polyphony):
                         line_style = 'dashed'
                     elif isinstance(single_note["self"], oe.Rhythm):
                         line_style = 'dotted'
@@ -603,8 +603,8 @@ class Plot(Process):
                             height=bar_height, color=channel_color, hatch=bar_hatch, edgecolor=edge_color, linewidth=1.0, linestyle=line_style, alpha=color_alpha)
 
                     info: str = ""
-                    if single_note["self"]._tied:
-                        info += " Tied"
+                    if isinstance(single_note["self"], oe.Aggregated):
+                        info += " " + single_note["self"].__class__.__name__
                     self._ax.text(float(single_note["position_on"]), single_note["pitch"] + 0.3, info, ha='left', va='bottom', fontsize=4,
                         color='black',  # Outline color
                         path_effects=[patheffects.withStroke(linewidth=1.0, foreground=channel_color)],

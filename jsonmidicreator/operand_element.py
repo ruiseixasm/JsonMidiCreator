@@ -2866,9 +2866,11 @@ class Aggregated(Element):
 
         for single_element in component_elements:
 
-            self_plotlist.extend(
-                single_element.getPlotlist(position_beats)
-            )
+            element_plotlist: list[dict] = single_element.getPlotlist(position_beats)
+            for single_dict in element_plotlist:
+                for value in single_dict.values():
+                    value["self"] = self
+            self_plotlist.extend(element_plotlist)
 
         return self_plotlist
 
