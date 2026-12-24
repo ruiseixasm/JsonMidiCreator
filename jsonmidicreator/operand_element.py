@@ -506,10 +506,12 @@ class Element(o.Operand):
                 self._position_beats        = ra.Measure(self, operand) % ra.Beats() % Fraction()
             case str():
                 # In Element strings are never lines
-                if operand.find(":") != -1:  # ":" is what defines a Token
+                if od.Token.is_a_token(operand):  # ":" is what defines a Token
                     self << od.Token(operand)
-                elif operand.find("_") != -1:  # "_" is what defines a Field
+                elif od.Field.is_a_field(operand):  # "_" is what defines a Field
                     self << od.Field(operand)
+                else:
+                    super().__lshift__(operand)
             case od.Token():
                 self._set_element_from_token(operand._data)
             case od.Field():
