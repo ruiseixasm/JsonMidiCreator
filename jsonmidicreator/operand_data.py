@@ -762,23 +762,26 @@ class Line(DSL):
         return DSL.has_top_level(string, ",") and DSL.has_top_level(string, ":")
 
 
-    def get_tokens(self) -> list[str]:
-        """For things like: `sc:1/4:(:, r:, n:):(:, :):(:, :, :, :), n:1/4`"""
-        line_dsl: str = DSL.normalize(self._data)
+    def get_tokens(self, keep_parenthesis: bool = False) -> list[str]:
+        """For things like: `n_10`"""
+        token_dsl: str = DSL.normalize(self._data)
         tokens: list[str] = []
         depth: int = 0
         start: int = 0
 
-        for index, char in enumerate(line_dsl):
+        for index, char in enumerate(token_dsl):
             if char == "(":
                 depth += 1
             elif char == ")":
                 depth -= 1
             elif char == "," and depth == 0:
-                tokens.append(line_dsl[start:index])
+                token = token_dsl[start:index]
+                tokens.append(token if keep_parenthesis else DSL.strip_parentheses(token))
                 start = index + 1
 
-        tokens.append(line_dsl[start:])
+        token = token_dsl[start:]
+        tokens.append(token if keep_parenthesis else DSL.strip_parentheses(token))
+
         return tokens
 
 
@@ -786,8 +789,8 @@ class Line(DSL):
         return len(self.get_tokens())
 
     
-    def get_token(self, index: int) -> str | None:
-        tokens = self.get_tokens()
+    def get_token(self, index: int, keep_parenthesis: bool = False) -> str | None:
+        tokens = self.get_tokens(keep_parenthesis)
         if index < len(tokens):
             return tokens[index]
         return None
@@ -890,30 +893,33 @@ class Token(DSL):
     @staticmethod
     def is_a_token(string: str) -> bool:
         return DSL.has_top_level(string, ":")
-    
 
-    def get_fields(self) -> list[str]:
-        """For things like: `sc:1/4:(:, r:, n:):(:, :):(:, :, :, :)`"""
-        token_dsl: str = DSL.normalize(self._data)
+
+    def get_fields(self, keep_parenthesis: bool = False) -> list[str]:
+        """For things like: `n_10`"""
+        field_dsl: str = DSL.normalize(self._data)
         fields: list[str] = []
         depth: int = 0
         start: int = 0
 
-        for index, char in enumerate(token_dsl):
+        for index, char in enumerate(field_dsl):
             if char == "(":
                 depth += 1
             elif char == ")":
                 depth -= 1
             elif char == ":" and depth == 0:
-                fields.append(DSL.strip_parentheses(token_dsl[start:index]))
+                field = field_dsl[start:index]
+                fields.append(field if keep_parenthesis else DSL.strip_parentheses(field))
                 start = index + 1
 
-        fields.append(DSL.strip_parentheses(token_dsl[start:]))
+        field = field_dsl[start:]
+        fields.append(field if keep_parenthesis else DSL.strip_parentheses(field))
+
         return fields
 
 
-    def get_field(self, index: int) -> str | None:
-        fields = self.get_fields()
+    def get_field(self, index: int, keep_parenthesis: bool = False) -> str | None:
+        fields = self.get_fields(keep_parenthesis)
         if index < len(fields):
             return fields[index]
         return None
@@ -1022,7 +1028,7 @@ class Field(DSL):
         return DSL.has_top_level(string, "_")
 
     
-    def get_parameters(self) -> list[str]:
+    def get_parameters(self, keep_parenthesis: bool = False) -> list[str]:
         """For things like: `n_10`"""
         parameter_dsl: str = DSL.normalize(self._data)
         parameters: list[str] = []
@@ -1035,15 +1041,18 @@ class Field(DSL):
             elif char == ")":
                 depth -= 1
             elif char == "_" and depth == 0:
-                parameters.append(DSL.strip_parentheses(parameter_dsl[start:index]))
+                field = parameter_dsl[start:index]
+                parameters.append(field if keep_parenthesis else DSL.strip_parentheses(field))
                 start = index + 1
 
-        parameters.append(DSL.strip_parentheses(parameter_dsl[start:]))
+        field = parameter_dsl[start:]
+        parameters.append(field if keep_parenthesis else DSL.strip_parentheses(field))
+
         return parameters
 
 
-    def get_parameter(self, index: int) -> str | None:
-        parameters = self.get_parameters()
+    def get_parameter(self, index: int, keep_parenthesis: bool = False) -> str | None:
+        parameters = self.get_parameters(keep_parenthesis)
         if index < len(parameters):
             return parameters[index]
         return None

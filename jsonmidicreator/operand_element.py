@@ -2705,8 +2705,9 @@ class Subclip(Aggregated):
         token_operand = od.Token(token)
         token_operand.remove_field(1).remove_field(0)
         token_fields = token_operand.get_fields()
-        for clip_line in token_fields:
-            self._clip << od.Line(clip_line)
+        self._clip << []    # Start with a clean state
+        for field in token_fields:
+            self._clip += od.Line(field)
         return True
 
 

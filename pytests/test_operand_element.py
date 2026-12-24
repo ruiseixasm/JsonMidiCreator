@@ -720,7 +720,7 @@ def test_element_token():
     # clip >> Plot()
     # assert subclip == clip
 
-# test_element_token()
+test_element_token()
 
 
 def test_element_field():
