@@ -698,6 +698,21 @@ class DSL(String):
             return field[1:-1]
         return field
 
+    
+    @staticmethod
+    def has_top_level(text: str, separator: str) -> bool:
+        depth = 0
+
+        for char in text:
+            if char == "(":
+                depth += 1
+            elif char == ")":
+                depth -= 1
+            elif char == separator and depth == 0:
+                return True
+
+        return False
+
 
 
 class Line(DSL):
@@ -741,6 +756,11 @@ class Line(DSL):
     ----------
     str("") : A DSL string with multiple tokens separated with `,` like `"n:1/8:C5#, n_9:1/8::75"`.
     """
+    @staticmethod
+    def is_a_line(string: str) -> bool:
+        return DSL.has_top_level(string, ",") and DSL.has_top_level(string, ":")
+
+
     def get_tokens(self) -> list[str]:
         """For things like: `sc:1/4:(:, r:, n:):(:, :):(:, :, :, :), n:1/4`"""
         line_dsl: str = DSL.normalize(self._data)
@@ -766,7 +786,6 @@ class Line(DSL):
         if index < len(tokens):
             return tokens[index]
         return None
-
 
     # CHAINABLE OPERATIONS
 

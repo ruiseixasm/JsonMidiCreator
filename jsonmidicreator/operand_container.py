@@ -2187,7 +2187,7 @@ class Clip(Composition):  # Just a container of Elements
 
             case str():
                 # "," and ":" is what defines a Token of multiple elements (Clip)
-                if ":" in operand and "," in operand:
+                if od.Line.is_a_line(operand):
                     self.__lshift__(od.Line(operand))
                 else:
                     super().__lshift__(operand)
