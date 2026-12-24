@@ -718,9 +718,9 @@ def test_element_token():
     clip = Note(1/6) * 3 << Name("Clip")
     # subclip >> Plot(block=False)
     # clip >> Plot()
-    # assert subclip == clip
+    assert subclip << Decompose() == clip
 
-test_element_token()
+# test_element_token()
 
 
 def test_element_field():

@@ -798,7 +798,7 @@ class Line(DSL):
     # CHAINABLE OPERATIONS
 
     def replace_token(self, index: int, token: str) -> Self:
-        tokens = self.get_tokens()
+        tokens = self.get_tokens(keep_parenthesis=True)
         # Ensure the index exists
         if index < len(tokens):
             # Replace the token
@@ -809,7 +809,7 @@ class Line(DSL):
 
     
     def delete_token(self, index: int) -> Self:
-        tokens = self.get_tokens()
+        tokens = self.get_tokens(keep_parenthesis=True)
         if index < len(tokens):
             tokens[index] = ""
             # Rebuild the token string
@@ -818,7 +818,7 @@ class Line(DSL):
 
 
     def remove_token(self, index: int) -> Self:
-        tokens = self.get_tokens()
+        tokens = self.get_tokens(keep_parenthesis=True)
         if index < len(tokens):
             tokens.pop(index)
             # Rebuild the token string
@@ -932,7 +932,7 @@ class Token(DSL):
     # CHAINABLE OPERATIONS
 
     def replace_field(self, index: int, field: str) -> Self:
-        fields = self.get_fields()
+        fields = self.get_fields(keep_parenthesis=True)
         # Ensure the index exists
         if index < len(fields):
             # Replace the field
@@ -943,7 +943,7 @@ class Token(DSL):
 
 
     def delete_field(self, index: int) -> Self:
-        fields = self.get_fields()
+        fields = self.get_fields(keep_parenthesis=True)
         if index < len(fields):
             fields[index] = ""
             # Rebuild the token string
@@ -952,7 +952,7 @@ class Token(DSL):
 
 
     def remove_field(self, index: int) -> Self:
-        fields = self.get_fields()
+        fields = self.get_fields(keep_parenthesis=True)
         if index < len(fields):
             fields.pop(index)
             # Rebuild the field string
@@ -1064,7 +1064,7 @@ class Field(DSL):
     # CHAINABLE OPERATIONS
 
     def replace_parameter(self, index: int, parameter: str) -> Self:
-        parameters = self.get_parameters()
+        parameters = self.get_parameters(keep_parenthesis=True)
         # Ensure the index exists
         if index < len(parameters):
             # Replace the field
@@ -1075,7 +1075,7 @@ class Field(DSL):
 
 
     def delete_parameter(self, index: int) -> Self:
-        parameters = self.get_parameters()
+        parameters = self.get_parameters(keep_parenthesis=True)
         if index < len(parameters):
             parameters[index] = ""
             # Rebuild the token string
@@ -1084,7 +1084,7 @@ class Field(DSL):
 
 
     def remove_parameter(self, index: int) -> Self:
-        parameters = self.get_parameters()
+        parameters = self.get_parameters(keep_parenthesis=True)
         if index < len(parameters):
             parameters.pop(index)
             # Rebuild the parameter string
