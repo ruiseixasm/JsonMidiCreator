@@ -735,7 +735,7 @@ class Line(DSL):
     str("") : A DSL string with multiple tokens separated with `,` like `"n:1/8:C5#, n_9:1/8::75"`.
     """
     def get_tokens(self) -> list[str]:
-        """For things like: `sc:1/4:(:, r:, n:)(:, :)(:, :, :, :):123`"""
+        """For things like: `sc:1/4:(:, r:, n:):(:, :):(:, :, :, :), n:1/4`"""
         line_dsl: str = DSL.normalize(self._data)
         tokens: list[str] = []
         depth: int = 0
@@ -833,7 +833,7 @@ class Token(DSL):
 
 
     def get_fields(self) -> list[str]:
-        """For things like: `sc:1/4:(:, r:, n:)(:, :)(:, :, :, :):123`"""
+        """For things like: `sc:1/4:(:, r:, n:):(:, :):(:, :, :, :)`"""
         token_dsl: str = DSL.normalize(self._data)
         fields: list[str] = []
         depth: int = 0
