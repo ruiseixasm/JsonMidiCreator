@@ -695,21 +695,31 @@ class Line(String):
     The first field(:) for each token(,) in a `Line`, like in `"c:3b:F, c_-_4_1:3b"` has a tag that represents the
     respective `Element`, these are the tags:
 
-        +------+-----------------+
-        | Tag  | Element         |
-        +------+-----------------+
-        | "r"  | Rest            |
-        | "t"  | Trigger         |
-        | "n"  | Note (optional) |
-        | "c"  | Chord           |
-        | "rt" | Retrigger       |
-        | "cl" | Cluster         |
-        | "cc" | ControlChange   |
-        | "pb" | PitchBend       |
-        | "pc" | ProgramChange   |
-        | "at" | Aftertouch      |
-        | "a"  | Automation      |
-        +------+-----------------+
+        +-------+-----------------+
+        | Tag   | Element         |
+        +-------+-----------------+
+        | "r"   | Rest            |
+        | "t"   | Trigger         |
+        | "n"   | Note (default)  |
+        | "c"   | Chord           |
+        | "cl"  | Cluster         |
+        | "tu"  | Tuplet          |
+        | "tr"  | Triplet         |
+        | "br"  | Broken          |
+        | "sh"  | Shuffle         |
+        | "rs"  | ReversedShuffle |
+        | "ga"  | Galop           |
+        | "rg"  | Offset          |
+        | "of"  | ReversedOffset  |
+        | "ro"  | Cluster         |
+        | "cc"  | ControlChange   |
+        | "pb"  | PitchBend       |
+        | "pc"  | ProgramChange   |
+        | "at"  | Aftertouch      |
+        | "a"   | Automation      |
+        | "msb" | BankSelectMSB   |
+        | "lsb" | BankSelectLSB   |
+        +-------+-----------------+
         
     Parameters
     ----------
@@ -764,19 +774,31 @@ class Token(String):
     The first field(:) for a token(,), has a tag, where where in `"c:3b:F"` is the tag "c", this tag represents the
     `Chord` element, these are the all available tags:
 
-        +------+-----------------+
-        | Tag  | Element         |
-        +------+-----------------+
-        | "r"  | Rest            |
-        | "n"  | Note (optional) |
-        | "c"  | Chord           |
-        | "rt" | Retrigger       |
-        | "cl" | Cluster         |
-        | "cc" | ControlChange   |
-        | "pb" | PitchBend       |
-        | "pc" | ProgramChange   |
-        | "at" | Aftertouch      |
-        +------+-----------------+
+        +-------+-----------------+
+        | Tag   | Element         |
+        +-------+-----------------+
+        | "r"   | Rest            |
+        | "t"   | Trigger         |
+        | "n"   | Note (default)  |
+        | "c"   | Chord           |
+        | "cl"  | Cluster         |
+        | "tu"  | Tuplet          |
+        | "tr"  | Triplet         |
+        | "br"  | Broken          |
+        | "sh"  | Shuffle         |
+        | "rs"  | ReversedShuffle |
+        | "ga"  | Galop           |
+        | "rg"  | Offset          |
+        | "of"  | ReversedOffset  |
+        | "ro"  | Cluster         |
+        | "cc"  | ControlChange   |
+        | "pb"  | PitchBend       |
+        | "pc"  | ProgramChange   |
+        | "at"  | Aftertouch      |
+        | "a"   | Automation      |
+        | "msb" | BankSelectMSB   |
+        | "lsb" | BankSelectLSB   |
+        +-------+-----------------+
         
     Parameters
     ----------
@@ -849,6 +871,35 @@ class Field(String):
 
     A `Field` represents the Token components separated with '_', like in `"cl_8:3b:D_-_F_A"`.
     
+    The first parameter(_) for a field(:), has a tag, where where in `"ch_3"` is the tag "ch", this tag represents the
+    `Channel` operand, these are the all available tags for each `Operand`:
+    
+        +-------+--------------------+
+        | Tag   | Operand            |
+        +-------+--------------------+
+        | "p"   | Position (default) |
+        | "d"   | Duration           |
+        | "l"   | Length             |
+        | "gt"  | Gate               |
+        | "ch"  | Channel            |
+        | "pi"  | Pitch              |
+        | "dg"  | Degree             |
+        | "k"   | Key                |
+        | "ks"  | KeySignature       |
+        | "md"  | Mode               |
+        | "o"   | Octave             |
+        | "v"   | Velocity           |
+        | "i"   | Inversion          |
+        | "sz"  | Size               |
+        | "ct"  | Count              |
+        | "sw"  | Swing              |
+        | "n"   | Number             |
+        | "vl"  | Value              |
+        | "b"   | Bend               |
+        | "pg"  | Program            |
+        | "pr"  | Pressure           |
+        +-------+--------------------+
+        
     Parameters
     ----------
     str("") : Any type of operand.
