@@ -1752,7 +1752,6 @@ class OffBeat(ClipFilter):
 
 
 
-
 class OddStep(ClipFilter):
     """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> OddStep`
 
