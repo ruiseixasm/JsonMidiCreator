@@ -734,19 +734,32 @@ class Line(DSL):
     ----------
     str("") : A DSL string with multiple tokens separated with `,` like `"n:1/8:C5#, n_9:1/8::75"`.
     """
+    def get_tokens(self) -> list[str]:
+        """For things like: `sc:1/4:(:, r:, n:)(:, :)(:, :, :, :):123`"""
+        line_dsl: str = DSL.normalize(self._data)
+        tokens: list[str] = []
+        depth: int = 0
+        start: int = 0
+
+        for index, char in enumerate(line_dsl):
+            if char == "(":
+                depth += 1
+            elif char == ")":
+                depth -= 1
+            elif char == "," and depth == 0:
+                tokens.append(line_dsl[start:index])
+                start = index + 1
+
+        tokens.append(line_dsl[start:])
+        return tokens
+
+    
     def get_token(self, index: int) -> str | None:
-        line_dsl: str = self._data
-        normalized_dsl: str = DSL.normalize(line_dsl)
-        element_tokens: list[str] = normalized_dsl.split(",")
-        if index < len(element_tokens):
-            return element_tokens[index]
+        tokens = self.get_tokens()
+        if index < len(tokens):
+            return tokens[index]
         return None
 
-
-    def get_tokens(self) -> list[str]:
-        line_dsl: str = self._data
-        normalized_dsl: str = DSL.normalize(line_dsl)
-        return normalized_dsl.split(",")
 
     # CHAINABLE OPERATIONS
 
@@ -819,19 +832,31 @@ class Token(DSL):
             self._data = ""
 
 
-    def get_field(self, index: int) -> str | None:
-        token_dsl: str = self._data
-        normalized_dsl: str = DSL.normalize(token_dsl)
-        element_fields: list[str] = normalized_dsl.split(":")
-        if index < len(element_fields):
-            return element_fields[index]
-        return None
-
-
     def get_fields(self) -> list[str]:
-        line_dsl: str = self._data
-        normalized_dsl: str = DSL.normalize(line_dsl)
-        return normalized_dsl.split(":")
+        """For things like: `sc:1/4:(:, r:, n:)(:, :)(:, :, :, :):123`"""
+        token_dsl: str = DSL.normalize(self._data)
+        fields: list[str] = []
+        depth: int = 0
+        start: int = 0
+
+        for index, char in enumerate(token_dsl):
+            if char == "(":
+                depth += 1
+            elif char == ")":
+                depth -= 1
+            elif char == ":" and depth == 0:
+                fields.append(token_dsl[start:index])
+                start = index + 1
+
+        fields.append(token_dsl[start:])
+        return fields
+
+
+    def get_field(self, index: int) -> str | None:
+        fields = self.get_fields()
+        if index < len(fields):
+            return fields[index]
+        return None
 
     
     def len(self) -> int:
