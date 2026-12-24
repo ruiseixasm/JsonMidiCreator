@@ -1628,6 +1628,57 @@ class OnBeat(ClipFilter):
 
 
 
+class DownBeat(OnBeat):
+    """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> OnBeat -> DownBeat`
+
+    An `DownBeat` selects only elements with their `Position` on the `Step` 0.
+
+    In *1 & 2 & 3 & 4* is the *1* beat.
+
+    Parameters
+    ----------
+    None : `DownBeat` doesn't have parameters to be set.
+    """
+    def _update_filtered_elements(self, filtered_elements: list['oe.Element']) -> Self:
+        down_beat_elements: list[oe.Element] = []
+        
+        for single_element in filtered_elements:
+            position_beat: int = single_element % ra.Beat() % int()
+            if position_beat == 0:  # On the first Beat
+                down_beat_elements.append(single_element)
+
+        return super()._update_filtered_elements(down_beat_elements)
+
+
+
+class UpBeat(OnBeat):
+    """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> OnBeat -> UpBeat`
+
+    An `UpBeat` selects only elements with their `Position` at the last beat of the measure `Step`.
+
+    In *1 & 2 & 3 & 4* is the *4* beat.
+
+    Parameters
+    ----------
+    None : `UpBeat` doesn't have parameters to be set.
+    """
+    def _update_filtered_elements(self, filtered_elements: list['oe.Element']) -> Self:
+        up_beat_elements: list[oe.Element] = []
+
+        if filtered_elements:
+            # Elements have a common Time Signature
+            ts = filtered_elements[0]._get_time_signature()
+            last_beat: int = ts._top - 1    # 0 based positions
+
+            for single_element in filtered_elements:
+                position_beat: int = single_element % ra.Beat() % int()
+                if position_beat == last_beat:  # On the last Beat
+                    up_beat_elements.append(single_element)
+
+        return super()._update_filtered_elements(up_beat_elements)
+
+
+
 class StrongBeat(OnBeat):
     """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> OnBeat -> StrongBeat`
 
@@ -1699,60 +1750,6 @@ class OffBeat(ClipFilter):
                         
         return super()._update_filtered_elements(off_beat_elements)
 
-
-
-class DownBeat(ClipFilter):
-    """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> DownBeat`
-
-    An `DownBeat` selects only elements with their `Position` on the `Step` 0.
-
-    In *1 & 2 & 3 & 4* is the *1* beat.
-
-    Parameters
-    ----------
-    None : `DownBeat` doesn't have parameters to be set.
-    """
-    def _update_filtered_elements(self, filtered_elements: list['oe.Element']) -> Self:
-        down_beat_elements: list[oe.Element] = []
-        
-        for single_item in filtered_elements:
-            if isinstance(single_item, oe.Element):
-                position_step: int = single_item % ra.Step() % int()
-                if position_step == 0:
-                    down_beat_elements.append(single_item)
-
-        return super()._update_filtered_elements(down_beat_elements)
-
-
-
-class UpBeat(ClipFilter):
-    """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> UpBeat`
-
-    An `UpBeat` selects only elements with their `Position` at the last beat of the measure `Step`.
-
-    In *1 & 2 & 3 & 4* is the *4* beat.
-
-    Parameters
-    ----------
-    None : `UpBeat` doesn't have parameters to be set.
-    """
-    def _update_filtered_elements(self, filtered_elements: list['oe.Element']) -> Self:
-        up_beat_elements: list[oe.Element] = []
-
-        if filtered_elements:
-            # Elements have a common Time Signature
-            ts = filtered_elements[0]._get_time_signature()
-            # Steps per beat derived from TimeSignature beat unit and quantization resolution
-            steps_per_beat: int = int(1 / og.settings._quantization)
-            up_beat_step: int = steps_per_beat * (ts._top - 1)  # 0 based positions
-            
-            if steps_per_beat > 0:
-                for single_element in filtered_elements:
-                    position_step: int = single_element % ra.Step() % int()
-                    if position_step == up_beat_step:
-                        up_beat_elements.append(single_element)
-
-        return super()._update_filtered_elements(up_beat_elements)
 
 
 
