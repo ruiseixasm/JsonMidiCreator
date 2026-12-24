@@ -1475,19 +1475,6 @@ class Masked(Boolean):
 
 
 
-class Tied(Boolean):
-    """`Unit -> Boolean -> Tied`
-
-    Sets the respective Notes or derived elements as Tied.
-    
-    Parameters
-    ----------
-    bool(True), int : Accepts a boolean or a numeral (0 or 1) to set Tied as true or false. True is the Default.
-    """
-    pass
-
-
-
 class Default(Boolean):
     """`Unit -> Boolean -> Default`"""
     pass

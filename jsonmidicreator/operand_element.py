@@ -3021,7 +3021,7 @@ class Rhythm(Aggregated):
                 match operand._data:
                     case PairedMessage():   return self._paired_message
                     case _:                 return super().__mod__(operand)
-            case int() | str() | ou.Channel() | ou.Velocity() | ra.Gate() | ou.Tied() | \
+            case int() | str() | ou.Channel() | ou.Velocity() | ra.Gate() | \
                  og.Pitch() | ou.PitchParameter() | ou.Natural() | ou.Quality() | og.Scale() | ou.Mode() | \
                  od.Sample() | ou.PitchCentroid():
                                     return self._paired_message % operand
@@ -3059,7 +3059,7 @@ class Rhythm(Aggregated):
             case od.Pipe():
                 match operand._data:
                     case PairedMessage():   self._paired_message = operand._data
-                    case int() | None | ou.Channel() | ou.Velocity() | ra.Gate() | ou.Tied() | \
+                    case int() | None | ou.Channel() | ou.Velocity() | ra.Gate() | \
                         og.Pitch() | ou.PitchParameter() | ou.Natural() | ou.Quality() | og.Scale() | ou.Mode() | \
                         od.Sample() | ou.PitchCentroid():
                         self._paired_message << operand
@@ -3072,7 +3072,7 @@ class Rhythm(Aggregated):
                     super().__lshift__(operand)
                 else:
                     self._paired_message << operand
-            case int() | None | ou.Channel() | ou.Velocity() | ra.Gate() | ou.Tied() | \
+            case int() | None | ou.Channel() | ou.Velocity() | ra.Gate() | \
                  og.Pitch() | ou.PitchParameter() | ou.Natural() | ou.Quality() | og.Scale() | ou.Mode() | \
                  od.Sample() | ou.PitchCentroid():
                 self._paired_message << operand
