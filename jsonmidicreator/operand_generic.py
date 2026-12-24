@@ -936,7 +936,8 @@ class Pitch(Generic):
             case _:
                 return self % other == other
         return False
-    
+
+
     def __lt__(self, other: any) -> bool:
         match other:
             case Pitch():
@@ -946,7 +947,8 @@ class Pitch(Generic):
             case _:
                 return super().__lt__(other)
         return False
-    
+
+
     def __gt__(self, other: any) -> bool:
         match other:
             case Pitch():
@@ -1073,6 +1075,7 @@ class Pitch(Generic):
             case _:
                 return super().__mod__(operand)
 
+
     def getSerialization(self) -> dict:
 
         serialization = super().getSerialization()
@@ -1109,6 +1112,7 @@ class Pitch(Generic):
             else:
                 self._scale = []
         return self
+
 
     def __lshift__(self, operand: any) -> Self:
         operand = self._tail_wrap(operand)    # Processes the tailed self operands if existent
@@ -1253,6 +1257,7 @@ class Pitch(Generic):
                 self._accidental = ou.Degree(operand)._accidental
             
             case Scale():
+                scale_mode: int = operand % ou.Mode()
                 self._scale = operand % list()
             case list():
                 self._scale = operand.copy()
@@ -1338,7 +1343,8 @@ class Pitch(Generic):
                     self += value
                     self += ou.Octave(octave)
         return self
-    
+
+
     def __isub__(self, operand: any) -> Self:
         operand = self._tail_wrap(operand)    # Processes the tailed self operands if existent
         match operand:
@@ -1392,6 +1398,7 @@ class Pitch(Generic):
                     self -= value
                     self -= ou.Octave(octave)
         return self
+
 
 
 class Controller(Generic):
@@ -1611,6 +1618,7 @@ class Scale(Generic):
             degree._unit = steps
         return degree
 
+
     @staticmethod
     def transpose_key(steps: int = 4, scale: list[int] | tuple[int] = (1, 0, 1, 0, 1, 1, 0, 1, 0, 1, 0, 1)) -> int:
         # The given scale shall always have a size of 12
@@ -1624,6 +1632,7 @@ class Scale(Generic):
                 steps += scale[scale_transposition % 12]
         return scale_transposition
 
+
     @staticmethod
     def modulate_key(tonic_offset: int = 0, degrees_0: int = 4, scale: list[int] = [1, 0, 1, 0, 1, 1, 0, 1, 0, 1, 0, 1]) -> int:
         # The given scale shall always have a size of 12
@@ -1636,7 +1645,8 @@ class Scale(Generic):
                 tonic_modulation -= 1
                 degrees_0 += scale[ (tonic_offset + tonic_modulation) % 12 ]
         return tonic_modulation
-    
+
+
     @staticmethod
     def sharps_or_flats_picker(tonic_key: int = 0, picker_scale: tuple[int] = (1, 0, 1, 0, 1, 1, 0, 1, 0, 1, 0, 1)) -> tuple[int]:
         """
@@ -1760,6 +1770,14 @@ class Scale(Generic):
         plt.show(block=block)
 
 
+    def __eq__(self, other: 'Scale') -> bool:
+        if type(self) != type(other):
+            return False
+        if isinstance(other, od.Conditional):
+            return other == self
+        return  self._scale == other._scale
+    
+
     def __mod__(self, operand: o.T) -> o.T:
         """
         The % symbol is used to extract a Parameter, a Scale has many extraction modes
@@ -1785,25 +1803,26 @@ class Scale(Generic):
             case int():                 return self.get_scale_number(self.modulation(None))
             case ou.TonicKey():         return ou.TonicKey( Scale.get_tonic_key(self._scale) )
             case ou.Key():              return ou.Key( Scale.get_tonic_key(self._scale) )
+            case ou.Mode():
+                scale_number: int = self % int()
+                if 0 < scale_number < 10:
+                    return ou.Mode(scale_number)
+                return ol.Null()
             case float():               return float( Scale.get_tonic_key(self._scale) )
             case Scale():
                 return operand.copy(self)
             case _:                     return super().__mod__(operand)
 
-    def __eq__(self, other: 'Scale') -> bool:
-        if type(self) != type(other):
-            return False
-        if isinstance(other, od.Conditional):
-            return other == self
-        return  self._scale == other._scale
-    
+
     def hasScale(self) -> bool:
         if self._scale == [] or self._scale == -1 or self._scale == "":
             return False
         return True
 
+
     def keys(self) -> int:
         return sum(self._scale)
+
 
     def transposition(self, tones: int) -> int:        # Starting in C
         transposition = 0
@@ -1813,6 +1832,7 @@ class Scale(Generic):
                 transposition += 1
                 tones -= modulated_scale[transposition % 12]
         return transposition
+
 
     def modulation(self, mode: int | str = "5th") -> list[int]: # AKA as remode (remoding)
         self_scale = self._scale.copy()
@@ -1829,6 +1849,7 @@ class Scale(Generic):
                     self_scale[key_i] = self._scale[(key_i + transposition) % 12]
         return self_scale
 
+
     def getSerialization(self) -> dict:
         serialization = super().getSerialization()
         serialization["parameters"]["scale"]   = o.serialize( self._scale )
@@ -1843,6 +1864,7 @@ class Scale(Generic):
             super().loadSerialization(serialization)
             self._scale    = o.deserialize( serialization["parameters"]["scale"] )
         return self
+
 
     def __lshift__(self, operand: any) -> Self:
         operand = self._tail_wrap(operand)    # Processes the tailed self operands if existent
@@ -1899,7 +1921,8 @@ class Scale(Generic):
                     modulated_scale[key_i] = self._scale[(key_i + modulation) % 12]
         self._scale = modulated_scale
         return self
-    
+
+
     def transpose(self, semitones: int = 7) -> Self:
         if isinstance(self._scale, list) and len(self._scale) == 12:
             transposed_scale: list[int] = self._scale.copy()
@@ -1934,6 +1957,7 @@ class Scale(Generic):
         ("Whole-tone", "Whole tone", "Whole", "whole")
     )
 
+
     _scales: tuple[tuple[int]] = (
     #       Db    Eb       Gb    Ab    Bb
     #       C#    D#       F#    G#    A#
@@ -1961,6 +1985,7 @@ class Scale(Generic):
         (1, 0, 0, 1, 0, 1, 1, 1, 0, 0, 1, 0),   # Blues
         (1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0)    # Whole-tone
     )
+
 
     _tonics: tuple[int] = (
         # Chromatic scale
@@ -1996,13 +2021,16 @@ class Scale(Generic):
         0   # C
     )
 
+
     @staticmethod
     def get_tonic_key(scale: list[int]) -> int:
         return Scale._tonics[ max(0, Scale.get_scale_number( scale )) ]
 
+
     @staticmethod
     def get_diatonic_scale(mode: int = 1) -> list[int]:
         return list(Scale._scales[mode])
+
 
     @staticmethod
     def get_scale_number(scale: int | str | list = 0) -> int:

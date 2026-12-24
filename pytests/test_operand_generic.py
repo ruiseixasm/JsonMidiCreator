@@ -215,6 +215,14 @@ def test_scale_mod():
     assert scale % str() == "minor"
 
 
+def test_scale_set():
+    minor_scale = Scale("minor")
+    assert minor_scale % list() == [1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 0]
+    assert minor_scale._scale == [1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 0]
+
+# test_scale_set()
+
+
 def test_pitch_set():
 
     pitch_1 = Pitch(Sharp(), Degree(2))
