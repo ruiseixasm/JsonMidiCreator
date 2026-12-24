@@ -440,7 +440,7 @@ class Plot(Process):
                     line_style: str = 'solid'
                     if isinstance(single_note["self"], oe.KeyScale):
                         line_style = 'dashed'
-                    elif isinstance(single_note["self"], oe.Polyrhythm):
+                    elif isinstance(single_note["self"], oe.Rhythm):
                         line_style = 'dotted'
                     edge_color: str = 'black'
                     color_alpha: float = round(0.3 + 0.7 * (single_note["velocity"] / 127) ** 2, 2)
@@ -580,7 +580,7 @@ class Plot(Process):
                     line_style: str = 'solid'
                     if isinstance(single_note["self"], oe.Polyphony):
                         line_style = 'dashed'
-                    elif isinstance(single_note["self"], oe.Polyrhythm):
+                    elif isinstance(single_note["self"], oe.Rhythm):
                         line_style = 'dotted'
                     edge_color: str = 'black'
 

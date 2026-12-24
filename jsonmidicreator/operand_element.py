@@ -2883,10 +2883,10 @@ class Aggregated(Element):
 
 
 
-class Polyrhythm(Aggregated):
-    """`Element -> Aggregated -> Polyrhythm`
+class Rhythm(Aggregated):
+    """`Element -> Aggregated -> Rhythm`
 
-    A `Polyrhythm` can represent a Note or a Trigger in forms like a triplet, a shuffle or a galop.
+    A `Rhythm` can represent a Note or a Trigger in forms like a triplet, a shuffle or a galop.
 
     Parameters
     ----------
@@ -2938,7 +2938,7 @@ class Polyrhythm(Aggregated):
         # Process token to become a paired_message token
         if token_fields[0] != "":
             field_parameters: list[str] = token_fields[0].split("_")
-            field_parameters.pop(0) # Pop the Polyrhythm tag
+            field_parameters.pop(0) # Pop the Rhythm tag
             if field_parameters and field_parameters[0] in _element_type:
                 new_paired_message = _element_type[field_parameters[0]]()
                 if isinstance(new_paired_message, PairedMessage):
@@ -2959,7 +2959,7 @@ class Polyrhythm(Aggregated):
 
     def __eq__(self, other: Any) -> bool:
         match other:
-            case Polyrhythm():
+            case Rhythm():
                 if not isinstance(self, other.__class__):   # Note subclasses need to be exhaustively compared to mismatch classes
                     return self.getPlaylist(devices_header=False) == other.getPlaylist(devices_header=False)
                 return super().__eq__(other) and self._paired_message == other._paired_message
@@ -2975,7 +2975,7 @@ class Polyrhythm(Aggregated):
 
     def __lt__(self, other: Any) -> bool:
         match other:
-            case Polyrhythm():
+            case Rhythm():
                 # Adds predictability in sorting and consistency in clipping
                 if self._position_beats == other._position_beats:
                     self_paired_message: int = self._paired_message
@@ -2990,7 +2990,7 @@ class Polyrhythm(Aggregated):
     
     def __gt__(self, other: Any) -> bool:
         match other:
-            case Polyrhythm():
+            case Rhythm():
                 # Adds predictability in sorting and consistency in clipping
                 if self._position_beats == other._position_beats:
                     self_paired_message: int = self._paired_message
@@ -3053,7 +3053,7 @@ class Polyrhythm(Aggregated):
     def __lshift__(self, operand: any) -> Self:
         operand = self._tail_wrap(operand)    # Processes the tailed self operands if existent
         match operand:
-            case Polyrhythm():
+            case Rhythm():
                 super().__lshift__(operand)
                 self._paired_message << operand._paired_message
             case od.Pipe():
@@ -3102,8 +3102,8 @@ class Polyrhythm(Aggregated):
 
 
 
-class Tuplet(Polyrhythm):
-    """`Element -> Aggregated -> Polyrhythm -> Tuplet`
+class Tuplet(Rhythm):
+    """`Element -> Aggregated -> Rhythm -> Tuplet`
 
     A `Tuplet` element allows the repeated triggering of a `Note` accordingly to the given Count.
 
@@ -3253,8 +3253,8 @@ class Tuplet(Polyrhythm):
 
 
 
-class Duple(Polyrhythm):
-    """`Element -> Aggregated -> Polyrhythm -> Duple`
+class Duple(Rhythm):
+    """`Element -> Aggregated -> Rhythm -> Duple`
 
     A `Duple` is a note played twice in its entire durations.
 
@@ -3282,8 +3282,8 @@ class Duple(Polyrhythm):
 
 
 
-class Triplet(Polyrhythm):
-    """`Element -> Aggregated -> Polyrhythm -> Triplet`
+class Triplet(Rhythm):
+    """`Element -> Aggregated -> Rhythm -> Triplet`
 
     A `Triplet` is the given Note split three times resulting in each single note with a 1/3 of the original duration.
 
@@ -3314,7 +3314,7 @@ class Triplet(Polyrhythm):
 
 
 class Broken(Triplet):
-    """`Element -> Aggregated -> Polyrhythm -> Triplet -> Broken`
+    """`Element -> Aggregated -> Rhythm -> Triplet -> Broken`
 
     With a `Broken` triplet, it won't play the second note (plays only the first and third notes) of the triplet.
 
@@ -3338,8 +3338,8 @@ class Broken(Triplet):
 
 
 
-class Quadruplet(Polyrhythm):
-    """`Element -> Aggregated -> Polyrhythm -> Quadruplet`
+class Quadruplet(Rhythm):
+    """`Element -> Aggregated -> Rhythm -> Quadruplet`
 
     A `Quadruplet` is the given Note split four times resulting in each single resulting note with a 1/4 of the original duration.
 
@@ -3365,8 +3365,8 @@ class Quadruplet(Polyrhythm):
 
 
 
-class Galop(Polyrhythm):
-    """`Element -> Aggregated -> Polyrhythm -> Galop`
+class Galop(Rhythm):
+    """`Element -> Aggregated -> Rhythm -> Galop`
 
     A `Galop` is the results in the typical sequence when a single 1/4 note is split to a 1/8 note followed by two 1/16 notes.
 
@@ -3400,7 +3400,7 @@ class Galop(Polyrhythm):
 
 
 class ReversedGalop(Galop):
-    """`Element -> Aggregated -> Polyrhythm -> Galop -> ReversedGalop`
+    """`Element -> Aggregated -> Rhythm -> Galop -> ReversedGalop`
 
     A `ReversedGalop` is the results in the typical sequence when a single 1/4 note is expanded to two 1/16 notes followed by a 1/8 note.
 
@@ -3421,8 +3421,8 @@ class ReversedGalop(Galop):
 
 
 
-class Shuffle(Polyrhythm):
-    """`Element -> Aggregated -> Polyrhythm -> Shuffle`
+class Shuffle(Rhythm):
+    """`Element -> Aggregated -> Rhythm -> Shuffle`
 
     A `Shuffle` is the results in the typical sequence when a single 1/4 note is split to a 1/8 dotted note followed by one 1/16 note.
 
@@ -3455,7 +3455,7 @@ class Shuffle(Polyrhythm):
 
 
 class ReversedShuffle(Shuffle):
-    """`Element -> Aggregated -> Polyrhythm -> Shuffle -> ReversedShuffle`
+    """`Element -> Aggregated -> Rhythm -> Shuffle -> ReversedShuffle`
 
     A `ReversedShuffle` is the results in the typical sequence when a single 1/4 note is expanded to a 1/16 note followed by one 1/8 dotted note.
 
@@ -3476,8 +3476,8 @@ class ReversedShuffle(Shuffle):
 
 
 
-class Syncopate(Polyrhythm):
-    """`Element -> Aggregated -> Polyrhythm -> Syncopate`
+class Syncopate(Rhythm):
+    """`Element -> Aggregated -> Rhythm -> Syncopate`
 
     A `Syncopate` is the results in the typical sequence when a single 1/4 note is split to a 1/16 note followed by a 1/8 note
     and ends with a 1/16 note.
@@ -3511,8 +3511,8 @@ class Syncopate(Polyrhythm):
 
 
 
-class Offset(Polyrhythm):
-    """`Element -> Aggregated -> Polyrhythm -> Offset`
+class Offset(Rhythm):
+    """`Element -> Aggregated -> Rhythm -> Offset`
 
     A `Offset` is the results in the typical sequence when a single 1/4 note is split to a 1/8 rest ending with a 1/8 note.
 
@@ -3539,8 +3539,8 @@ class Offset(Polyrhythm):
 
 
 
-class ReversedOffset(Polyrhythm):
-    """`Element -> Aggregated -> Polyrhythm -> ReversedOffset`
+class ReversedOffset(Rhythm):
+    """`Element -> Aggregated -> Rhythm -> ReversedOffset`
 
     A `ReversedOffset` is the results in the typical sequence when a single 1/4 note is split to a 1/8 note ending with a 1/8 rest.
 

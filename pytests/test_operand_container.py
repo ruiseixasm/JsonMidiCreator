@@ -1675,8 +1675,6 @@ def test_basic_patterns():
     # son_clave_clip >> Plot()
     assert son_clave_clip == son_clave_triggers
 
-    # polyrhythm_3_2
-
 # test_basic_patterns()
 
 

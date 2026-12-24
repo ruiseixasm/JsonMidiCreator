@@ -686,7 +686,7 @@ class Smooth(Transformation):
         first_pitch: int | None = None
         previous_pitch: int | None = None
         for note in clip.elements_unmasked():
-            if isinstance(note, (oe.Note, oe.Polyphony, oe.Polyrhythm)):    # Only Notes have Pitch
+            if isinstance(note, (oe.Note, oe.Polyphony, oe.Rhythm)):    # Only Notes have Pitch
                 if self.algorithm_type < 4:
                     note_pitch: int = note._pitch.get_absolute_pitch()
                     if first_pitch is None:
