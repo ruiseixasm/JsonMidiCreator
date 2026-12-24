@@ -2616,7 +2616,7 @@ class Composed(Element):
     Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
     """
     # CREATION VS REPRESENTATION
-    def getPlotlist(self, position_beats: Fraction | None = None) -> list[dict]:
+    def getPlotlist(self, position_beats: Fraction | None = None, mask_self = True) -> list[dict]:
         
         self_plotlist: list[dict] = []
         component_elements: list[Element] = self.get_element_components()
@@ -2627,9 +2627,10 @@ class Composed(Element):
         for single_element in component_elements:
 
             element_plotlist: list[dict] = single_element.getPlotlist(position_beats)
-            for single_dict in element_plotlist:
-                for value in single_dict.values():
-                    value["self"] = self
+            if mask_self:
+                for single_dict in element_plotlist:
+                    for value in single_dict.values():
+                        value["self"] = self
             self_plotlist.extend(element_plotlist)
 
         return self_plotlist
@@ -6224,49 +6225,10 @@ class Automation(Composed):
             case bool():            return self._linear
             case _:                 return super().__mod__(operand)
 
-    # NEEDS TO BE REVIEWED CONCERNING THE PLOTTING
 
     def getPlotlist(self, position_beats: Fraction | None = None) -> list[dict]:
-        self_playlist: list[dict] = []
-        if not isinstance(position_beats, Fraction):
-            position_beats = Fraction(0)    # In this case can't be `None`
-        else:
-            position_beats += self._position_beats
-        
-        # Returns with the wrong self class
-        # return super().getPlotlist(position_beats)
-        for single_element in self.get_element_components():
-            self_playlist.extend(single_element.getPlotlist(position_beats))
-        return self_playlist
+        return super().getPlotlist(position_beats, mask_self=False)
 
-    
-    def getPlaylist(self, position_beats: Fraction | None = None, devices_header = True) -> list[dict]:
-        if not self._enabled: return []
-
-        self_playlist: list[dict] = []
-        if not isinstance(position_beats, Fraction):
-            position_beats = Fraction(0)    # In this case can't be `None`
-        else:
-            position_beats += self._position_beats
-
-        for single_element in self.get_element_components():
-            self_playlist.extend(single_element.getPlaylist(position_beats, devices_header))
-        return self_playlist
-
-    
-    def getMidilist(self, position_beats: Fraction | None = None) -> list[dict]:
-        if not self._enabled: return []
-
-        self_midilist: list[dict] = []
-        if not isinstance(position_beats, Fraction):
-            position_beats = Fraction(0)    # In this case can't be `None`
-        else:
-            position_beats += self._position_beats
-
-        for single_element in self.get_element_components():
-            self_midilist.extend(single_element.getMidilist(position_beats))    # extends the list with other list
-        return self_midilist
-    
 
     def getSerialization(self) -> dict:
         serialization = super().getSerialization()

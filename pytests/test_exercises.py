@@ -56,8 +56,8 @@ def test_cutting_note():
     dots_3 = Dots() + Dot(0.0, 100) + Dot(1.0, 0)
     dots_M = Dots() + Dot(0.0, 70) + Dot(1.0, 30)
     dots_P = Dots() + Dot(0.0, 30) + Dot(2.0, 70)
-    automation_1 = Automation(parameter_1, dots_1, Duration(1/32))
-    automation_3 = Automation(parameter_3, dots_3, Duration(1/32))
+    automation_1 = Automation(parameter_1, dots_1, Duration(1/32)) + Beat(3)
+    automation_3 = Automation(parameter_3, dots_3, Duration(1/32)) + Beat(1)
     automation_M = Automation(parameter_M, dots_M, Duration(1/32))
     automation_P = Automation(parameter_P, dots_P, Duration(1/32)) + Measure(2)
     automation_clip = Clip() << [automation_1, automation_3, automation_M, automation_P]
