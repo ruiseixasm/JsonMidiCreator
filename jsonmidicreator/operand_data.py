@@ -852,11 +852,10 @@ class Token(DSL):
     ----------
     str("") : A DSL string with multiple parameters, like, "n:1/8:C5#".
     """
-    def __init__(self, *parameters):
-        super().__init__(*parameters)
-        if not isinstance(self._data, str): # Makes sure it's a string
-            self._data = ""
-
+    @staticmethod
+    def is_a_token(string: str) -> bool:
+        return DSL.has_top_level(string, ":")
+    
 
     def get_fields(self) -> list[str]:
         """For things like: `sc:1/4:(:, r:, n:):(:, :):(:, :, :, :)`"""
@@ -964,12 +963,11 @@ class Field(DSL):
     ----------
     str("") : Any type of operand.
     """
-    def __init__(self, *parameters):
-        super().__init__(*parameters)
-        if not isinstance(self._data, str): # Makes sure it's a string
-            self._data = ""
+    @staticmethod
+    def is_a_field(string: str) -> bool:
+        return DSL.has_top_level(string, "_")
 
-
+    
     def get_parameter(self, index: int) -> str | None:
         token_dsl: str = self._data
         normalized_dsl: str = DSL.normalize(token_dsl)
