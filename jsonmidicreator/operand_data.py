@@ -737,6 +737,35 @@ class DSL(String):
         return tokens
 
 
+    def replace_substring(self, index: int, substring: str, delimiter: str = ",") -> Self:
+        substrings = self.get_substrings(delimiter, keep_parenthesis=True)
+        # Ensure the index exists
+        if index < len(substrings):
+            # Replace the substring
+            substrings[index] = substring
+            # Rebuild the substring string
+            self._data = delimiter.join(substrings)
+        return self
+
+    
+    def delete_substring(self, index: int, delimiter: str = ",") -> Self:
+        substrings = self.get_substrings(delimiter, keep_parenthesis=True)
+        if index < len(substrings):
+            substrings[index] = ""
+            # Rebuild the substring string
+            self._data = delimiter.join(substrings)
+        return self
+
+
+    def remove_substring(self, index: int, delimiter: str = ",") -> Self:
+        substrings = self.get_substrings(delimiter, keep_parenthesis=True)
+        if index < len(substrings):
+            substrings.pop(index)
+            # Rebuild the substring string
+            self._data = delimiter.join(substrings)
+        return self
+
+
 
 class Line(DSL):
     """`Data -> String -> DSL -> Line`
