@@ -717,7 +717,7 @@ class DSL(String):
         return False
 
 
-    def get_substrings(self, delimiter: str = ",", keep_parenthesis: bool = False) -> list[str]:
+    def get_substrings(self, keep_parenthesis: bool = False) -> list[str]:
         """For things like: `sc:1/4:(:, r:, n:):(:, :):(:, :, :, :), n:1/4`"""
         token_dsl: str = DSL.normalize(self._data)
         tokens: list[str] = []
@@ -740,8 +740,8 @@ class DSL(String):
         return tokens
 
 
-    def replace_substring(self, index: int, substring: str, delimiter: str = ",") -> Self:
-        substrings = self.get_substrings(delimiter, keep_parenthesis=True)
+    def replace_substring(self, index: int, substring: str) -> Self:
+        substrings = self.get_substrings(keep_parenthesis=True)
         # Ensure the index exists
         if index < len(substrings):
             # Replace the substring
@@ -751,8 +751,8 @@ class DSL(String):
         return self
 
     
-    def delete_substring(self, index: int, delimiter: str = ",") -> Self:
-        substrings = self.get_substrings(delimiter, keep_parenthesis=True)
+    def delete_substring(self, index: int) -> Self:
+        substrings = self.get_substrings(keep_parenthesis=True)
         if index < len(substrings):
             substrings[index] = ""
             # Rebuild the substring string
@@ -760,8 +760,8 @@ class DSL(String):
         return self
 
 
-    def remove_substring(self, index: int, delimiter: str = ",") -> Self:
-        substrings = self.get_substrings(delimiter, keep_parenthesis=True)
+    def remove_substring(self, index: int) -> Self:
+        substrings = self.get_substrings(keep_parenthesis=True)
         if index < len(substrings):
             substrings.pop(index)
             # Rebuild the substring string
@@ -822,7 +822,7 @@ class Line(DSL):
 
     def get_tokens(self, keep_parenthesis: bool = False) -> list[str]:
         """For things like: `sc:1/4:(:, r:, n:):(:, :):(:, :, :, :), n:1/4`"""
-        return self.get_substrings(",", keep_parenthesis)
+        return self.get_substrings(keep_parenthesis)
 
 
     def len(self) -> int:
@@ -838,15 +838,15 @@ class Line(DSL):
     # CHAINABLE OPERATIONS
 
     def replace_token(self, index: int, token: str) -> Self:
-        return self.replace_substring(index, token, ",")
+        return self.replace_substring(index, token)
 
     
     def delete_token(self, index: int) -> Self:
-        return self.delete_substring(index, ",")
+        return self.delete_substring(index)
 
 
     def remove_token(self, index: int) -> Self:
-        return self.remove_substring(index, ",")
+        return self.remove_substring(index)
 
 
     def __iadd__(self, operand: any) -> Self:
@@ -923,7 +923,7 @@ class Token(DSL):
 
     def get_fields(self, keep_parenthesis: bool = False) -> list[str]:
         """For things like: `sc:1/4:(:, r:, n:):(:, :):(:, :, :, :)`"""
-        return self.get_substrings(":", keep_parenthesis)
+        return self.get_substrings(keep_parenthesis)
 
 
     def get_field(self, index: int, keep_parenthesis: bool = False) -> str | None:
@@ -940,15 +940,15 @@ class Token(DSL):
     # CHAINABLE OPERATIONS
 
     def replace_field(self, index: int, field: str) -> Self:
-        return self.replace_substring(index, field, ":")
+        return self.replace_substring(index, field)
 
 
     def delete_field(self, index: int) -> Self:
-        return self.delete_substring(index, ":")
+        return self.delete_substring(index)
 
 
     def remove_field(self, index: int) -> Self:
-        return self.remove_substring(index, ":")
+        return self.remove_substring(index)
 
 
     def __iadd__(self, operand: any) -> Self:
@@ -1024,7 +1024,7 @@ class Field(DSL):
     
     def get_parameters(self, keep_parenthesis: bool = False) -> list[str]:
         """For things like: `n_10`"""
-        return self.get_substrings("_", keep_parenthesis)
+        return self.get_substrings(keep_parenthesis)
 
 
     def get_parameter(self, index: int, keep_parenthesis: bool = False) -> str | None:
@@ -1040,15 +1040,15 @@ class Field(DSL):
     # CHAINABLE OPERATIONS
 
     def replace_parameter(self, index: int, parameter: str) -> Self:
-        return self.replace_substring(index, parameter, "_")
+        return self.replace_substring(index, parameter)
 
 
     def delete_parameter(self, index: int) -> Self:
-        return self.delete_substring(index, "_")
+        return self.delete_substring(index)
 
 
     def remove_parameter(self, index: int) -> Self:
-        return self.remove_substring(index, "_")
+        return self.remove_substring(index)
 
 
     def __iadd__(self, operand: any) -> Self:
