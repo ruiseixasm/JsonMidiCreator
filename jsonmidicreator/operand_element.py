@@ -664,7 +664,7 @@ class Element(o.Operand):
                 
             case str():
                 # ":" is what defines a Token or "_" is what defines a Field
-                if "_" in operand:
+                if od.Field.is_a_field(operand):
                     self *= od.Field(operand)
                 else:
                     elements_place: list[int] = o.string_to_list(operand)
@@ -729,7 +729,7 @@ class Element(o.Operand):
             
             case str():
                 # ":" is what defines a Token or "_" is what defines a Field
-                if "_" in operand:
+                if od.Field.is_a_field(operand):
                     self /= od.Field(operand)
                 else:
                     elements_place: list[int] = o.string_to_list(operand)
@@ -802,7 +802,7 @@ class Element(o.Operand):
                 
             case str():
                 # ":" is what defines a Token or "_" is what defines a Field
-                if "_" in operand:
+                if od.Field.is_a_field(operand):
                     self //= od.Field(operand)
                 else:
                     elements_place: list[int] = o.string_to_list(operand)
@@ -1083,7 +1083,7 @@ class Subclip(Element):
                 self._clip._items = line_elements
                 self._clip._set_owner_clip()
             case str():
-                if operand.find(" ") != -1 or operand.find(",") != -1:  # "," is what defines a line
+                if od.Line.is_a_line(operand):
                     self._clip.__lshift__(operand)
                 else:
                     super().__lshift__(operand)
@@ -1559,8 +1559,7 @@ class TalkieRun(Talkie):
             case od.Pipe():
                 match operand._data:
                     case str():
-                        # ":" is what defines a Token or "_" is what defines a Field
-                        if operand.find(":") != -1 or operand.find("_") != -1:
+                        if od.Token.is_a_token(operand) or od.Field.is_a_field(operand):
                             super().__lshift__(operand)
                         else:
                             self._name                  = operand._data
@@ -1568,7 +1567,7 @@ class TalkieRun(Talkie):
                         super().__lshift__(operand)
             case str():
                 # ":" is what defines a Token or "_" is what defines a Field
-                if operand.find(":") != -1 or operand.find("_") != -1:
+                if od.Token.is_a_token(operand) or od.Field.is_a_field(operand):
                     super().__lshift__(operand)
                 else:
                     self._name                    = operand
@@ -2188,7 +2187,7 @@ class Trigger(PairedMessage):
                 return super().__eq__(other) and self._sample == other._sample
             case str():
                 # ":" is what defines a Token or "_" is what defines a Field
-                if "_" in other:
+                if od.Field.is_a_field(other):
                     return super().__eq__(other)
                 else:
                     return self._sample.lower() == other.lower()
@@ -2406,7 +2405,7 @@ class Trigger(PairedMessage):
                 self._sample == operand._data
             case str():
                 # ":" is what defines a Token or "_" is what defines a Field
-                if ":" in operand or "_" in operand:
+                if od.Token.is_a_token(operand) or od.Field.is_a_field(operand):
                     super().__lshift__(operand)
                 elif operand.strip().lower() == "Rest":
                     self._sample = 0
@@ -2565,7 +2564,7 @@ class Note(PairedMessage):
                     and self._pitch     == other._pitch
             case str():
                 # ":" is what defines a Token or "_" is what defines a Field
-                if "_" in other:
+                if od.Field.is_a_field(other):
                     return super().__eq__(other)
                 else:
                     return self._pitch == other
@@ -2785,7 +2784,7 @@ class Note(PairedMessage):
                     case _:                 super().__lshift__(operand)
             case str():
                 # ":" is what defines a Token or "_" is what defines a Field
-                if ":" in operand or "_" in operand:
+                if od.Token.is_a_token(operand) or od.Field.is_a_field(operand):
                     super().__lshift__(operand)
                 else:
                     self._pitch << operand
@@ -2967,7 +2966,7 @@ class Rhythm(Aggregated):
                 return super().__eq__(other) and self._paired_message == other._paired_message
             case str():
                 # ":" is what defines a Token or "_" is what defines a Field
-                if "_" in other and ("p" in other or "d" in other or "l" in other):
+                if od.Field.is_a_field(other) and ("p" in other or "d" in other or "l" in other):
                     return super().__eq__(other)
                 else:
                     return self._paired_message == other
@@ -3070,7 +3069,7 @@ class Rhythm(Aggregated):
                 self._paired_message = operand.copy()
             case str():
                 # ":" is what defines a Token or "_" is what defines a Field
-                if ":" in operand or "_" in operand:
+                if od.Token.is_a_token(operand) or od.Field.is_a_field(operand):
                     super().__lshift__(operand)
                 else:
                     self._paired_message << operand
@@ -3687,7 +3686,7 @@ class Polyphony(Aggregated):
                         super().__lshift__(operand)
             case str():
                 # ":" is what defines a Token or "_" is what defines a Field
-                if ":" in operand or "_" in operand:
+                if od.Token.is_a_token(operand) or od.Field.is_a_field(operand):
                     super().__lshift__(operand)
                 else:
                     self._root_note << operand
@@ -4313,7 +4312,7 @@ class Chord(KeyScale):
             case ou.Size():                 self._size = operand._unit
             case str():
                 # ":" is what defines a Token or "_" is what defines a Field
-                if ":" in operand or "_" in operand:
+                if od.Token.is_a_token(operand) or od.Field.is_a_field(operand):
                     super().__lshift__(operand)
                 else:
                     operand = operand.strip()
@@ -4668,7 +4667,7 @@ class ControlChange(Automatable):
                 self._number = operand._unit
             case str():
                 # ":" is what defines a Token or "_" is what defines a Field
-                if ":" in operand or "_" in operand:
+                if od.Token.is_a_token(operand) or od.Field.is_a_field(operand):
                     super().__lshift__(operand)
                 else:
                     self._number = ou.Number(operand)._unit
@@ -5726,7 +5725,7 @@ class PolyAftertouch(Aftertouch):
                     case _:                     super().__lshift__(operand)
             case str():
                 # ":" is what defines a Token or "_" is what defines a Field
-                if ":" in operand or "_" in operand:
+                if od.Token.is_a_token(operand) or od.Field.is_a_field(operand):
                     super().__lshift__(operand)
                 else:
                     self._pitch << operand
@@ -6504,7 +6503,7 @@ class ProgramChange(SingleMessage):
                     case _:                     super().__lshift__(operand)
             case str():
                 # ":" is what defines a Token or "_" is what defines a Field
-                if ":" in operand or "_" in operand:
+                if od.Token.is_a_token(operand) or od.Field.is_a_field(operand):
                     super().__lshift__(operand)
                 else:
                     self._program_0 = ou.Program(operand)._unit - 1
