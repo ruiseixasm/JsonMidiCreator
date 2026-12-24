@@ -6224,6 +6224,7 @@ class Automation(Composed):
             case bool():            return self._linear
             case _:                 return super().__mod__(operand)
 
+    # NEEDS TO BE REVIEWED CONCERNING THE PLOTTING
 
     def getPlotlist(self, position_beats: Fraction | None = None) -> list[dict]:
         self_playlist: list[dict] = []

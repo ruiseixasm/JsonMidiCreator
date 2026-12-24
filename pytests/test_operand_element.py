@@ -757,7 +757,7 @@ def test_parameter_automation():
     dots = Dots() + Dot(1.0, 100)
     automation = Automation(parameter, dots, Duration(1/32))
     print(f"automation.len(): {automation.len()}")
-    # automation >> Plot(title="Automation of a ControlChange", block=False)
+    automation >> Plot(title="Automation of a ControlChange", block=False)
     assert automation.len() == 32 + 1
 
     parameter = Parameter(Aftertouch())
