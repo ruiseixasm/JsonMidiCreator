@@ -6140,20 +6140,6 @@ class Automation(Composed):
         return len(component_elements)
 
 
-    def __eq__(self, other: Any) -> bool:
-        match other:
-            case self.__class__():
-                return super().__eq__(other) \
-                    and self._parameter == other._parameter \
-                    and og.Dots(self._dots) == og.Dots(other._dots) \
-                    and self._linear == other._linear
-            case Element():
-                # Makes a playlist comparison
-                return self.getPlaylist(devices_header=False) == other.getPlaylist(devices_header=False)
-            case _:
-                return super().__eq__(other)
-    
-    
     @staticmethod
     def smoothstep_fraction(t: Fraction) -> Fraction:
         """
@@ -6165,19 +6151,18 @@ class Automation(Composed):
         return t2 * (Fraction(3) - Fraction(2) * t)
 
 
-    def get_element_components(self) -> list[ChannelElement]:
+    def get_element_components(self) -> list['Automatable']:
         """Returns the elements directly, NO decoupling guaranteed (no copy)"""
-        component_elements: list[ChannelElement] = []
+        component_elements: list[Automatable] = []
         if isinstance(self._parameter, Automatable):
-            first_element = self._parameter.copy()
-            first_element._position_beats = Fraction(0)
-            first_element._duration_beats = self._duration_beats
-            component_elements.append(first_element)
+            self._parameter._position_beats = Fraction(0)
+            self._parameter._duration_beats = self._duration_beats
+            component_elements.append(self._parameter)    # First element is just an auxiliary element, to be removed afterwards
             if self._dots:
                 beats_per_point: Fraction = self._duration_beats
                 if beats_per_point > 0:
                     for dot in sorted(self._dots):  # Makes sure the dots are sorted
-                        right_dot_element = first_element.copy()
+                        right_dot_element = self._parameter.copy()
                         right_dot_element._position_beats += dot._position_beats # Dots are relative positions
                         right_dot_element.set_from_value(dot._value)
                         # Interpolation
@@ -6191,7 +6176,7 @@ class Automation(Composed):
                             right_dot_delta_value: Fraction = right_dot_element.get_value() - left_dot_element.get_value()
                             interpolation_points: int = math.floor(left_dot_points) + 1   # Next point (+1)
                             while interpolation_points < math.ceil(right_dot_points):
-                                interpolation_element = first_element.copy()
+                                interpolation_element = self._parameter.copy()
                                 interpolation_element._position_beats = interpolation_points * beats_per_point
                                 interpolation_delta_points: Fraction = Fraction(interpolation_points) - left_dot_points
                                 # Calculate t (progress from left_dot to right_dot) as Fraction
@@ -6204,6 +6189,7 @@ class Automation(Composed):
                                 component_elements.append(interpolation_element)
                                 interpolation_points += 1    # Next point
                         component_elements.append(right_dot_element)
+            component_elements.pop(0)   # First element is just an auxiliary element, to be removed afterwards
         return component_elements
     
 
@@ -6229,6 +6215,20 @@ class Automation(Composed):
             case _:                 return super().__mod__(operand)
 
 
+    def __eq__(self, other: Any) -> bool:
+        match other:
+            case self.__class__():
+                return super().__eq__(other) \
+                    and self._parameter == other._parameter \
+                    and og.Dots(self._dots) == og.Dots(other._dots) \
+                    and self._linear == other._linear
+            case Element():
+                # Makes a playlist comparison
+                return self.getPlaylist(devices_header=False) == other.getPlaylist(devices_header=False)
+            case _:
+                return super().__eq__(other)
+    
+    
     def getPlotlist(self, position_beats: Fraction | None = None) -> list[dict]:
         return super().getPlotlist(position_beats, mask_self=False)
 

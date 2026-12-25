@@ -63,13 +63,13 @@ def test_cutting_note():
     automation_clip = Clip() << [automation_1, automation_3, automation_M, automation_P]
     print(f"automation_clip.len(): {automation_clip.len()}")
     # The automation_P needs to be reviewed, given the firs point at 64
-    # automation_clip >> Plot(title="Automation of a ControlChange")
+    automation_clip >> Plot(title="Automation of a ControlChange")
 
     triggers_16 = Trigger() * 16 + Rest(1/1) << DrumKit("808") << Velocity(50)
     # triggers_16 >> Plot(by_channel=True, title="Waveform Triggers")
     assert triggers_16.len() == 16 + 1
 
-# test_cutting_note()
+test_cutting_note()
 
 
 def test_transform_note():
