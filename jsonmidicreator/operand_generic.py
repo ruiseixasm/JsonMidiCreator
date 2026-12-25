@@ -2181,6 +2181,16 @@ class DrumKit(Generic):
         return ol.Null()
 
 
+    def get_pitch(self, name_or_id: str | int) -> int:
+        match name_or_id:
+            case str():
+                return self.get_pitch_by_name(name_or_id)
+            case int():
+                return self.get_pitch_by_id(name_or_id)
+            case _:
+                return -1
+
+
     def __mod__(self, operand: o.T) -> o.T:
         match operand:
             case od.Pipe():
