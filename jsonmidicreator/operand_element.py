@@ -1768,7 +1768,7 @@ class Trigger(PairedMessage):
         drum_kit = og.DrumKit()
         if self._owner_clip is not None:
             drum_kit << self._owner_clip._drum_kit
-        pitch = drum_kit % self._sample
+        pitch = drum_kit.get_pitch(self._sample)
         if isinstance(pitch, int):
             return pitch
         return og.Pitch(pitch).get_absolute_pitch()
