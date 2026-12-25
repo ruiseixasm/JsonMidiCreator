@@ -1690,6 +1690,10 @@ def test_basic_patterns():
     # triplet_rhythm_triplet >> Plot()
     assert triplet_rhythm_clip == triplet_rhythm_triplet
 
+    plot_list = triplet_rhythm_clip.getPlotlist()
+    print(f"len(plot_list): {len(plot_list)}")
+    assert len(plot_list) > 1
+
 # test_basic_patterns()
 
 
