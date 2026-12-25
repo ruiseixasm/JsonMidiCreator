@@ -721,11 +721,12 @@ class Plot(Process):
         elif trigger_plotlist or rest_plotlist:
 
             self._ax.set_ylabel("Samples")
-            drum_kit: dict = {}
             drum_kit_len: int = 0
-            if trigger_plotlist:
-                drum_kit = trigger_plotlist[0]["owner_clip"]._drum_kit
-                drum_kit_len: int = len(drum_kit)
+            drum_kit_operand = og.DrumKit()
+            if trigger_plotlist and trigger_plotlist[0]["owner_clip"]:
+                drum_kit_operand << trigger_plotlist[0]["owner_clip"]._drum_kit
+            drum_kit_len: int = drum_kit_operand.len()
+            drum_kit: dict[str, int] = drum_kit_operand % dict()
 
             # Set Sample names ticks with Rest in the bottom
             self._ax.set_yticks(range(max(17, drum_kit_len + 1)))  # Needs to accommodate all labels, so, it's 17
@@ -734,7 +735,7 @@ class Plot(Process):
             y_labels = ['Rest']
             if trigger_plotlist:
                 y_labels += [
-                        key for key in trigger_plotlist[0]["owner_clip"]._drum_kit.keys()
+                        key for key in drum_kit.keys()
                     ]
             if len(y_labels) < 17:
                 y_labels.extend(

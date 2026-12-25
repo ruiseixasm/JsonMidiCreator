@@ -2137,6 +2137,13 @@ class DrumKit(Generic):
         }
 
 
+    def len(self) -> int:
+        if self._drum_kit:
+            return len(self._drum_kit)
+        else:
+            return len(self._standard_drum_kit)
+
+
     def get_name_by_id(self, id: int) -> str:
         if id > 0:
             id_0 = id - 1
@@ -2180,7 +2187,10 @@ class DrumKit(Generic):
                 match operand._data:
                     case dict():                    return self._drum_kit
                     case _:                         return super().__mod__(operand)
-            case dict():                return o.deep_copy(self._drum_kit)
+            case dict():
+                if self._drum_kit:
+                    return o.deep_copy(self._drum_kit)
+                return o.deep_copy(self._standard_drum_kit)
             case str(): # Returns the pitch by name
                 return self.get_pitch_by_name(operand)
             case int():

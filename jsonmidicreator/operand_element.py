@@ -1765,13 +1765,13 @@ class Trigger(PairedMessage):
 
 
     def get_absolute_pitch(self) -> int:
+        drum_kit = og.DrumKit()
         if self._owner_clip is not None:
-            drum_kit = og.DrumKit(self._owner_clip._drum_kit)
-            pitch = drum_kit % self._sample
-            if isinstance(pitch, int):
-                return pitch
-            return og.Pitch(pitch).get_absolute_pitch()
-        return -1   # Rest means no pitch
+            drum_kit << self._owner_clip._drum_kit
+        pitch = drum_kit % self._sample
+        if isinstance(pitch, int):
+            return pitch
+        return og.Pitch(pitch).get_absolute_pitch()
 
     
     def get_sample_name(self) -> str:
@@ -1920,32 +1920,30 @@ class Trigger(PairedMessage):
         
         self_plotlist: list[dict] = []
 
-        if self._owner_clip is not None:
+        if self._duration_beats == 0:
+            return []
 
-            if self._duration_beats == 0:
-                return []
+        position_on: Fraction = Fraction(0)
+        if position_beats is not None:
+            position_on = position_beats + self._position_beats
+        position_off: Fraction = position_on + self._duration_beats
+        sample_id: int = self.get_sample_id()
 
-            position_on: Fraction = Fraction(0)
-            if position_beats is not None:
-                position_on = position_beats + self._position_beats
-            position_off: Fraction = position_on + self._duration_beats
-            sample_id: int = self.get_sample_id()
-
-            self_plotlist.append(
-                {
-                    "trigger": {
-                        "position_on": position_on,
-                        "position_off": position_off,
-                        "sample_id": sample_id,
-                        "velocity": self._velocity,
-                        "channel": self._channel_0,
-                        "enabled": self._enabled,
-                        "masked": self._masked,
-                        "self": self,
-                        "owner_clip": self._owner_clip
-                    }
+        self_plotlist.append(
+            {
+                "trigger": {
+                    "position_on": position_on,
+                    "position_off": position_off,
+                    "sample_id": sample_id,
+                    "velocity": self._velocity,
+                    "channel": self._channel_0,
+                    "enabled": self._enabled,
+                    "masked": self._masked,
+                    "self": self,
+                    "owner_clip": self._owner_clip
                 }
-            )
+            }
+        )
 
         return self_plotlist
 
@@ -1955,49 +1953,47 @@ class Trigger(PairedMessage):
 
         self_playlist: list[dict] = []
 
-        if self._owner_clip is not None:
+        absolute_position_beats: Fraction = Fraction(0)
+        if position_beats is not None:
+            absolute_position_beats = position_beats + self._position_beats
 
-            absolute_position_beats: Fraction = Fraction(0)
-            if position_beats is not None:
-                absolute_position_beats = position_beats + self._position_beats
+        if self._duration_beats <= 0:
+            return []
 
-            if self._duration_beats <= 0:
-                return []
+        pitch_int: int = self.get_absolute_pitch()
+        if self.is_clipped(pitch_int):
+            return []
 
-            pitch_int: int = self.get_absolute_pitch()
-            if self.is_clipped(pitch_int):
-                return []
-
-            if devices_header:
-                devices: list[str] = og.settings._devices
-                if self._owner_clip is not None:
-                    devices = self._owner_clip._devices
-                self_playlist.append(
-                    {"devices": devices}
-                )
-
-            # Midi validation is done in the JsonMidiPlayer program
+        if devices_header:
+            devices: list[str] = og.settings._devices
+            if self._owner_clip is not None:
+                devices = self._owner_clip._devices
             self_playlist.append(
-                {
-                    "position_beats": [absolute_position_beats.numerator, absolute_position_beats.denominator],
-                    "midi_message": {
-                        "status_byte": 0x90 | self._channel_0,
-                        "data_byte_1": pitch_int,
-                        "data_byte_2": self._velocity
-                    }
-                }
+                {"devices": devices}
             )
-            finish_position_beats: Fraction = absolute_position_beats + self._duration_beats * self._gate
-            self_playlist.append(
-                {
-                    "position_beats": [finish_position_beats.numerator, finish_position_beats.denominator],
-                    "midi_message": {
-                        "status_byte": 0x80 | self._channel_0,
-                        "data_byte_1": pitch_int,
-                        "data_byte_2": 0
-                    }
+
+        # Midi validation is done in the JsonMidiPlayer program
+        self_playlist.append(
+            {
+                "position_beats": [absolute_position_beats.numerator, absolute_position_beats.denominator],
+                "midi_message": {
+                    "status_byte": 0x90 | self._channel_0,
+                    "data_byte_1": pitch_int,
+                    "data_byte_2": self._velocity
                 }
-            )
+            }
+        )
+        finish_position_beats: Fraction = absolute_position_beats + self._duration_beats * self._gate
+        self_playlist.append(
+            {
+                "position_beats": [finish_position_beats.numerator, finish_position_beats.denominator],
+                "midi_message": {
+                    "status_byte": 0x80 | self._channel_0,
+                    "data_byte_1": pitch_int,
+                    "data_byte_2": 0
+                }
+            }
+        )
 
         return self_playlist
 
@@ -2007,26 +2003,24 @@ class Trigger(PairedMessage):
         
         self_midilist: list[dict] = []
 
-        if self._owner_clip is not None:
+        self_duration_beats: Fraction = self._duration_beats * self._gate
+        self_duration: float = float(self_duration_beats)
+        if self_duration == 0:
+            return []    # Next note
 
-            self_duration_beats: Fraction = self._duration_beats * self._gate
-            self_duration: float = float(self_duration_beats)
-            if self_duration == 0:
-                return []    # Next note
+        pitch_int: int = self.get_absolute_pitch()
+        if self.is_clipped(pitch_int):
+            return []    # Next note
 
-            pitch_int: int = self.get_absolute_pitch()
-            if self.is_clipped(pitch_int):
-                return []    # Next note
+        # Validation is done by midiutil Midi Range Validation
+        note_dict: dict = super().getMidilist(position_beats)[0]
+        note_dict["event"]          = "Note"
+        note_dict["duration"]       = self_duration
+        note_dict["velocity"]       = self._velocity
+        note_dict["pitch"]          = pitch_int
+        note_dict["priority"]       = 0x60
 
-            # Validation is done by midiutil Midi Range Validation
-            note_dict: dict = super().getMidilist(position_beats)[0]
-            note_dict["event"]          = "Note"
-            note_dict["duration"]       = self_duration
-            note_dict["velocity"]       = self._velocity
-            note_dict["pitch"]          = pitch_int
-            note_dict["priority"]       = 0x60
-
-            self_midilist.append(note_dict)
+        self_midilist.append(note_dict)
 
         return self_midilist
 

@@ -1675,17 +1675,17 @@ def test_basic_patterns():
     # son_clave_clip >> Plot()
     assert son_clave_clip == son_clave_triggers
 
-    triplet_rhythm_triplet = Triplet(1/2) * 2 << Name("By Triplet")
-    triplet_rhythm_clip = Clip("tr:1/2,") / 2 << Name("By Line")
+    triplet_rhythm_triplet = Triplet(1/2) * 2 << Name("By Triplet") << Channel(10)
+    triplet_rhythm_clip = Clip("tr:1/2,") / 2 << Name("By Line") << Channel(10)
     # triplet_rhythm_triplet >> Plot(block=False)
     # triplet_rhythm_clip >> Plot()
     assert triplet_rhythm_clip == triplet_rhythm_triplet
 
-    triplet_rhythm_clip << InElement(Trigger())
+    triplet_rhythm_clip << InElement(Trigger(Channel(10)))
     # triplet_rhythm_clip >> Plot(block=False)
     assert triplet_rhythm_clip % int() == 2
     assert triplet_rhythm_clip != triplet_rhythm_triplet
-    triplet_rhythm_triplet << InElement(Trigger())
+    triplet_rhythm_triplet << InElement(Trigger(Channel(10)))
     assert triplet_rhythm_triplet % int() == 2
     # triplet_rhythm_triplet >> Plot()
     assert triplet_rhythm_clip == triplet_rhythm_triplet
