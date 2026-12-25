@@ -6164,11 +6164,11 @@ class Automation(Composed):
                     for dot in sorted(self._dots):  # Makes sure the dots are sorted
                         right_dot_element = self._parameter.copy()
                         right_dot_element._position_beats += dot._position_beats # Dots are relative positions
-                        right_dot_element.set_from_value(dot._value)
+                        right_dot_element.set_from_value(dot._value)    # Value placed at the dot position
                         # Interpolation
-                        left_dot_element = component_elements[-1]   # The first element is the axillar element
+                        left_dot_element = component_elements[-1]   # The first element is the auxiliary element
                         right_dot_delta_beats: Fraction = right_dot_element._position_beats - left_dot_element._position_beats
-                        if right_dot_delta_beats > 0:
+                        if right_dot_delta_beats > 0:   # Not on spot, needs interpolation
                             left_dot_points: Fraction = left_dot_element._position_beats / beats_per_point
                             left_dot_value: Fraction = left_dot_element.get_value()
                             right_dot_points: Fraction = right_dot_element._position_beats / beats_per_point
@@ -6188,8 +6188,9 @@ class Automation(Composed):
                                 interpolation_element.set_from_value(left_dot_value + interpolation_delta_value)
                                 component_elements.append(interpolation_element)
                                 interpolation_points += 1    # Next point
-                        component_elements.append(right_dot_element)
-            component_elements.pop(0)   # First element is just an auxiliary element, to be removed afterwards
+                            component_elements.append(right_dot_element)
+                        else:   # Sets the value directly, on spot, no interpolation needed
+                            left_dot_element.set_from_value(dot._value)
         return component_elements
     
 
