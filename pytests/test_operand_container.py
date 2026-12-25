@@ -1682,12 +1682,12 @@ def test_basic_patterns():
     assert triplet_rhythm_clip == triplet_rhythm_triplet
 
     triplet_rhythm_clip << InElement(Trigger())
-    triplet_rhythm_clip >> Plot(block=False)
+    # triplet_rhythm_clip >> Plot(block=False)
     assert triplet_rhythm_clip % int() == 2
     assert triplet_rhythm_clip != triplet_rhythm_triplet
     triplet_rhythm_triplet << InElement(Trigger())
     assert triplet_rhythm_triplet % int() == 2
-    triplet_rhythm_triplet >> Plot()
+    # triplet_rhythm_triplet >> Plot()
     assert triplet_rhythm_clip == triplet_rhythm_triplet
 
 # test_basic_patterns()
