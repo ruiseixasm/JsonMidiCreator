@@ -6153,7 +6153,7 @@ class Automation(Composed):
             beats_per_point: Fraction = self._duration_beats
             self._parameter._position_beats = Fraction(0)
             self._parameter._duration_beats = beats_per_point
-            component_elements.append(self._parameter)    # First element is just an auxiliary element, to be removed afterwards
+            component_elements.append(self._parameter)
             if self._dots:
                 if beats_per_point > 0:
                     for dot in sorted(self._dots):  # Makes sure the dots are sorted
@@ -6161,7 +6161,7 @@ class Automation(Composed):
                         right_dot_element._position_beats += dot._position_beats # Dots are relative positions
                         right_dot_element.set_from_value(dot._value)    # Value placed at the dot position
                         # Interpolation
-                        left_dot_element = component_elements[-1]   # The first element is the auxiliary element
+                        left_dot_element = component_elements[-1]
                         right_dot_delta_beats: Fraction = right_dot_element._position_beats - left_dot_element._position_beats
                         if right_dot_delta_beats > 0:   # Not on spot, needs interpolation
                             left_dot_points: Fraction = left_dot_element._position_beats / beats_per_point
