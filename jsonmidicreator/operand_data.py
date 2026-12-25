@@ -308,7 +308,7 @@ class AsIs(Data):
     """
     def __init__(self, parameter: any = None):
         super().__init__()
-        self._data: any = parameter
+        self._data = parameter
 
 
 
@@ -624,19 +624,6 @@ class Performers(DataMany):
                 if isinstance(single_operand, o.Operand):
                     single_operand.reset()
         return self
-
-
-
-class Elements(DataMany):
-    """`Data -> DataMany -> Elements`
-
-    Works as a wrapper of multiple elements needed to be used by multi element elements.
-
-    Parameters
-    ----------
-    Element(None) : Group of elements wrapped altogether.
-    """
-    pass
 
 
 

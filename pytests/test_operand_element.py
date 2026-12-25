@@ -918,12 +918,13 @@ def test_element_rhythm():
 
 def test_element_unison():
     unison_clip = Unison() * 1 << Name("Unison")
-    notes_clip = Clip(":1/4:C, :1/2|:E, :1/8|:G") << Name("Notes")
+    notes_clip = Clip("::C, :|:E, :|:G") << Name("Notes")
     unison_clip << InElement([Note(1/4, Beat(3), "C"), Note(1/2, "p_1m, pi_E"), Note(1/8, "pi_G")])
-    notes_clip >> Plot(block=False)
-    unison_clip >> Plot()
+    # notes_clip >> Plot(block=False)
+    # unison_clip >> Plot()
+    assert unison_clip << Decompose() == notes_clip
 
-test_element_unison()
+# test_element_unison()
 
 
 def test_element_multi():

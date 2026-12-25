@@ -2791,13 +2791,12 @@ class Unison(Composed):
         match operand:
             case od.Pipe():
                 match operand._data:
-                    case od.Elements():
-                        operand._data._data = self._elements
-                        return operand._data
+                    case list():
+                        return self._elements
                     case _:
                         return super().__mod__(operand)
-            case od.Elements():
-                return od.Elements(self._elements)
+            case list():
+                return o.deep_copy(self._elements)
             case _:
                 return super().__mod__(operand)
 
@@ -2826,14 +2825,14 @@ class Unison(Composed):
                 self._elements = o.deep_copy( operand._elements )
             case od.Pipe():
                 match operand._data:
-                    case od.Elements():
-                        if all(isinstance(single_element, Element) for single_element in operand._data._data):
-                            self._elements = list(operand._data._data)
+                    case od.InElement():
+                        if all(isinstance(single_element, Element) for single_element in operand._data):
+                            self._elements = operand._data
                     case _:
                         super().__lshift__(operand)
-            case od.Elements():
-                if all(isinstance(single_element, Element) for single_element in operand._data):
-                    self._elements = o.deep_copy(list(operand._data))
+            case list():
+                if all(isinstance(single_element, Element) for single_element in operand):
+                    self._elements = o.deep_copy(operand)
             case dict():
                 if all(isinstance(item, Element) for item in operand.values()):
                     for index, single_element in operand.items():
