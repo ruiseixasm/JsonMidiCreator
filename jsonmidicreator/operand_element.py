@@ -2925,8 +2925,6 @@ class Rhythm(Composed):
     def __eq__(self, other: Any) -> bool:
         match other:
             case Rhythm():
-                if not isinstance(self, other.__class__):   # Note subclasses need to be exhaustively compared to mismatch classes
-                    return self.getPlaylist(devices_header=False) == other.getPlaylist(devices_header=False)
                 return super().__eq__(other) and self._paired_message == other._paired_message
             case str():
                 # ":" is what defines a Token or "_" is what defines a Field
