@@ -1768,11 +1768,6 @@ class PairedMessage(ChannelElement):
                 return super().__eq__(other)
 
     
-    def get_element_components(self) -> list['PairedMessage']:
-        """Returns the elements directly, NO decoupling guaranteed (no copy)"""
-        return [self]
-    
-
     def __mod__(self, operand: o.T) -> o.T:
         match operand:
             case od.Pipe():
@@ -2952,7 +2947,7 @@ class Rhythm(Composed):
 
     def get_element_components(self) -> list[Element]:
         """Returns the elements directly, NO decoupling guaranteed (no copy)"""
-        return []
+        return [ self._paired_message ]
 
 
     def __eq__(self, other: Any) -> bool:
@@ -3616,7 +3611,7 @@ class Polyphony(Composed):
 
     def get_element_components(self) -> list[Element]:
         """Returns the elements directly, NO decoupling guaranteed (no copy)"""
-        return []
+        return [ self._root_note ]
 
 
     def getVectordict(self) -> dict[str, int]:
