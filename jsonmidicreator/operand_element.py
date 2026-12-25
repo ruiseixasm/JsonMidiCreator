@@ -3594,6 +3594,12 @@ class Polyphony(Composed):
         match other:
             case Polyphony():
                 return super().__eq__(other) and self._root_note == other._root_note
+            case str():
+                # ":" is what defines a Token or "_" is what defines a Field
+                if od.Field.is_a_field(other) and ("p" in other or "d" in other or "l" in other):
+                    return super().__eq__(other)
+                else:
+                    return self._root_note == other
             case Element():
                 # Makes a playlist comparison
                 return self.getPlaylist(devices_header=False) == other.getPlaylist(devices_header=False)
