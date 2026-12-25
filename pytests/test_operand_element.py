@@ -413,6 +413,15 @@ def test_trigger_int():
 # test_trigger_int()
 
 
+def test_default_trigger():
+    bare_trigger = Trigger()
+    assert bare_trigger % int() == 1    # Sample ID
+    print(f"bare_trigger % str(): {bare_trigger % str()}")
+    assert bare_trigger % str() == "Acoustic Bass Drum"
+
+# test_default_trigger()
+
+
 def test_note3_element():
 
     triplet_note = Triplet("C")
