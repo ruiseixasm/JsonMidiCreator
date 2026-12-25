@@ -2226,10 +2226,14 @@ class Clip(Composition):  # Just a container of Elements
                         if isinstance(index, int) and index >= 0 and index < len(self.elements_unmasked()):
                             self.elements_unmasked()[index] = item.copy()
                 else:   # Not for me
-                    for item in self.elements_unmasked():
-                        item << operand
+                    for single_element in self.elements_unmasked():
+                        single_element << operand
             case Composition():
                 self._time_signature << operand._time_signature
+
+            case od.InElement() | od.InSubclip():
+                for single_element in self.elements_unmasked():
+                    single_element << operand
 
             case _:
                 super().__lshift__(operand)
