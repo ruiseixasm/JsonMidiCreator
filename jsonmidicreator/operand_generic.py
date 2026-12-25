@@ -2140,7 +2140,11 @@ class DrumKit(Generic):
     def get_name_by_id(self, id: int) -> str:
         if id > 0:
             id_0 = id - 1
-            return list(self._drum_kit.keys())[id_0]
+            if self._drum_kit:
+                if id_0 < len(self._drum_kit):
+                    return list(self._drum_kit.keys())[id_0]
+            elif id_0 < len(self._standard_drum_kit):
+                    return list(self._standard_drum_kit.keys())[id_0]
         return ""
 
 

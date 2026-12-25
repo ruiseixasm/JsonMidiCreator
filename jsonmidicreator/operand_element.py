@@ -1727,7 +1727,7 @@ class Trigger(PairedMessage):
     Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
     """
     def __init__(self, *parameters):
-        self._sample: str | int     = 1 # By default is the first sample
+        self._sample: str | int = 1 # By default is the first sample
         super().__init__()
         # Equivalent to one Step
         self._duration_beats = og.settings._quantization    # Quantization is a Beats value already
@@ -1780,7 +1780,8 @@ class Trigger(PairedMessage):
                 if self._owner_clip is not None:
                     drum_kit = og.DrumKit(self._owner_clip._drum_kit)
                     return drum_kit.get_name_by_id(self._sample)
-                return "Rest"   # Rest by default
+                drum_kit = og.DrumKit()
+                return drum_kit.get_name_by_id(self._sample)
             case str():
                 return self._sample
         return "Rest"   # Rest by default
@@ -1846,7 +1847,7 @@ class Trigger(PairedMessage):
                 if od.Field.is_a_field(other):
                     return super().__eq__(other)
                 else:
-                    return self._sample.lower() == other.lower()
+                    return self.get_sample_name().lower() == other.lower()
             case _:
                 return super().__eq__(other)
 
