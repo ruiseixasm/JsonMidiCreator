@@ -3269,9 +3269,9 @@ class Triplet(Rhythm):
         self._paired_message._duration_beats = single_duration_beats
         first_paired_message = self._paired_message
         second_paired_message = first_paired_message.copy()
-        second_paired_message._position_beats += first_paired_message._duration_beats
+        second_paired_message._position_beats += single_duration_beats
         third_paired_message = second_paired_message.copy()
-        third_paired_message._position_beats += first_paired_message._duration_beats
+        third_paired_message._position_beats += single_duration_beats
         return [first_paired_message, second_paired_message, third_paired_message]
 
 
