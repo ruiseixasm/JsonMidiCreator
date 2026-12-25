@@ -6155,18 +6155,18 @@ class Automation(Composed):
         """Returns the elements directly, NO decoupling guaranteed (no copy)"""
         component_elements: list[Automatable] = []
         if isinstance(self._parameter, Automatable):
+            beats_per_point: Fraction = self._duration_beats
             self._parameter._position_beats = Fraction(0)
-            self._parameter._duration_beats = self._duration_beats
+            self._parameter._duration_beats = beats_per_point
             component_elements.append(self._parameter)    # First element is just an auxiliary element, to be removed afterwards
             if self._dots:
-                beats_per_point: Fraction = self._duration_beats
                 if beats_per_point > 0:
                     for dot in sorted(self._dots):  # Makes sure the dots are sorted
                         right_dot_element = self._parameter.copy()
                         right_dot_element._position_beats += dot._position_beats # Dots are relative positions
                         right_dot_element.set_from_value(dot._value)
                         # Interpolation
-                        left_dot_element = component_elements[-1]
+                        left_dot_element = component_elements[-1]   # The first element is the axillar element
                         right_dot_delta_beats: Fraction = right_dot_element._position_beats - left_dot_element._position_beats
                         if right_dot_delta_beats > 0:
                             left_dot_points: Fraction = left_dot_element._position_beats / beats_per_point

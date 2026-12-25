@@ -50,14 +50,15 @@ def test_cutting_note():
 
     parameter_1 = Parameter(ControlChange("Pan"))
     parameter_3 = Parameter(ControlChange("Pan", Channel(3)))
-    parameter_M = Parameter(ControlChange("Modulation"))
+    parameter_M = Parameter(Aftertouch("ch_5"))
     parameter_P = Parameter(PitchBend())
     dots_1 = Dots() + Dot(1.0, 100)
     dots_3 = Dots() + Dot(0.0, 100) + Dot(1.0, 0)
     dots_M = Dots() + Dot(0.0, 70) + Dot(1.0, 30)
     dots_P = Dots() + Dot(0.0, 30) + Dot(2.0, 70)
+    # 1/32 is the automation resolution, meaning, half a step
     automation_1 = Automation(parameter_1, dots_1, Duration(1/32)) + Beat(3)
-    automation_3 = Automation(parameter_3, dots_3, Duration(1/32)) + Beat(1)
+    automation_3 = Automation(parameter_3, dots_3, Duration(1/32)) + Beat(5)
     automation_M = Automation(parameter_M, dots_M, Duration(1/32))
     automation_P = Automation(parameter_P, dots_P, Duration(1/32)) + Measure(2)
     automation_clip = Clip() << [automation_1, automation_3, automation_M, automation_P]
