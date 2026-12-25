@@ -39,28 +39,34 @@ class Data(o.Operand):
         super().__init__()
         self._data = o.deep_copy(data)
 
+
     def __eq__(self, other: o.Operand) -> bool:
         if isinstance(other, Data):
             return self._data == other._data
         if isinstance(other, Conditional):
             return other == self
         return False
+
     
     def __lt__(self, other: o.Operand) -> bool:
         if isinstance(other, Data):
             return self._data < other._data
         return False
+
     
     def __gt__(self, other: o.Operand) -> bool:
         if isinstance(other, Data):
             return self._data > other._data
         return False
+
     
     def __le__(self, other: o.Operand) -> bool:
         return self == other or self < other
+
     
     def __ge__(self, other: o.Operand) -> bool:
         return self == other or self > other
+
 
     def __mod__(self, operand: o.T) -> o.T:
         """
@@ -85,6 +91,7 @@ class Data(o.Operand):
             case Data():
                 return operand.copy(self)
             case _:                         return o.deep_copy(self._data)
+
             
     def __rmod__(self, operand: any) -> any:
         match operand:
@@ -93,6 +100,7 @@ class Data(o.Operand):
                     return o.get_dict_key_data(self._data, operand)
                 return {}
             case _:                         return ol.Null()
+
             
     def getSerialization(self) -> dict:
         serialization = super().getSerialization()
@@ -108,6 +116,7 @@ class Data(o.Operand):
             super().loadSerialization(serialization)
             self._data = o.deserialize(serialization["parameters"]["data"])
         return self
+
 
     def __lshift__(self, operand: any) -> Self:
         operand = self._tail_wrap(operand)    # Processes the tailed self operands if existent
@@ -297,6 +306,34 @@ class AsIs(Data):
     ----------
     Any() : Any type of operand.
     """
+    def __init__(self, parameter: any = None):
+        super().__init__()
+        self._data: any = parameter
+
+
+
+class InElement(AsIs):
+    """`Data -> AsIs -> InElement`
+
+    `InElement` allows parameters to be set in the Elements even when inside a Clip.
+    
+    Parameters
+    ----------
+    Any() : Any type of parameters.
+    """
+    pass
+
+
+
+class InSubclip(AsIs):
+    """`Data -> AsIs -> InSubclip`
+
+    `InSubclip` allows parameters to be set on the clips inside the `Subclip` element.
+    
+    Parameters
+    ----------
+    Any() : Any type of parameters.
+    """
     pass
 
 
@@ -399,19 +436,6 @@ class Parameter(Data):
     """`Data -> Parameter`
 
     `Parameter` allows a class to receive items as parameters.
-    
-    Parameters
-    ----------
-    Any() : Any type of operand.
-    """
-    pass
-
-
-
-class InSubclip(Data):
-    """`Data -> InSubclip`
-
-    `InSubclip` allows parameters to be set on the clips inside the `Subclip` element.
     
     Parameters
     ----------

@@ -954,133 +954,6 @@ class Element(o.Operand):
     
 
 
-class Unison(Element):
-    """`Element -> Unison`
-
-    A `Unison` element aggregates any other type of `Element` of any amount. Its main purpose it's \
-        to be used with percussion orchestration where multiple instruments are "shot" at the same time.
-
-    Parameters
-    ----------
-    Elements(Note(ra.Gate(0.5)), Note(ra.Gate(0.5)), Note(ra.Gate(0.5))) : Series of elements grouped by `Unison`.
-    Position(0), TimeValue, TimeUnit, int : The position on the staff in `Measures`.
-    Duration(Beats(1)), float, Fraction : The `Duration` is expressed as a Note Value, like, 1/4 or 1/16.
-    """
-    def __init__(self, *parameters):
-        self._elements: list[Element] = [Note(ou.Channel(2)), Note(ou.Channel(6))]
-        super().__init__(*parameters)
-
-    def __mod__(self, operand: o.T) -> o.T:
-        match operand:
-            case od.Pipe():
-                match operand._data:
-                    case od.Elements():
-                        operand._data._data = self._elements
-                        return operand._data
-                    case _:
-                        return super().__mod__(operand)
-            case od.Elements():
-                return od.Elements(self._elements)
-            case _:
-                return super().__mod__(operand)
-
-    def __eq__(self, other: Any) -> bool:
-        match other:
-            case self.__class__():
-                return super().__eq__(other) \
-                    and self._elements == other._elements
-            case Element():
-                # Makes a playlist comparison
-                return self.getPlaylist(devices_header=False) == other.getPlaylist(devices_header=False)
-            case _:
-                return super().__eq__(other)
-    
-    def get_element_components(self) -> list[Element]:
-        """Returns the elements directly, NO decoupling guaranteed (no copy)"""
-        # Makes sure all elements share the same Locus
-        self_locus: og.Locus = self % og.Locus()
-        for single_element in self._elements:
-            single_element << self_locus
-        return self._elements
-
-
-    def getPlotlist(self, position_beats: Fraction | None = None) -> list[dict]:
-        self_playlist: list[dict] = []
-        if not isinstance(position_beats, Fraction):
-            position_beats = Fraction(0)
-        for single_element in self.get_element_components():
-            self_playlist.extend(single_element.getPlotlist(position_beats))
-        return self_playlist
-
-
-    def getPlaylist(self, position_beats: Fraction | None = None, devices_header = True) -> list[dict]:
-        if not self._enabled: return []
-
-        self_playlist: list[dict] = []
-        if not isinstance(position_beats, Fraction):
-            position_beats = Fraction(0)
-        for single_element in self.get_element_components():
-            self_playlist.extend(single_element.getPlaylist(position_beats, devices_header))
-        return self_playlist
-
-
-    def getMidilist(self, position_beats: Fraction | None = None) -> list[dict]:
-        if not self._enabled: return []
-
-        self_midilist: list[dict] = []
-        if not isinstance(position_beats, Fraction):
-            position_beats = Fraction(0)
-        for single_element in self.get_element_components():
-            self_midilist.extend(single_element.getMidilist(position_beats))    # extends the list with other list
-        return self_midilist
-
-
-    def getSerialization(self) -> dict:
-        serialization = super().getSerialization()
-        serialization["parameters"]["elements"] = o.serialize( self._elements )
-        return serialization
-
-    # CHAINABLE OPERATIONS
-
-    def loadSerialization(self, serialization: dict) -> Self:
-        if isinstance(serialization, dict) and ("class" in serialization and serialization["class"] == self.__class__.__name__ and "parameters" in serialization and
-            "elements" in serialization["parameters"]):
-
-            super().loadSerialization(serialization)
-            self._elements = o.deserialize( serialization["parameters"]["elements"] )
-        return self
-
-    def __lshift__(self, operand: any) -> Self:
-        operand = self._tail_wrap(operand)    # Processes the tailed self operands if existent
-        match operand:
-            case Unison():
-                super().__lshift__(operand)
-                self._elements = o.deep_copy( operand._elements )
-            case od.Pipe():
-                match operand._data:
-                    case od.Elements():
-                        if all(isinstance(single_element, Element) for single_element in operand._data._data):
-                            self._elements = list(operand._data._data)
-                    case _:
-                        super().__lshift__(operand)
-            case od.Elements():
-                if all(isinstance(single_element, Element) for single_element in operand._data):
-                    self._elements = o.deep_copy(list(operand._data))
-            case dict():
-                if all(isinstance(item, Element) for item in operand.values()):
-                    for index, single_element in operand.items():
-                        if isinstance(index, int) and index >= 0 and index < len(self._elements):
-                            self._elements[index] = single_element.copy()
-                elif all(isinstance(key, int) for key in operand.keys()):
-                    for index, parameter in operand.items():
-                        if index >= 0 and index < len(self._elements):
-                            self._elements[index] << parameter
-            case _:
-                super().__lshift__(operand)
-        return self
-
-
-
 class Rest(Element):
     """`Element -> Rest`
 
@@ -2872,6 +2745,106 @@ class Subclip(Composed):
                 result = super().__ifloordiv__(operand)
                 self._update_clip_duration()
                 return result
+        return self
+
+
+
+class Unison(Composed):
+    """`Element -> Composed -> Unison`
+
+    A `Unison` element aggregates any other type of `Element` of any amount. Its main purpose it's \
+        to be used with percussion orchestration where multiple instruments are "shot" at the same time.
+
+    Parameters
+    ----------
+    Elements(Note(ra.Gate(0.5)), Note(ra.Gate(0.5)), Note(ra.Gate(0.5))) : Series of elements grouped by `Unison`.
+    Position(0), TimeValue, TimeUnit, int : The position on the staff in `Measures`.
+    Duration(Beats(1)), float, Fraction : The `Duration` is expressed as a Note Value, like, 1/4 or 1/16.
+    """
+    def __init__(self, *parameters):
+        self._elements: list[Element] = [Note(ou.Channel(2)), Note(ou.Channel(6))]
+        super().__init__(*parameters)
+
+
+    def __eq__(self, other: Any) -> bool:
+        match other:
+            case self.__class__():
+                return super().__eq__(other) \
+                    and self._elements == other._elements
+            case Element():
+                # Makes a playlist comparison
+                return self.getPlaylist(devices_header=False) == other.getPlaylist(devices_header=False)
+            case _:
+                return super().__eq__(other)
+
+
+    def get_element_components(self) -> list[Element]:
+        """Returns the elements directly, NO decoupling guaranteed (no copy)"""
+        # Makes sure all elements share the same Duration but at the position 0
+        for single_element in self._elements:
+            single_element._position_beats = Fraction(0)
+            single_element._duration_beats = self._duration_beats
+        return self._elements
+
+
+    def __mod__(self, operand: o.T) -> o.T:
+        match operand:
+            case od.Pipe():
+                match operand._data:
+                    case od.Elements():
+                        operand._data._data = self._elements
+                        return operand._data
+                    case _:
+                        return super().__mod__(operand)
+            case od.Elements():
+                return od.Elements(self._elements)
+            case _:
+                return super().__mod__(operand)
+
+
+    def getSerialization(self) -> dict:
+        serialization = super().getSerialization()
+        serialization["parameters"]["elements"] = o.serialize( self._elements )
+        return serialization
+
+    # CHAINABLE OPERATIONS
+
+    def loadSerialization(self, serialization: dict) -> Self:
+        if isinstance(serialization, dict) and ("class" in serialization and serialization["class"] == self.__class__.__name__ and "parameters" in serialization and
+            "elements" in serialization["parameters"]):
+
+            super().loadSerialization(serialization)
+            self._elements = o.deserialize( serialization["parameters"]["elements"] )
+        return self
+
+
+    def __lshift__(self, operand: any) -> Self:
+        operand = self._tail_wrap(operand)    # Processes the tailed self operands if existent
+        match operand:
+            case Unison():
+                super().__lshift__(operand)
+                self._elements = o.deep_copy( operand._elements )
+            case od.Pipe():
+                match operand._data:
+                    case od.Elements():
+                        if all(isinstance(single_element, Element) for single_element in operand._data._data):
+                            self._elements = list(operand._data._data)
+                    case _:
+                        super().__lshift__(operand)
+            case od.Elements():
+                if all(isinstance(single_element, Element) for single_element in operand._data):
+                    self._elements = o.deep_copy(list(operand._data))
+            case dict():
+                if all(isinstance(item, Element) for item in operand.values()):
+                    for index, single_element in operand.items():
+                        if isinstance(index, int) and index >= 0 and index < len(self._elements):
+                            self._elements[index] = single_element.copy()
+                elif all(isinstance(key, int) for key in operand.keys()):
+                    for index, parameter in operand.items():
+                        if index >= 0 and index < len(self._elements):
+                            self._elements[index] << parameter
+            case _:
+                super().__lshift__(operand)
         return self
 
 

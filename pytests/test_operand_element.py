@@ -916,6 +916,16 @@ def test_element_rhythm():
 # test_element_rhythm()
 
 
+def test_element_unison():
+    unison_clip = Unison() * 1 << Name("Unison")
+    notes_clip = Clip(":1/4:C, :1/2|:E, :1/8|:G") << Name("Notes")
+    unison_clip << InElement([Note(1/4, Beat(3), "C"), Note(1/2, "p_1m, pi_E"), Note(1/8, "pi_G")])
+    notes_clip >> Plot(block=False)
+    unison_clip >> Plot()
+
+test_element_unison()
+
+
 def test_element_multi():
     third_degree_1 = Note(Degree(3))
     third_degree_2 = Note(Pitch(3.0))
