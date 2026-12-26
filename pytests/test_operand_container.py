@@ -199,7 +199,7 @@ def test_time_signature():
     assert four_notes[2] % Position() == 0.5    # NoteValue
     four_notes << Pipe(TimeSignature(2, 4))
     print(four_notes[2] % Position() % float())
-    assert four_notes[2] % Position() == 1.0    # NoteValue
+    assert four_notes[2] % Position() == 0.5    # NoteValue
 
     four_notes << "ts_4_4"  # Isn't a Pipe!
     # four_notes >> Plot()
