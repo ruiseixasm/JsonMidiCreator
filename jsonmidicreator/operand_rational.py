@@ -737,8 +737,6 @@ class Convertible(Rational):
             return Step(duration)
         elif dotted:
             return Dotted(duration)
-        elif isinstance(duration, float):
-            return NoteValue(duration)
         else:
             return duration
         
