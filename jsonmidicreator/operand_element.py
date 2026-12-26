@@ -2668,8 +2668,14 @@ class Mapped(Composed):
                     temporary_clip = self._owner_clip.empty_copy()
                 temporary_clip._items = self._elements
                 temporary_clip << operand
-            case _:
+            case od.Serialization() | od.AsIs() | od.Reset() | od.Clear() | None | tuple() \
+                | Element() | og.Locus() | ra.Convertible() | int() | float() | Fraction() \
+                | od.DSL() | ou.Boolean() | od.Masking() | oa.Action():
+
                 super().__lshift__(operand)
+            case _:
+                for single_element in self._elements:
+                    single_element << operand
         return self
 
 
