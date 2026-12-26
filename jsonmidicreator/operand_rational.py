@@ -878,15 +878,6 @@ class Measurement(Convertible):
     Measurement() represents either a Length or a Position.
     """
 
-    def _get_beats(self, other_time_signature: 'TimeSignature' = None) -> Fraction:
-        return self._rational   # Kept as beats already
-
-
-    def _set_with_beats(self, beats: Fraction) -> Self:
-        self._rational = beats  # Kept as beats already
-        return self
-
-
     @staticmethod
     def _round_timeunit(timeunit: o.T) -> o.T:
         if isinstance(timeunit, TimeUnit):
