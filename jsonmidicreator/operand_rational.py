@@ -1316,17 +1316,6 @@ class Duration(Length):
     Internally, `Duration` values are normalized to `Beats`. However, multiplication and division expect a scalar (float),
     such as 0.5 or 2.0. The scalar modifies the duration proportionally as `NoteValue` instead of the internal `Beats`.
     """
-    def _convert_to_beats(self, self_time: Fraction, other_time_signature: 'TimeSignature' = None) -> Fraction:
-        time_signature: TimeSignature = self._get_time_signature(other_time_signature)
-        beats_per_note: int = time_signature._bottom
-        return self_time * beats_per_note
-
-
-    def _convert_from_beats(self, beats: Fraction) -> Fraction:
-        time_signature: TimeSignature = self._get_time_signature()
-        beats_per_note: int = time_signature._bottom
-        return beats / beats_per_note
-
 
     def __mod__(self, operand: o.T) -> o.T:
         match operand:
