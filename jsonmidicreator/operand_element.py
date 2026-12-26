@@ -2564,7 +2564,7 @@ class Mapped(Composed):
         token_lines = token_operand.get_fields()
         self._elements = []
         for line in token_lines:
-            self._elements.append(get_elements_from_line(od.Line(line), self._owner_clip))
+            self._elements.extend(get_elements_from_line(od.Line(line), self._owner_clip))
         return True
 
 
@@ -2620,6 +2620,9 @@ class Mapped(Composed):
 
     def __lshift__(self, operand: any) -> Self:
         from . import operand_container as oc
+        from . import operand_frame as of
+        from . import operand_action as oa
+        from . import operand_transformation as tr
         operand = self._tail_wrap(operand)    # Processes the tailed self operands if existent
         match operand:
             case Mapped():
@@ -2637,7 +2640,20 @@ class Mapped(Composed):
                     self._elements = o.deep_copy(operand)
             case oc.Clip():
                 self._elements = operand % list()
-
+            case od.Line():
+                self._elements.clear()
+                self._elements.extend(get_elements_from_line(operand, self._owner_clip))
+            case str():
+                if od.Line.is_a_line(operand):
+                    self << od.Line(operand)
+                else:
+                    super().__lshift__(operand)
+            case of.Frame():
+                temporary_clip = Clip()
+                if self._owner_clip is not None:
+                    temporary_clip = self._owner_clip.empty_copy()
+                temporary_clip._items = self._elements
+                temporary_clip << operand
             case _:
                 super().__lshift__(operand)
         return self

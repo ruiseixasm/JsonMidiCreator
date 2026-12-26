@@ -109,6 +109,13 @@ class Frame(o.Operand):
         return self.restart()
 
 
+    def _set_inside_elements(self, elements: list['oe.Element']) -> Self:
+        self._update_unmasked_elements( elements )
+        self._update_filtered_elements( elements )
+        # Finally, does all remaining restart for each operand
+        return self.restart()
+
+
     def _update_unmasked_elements(self, unmasked_elements: list['oe.Element']) -> Self:
         self._unmasked_elements = unmasked_elements
         if isinstance(self._chained_operand, Frame):    # Recursive call

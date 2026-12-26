@@ -2173,7 +2173,6 @@ class Clip(Composition):  # Just a container of Elements
                     case _:
                         for single_item in framed_elements:
                             single_item << non_input_filter_operand
-                framed_elements = None
 
             case ra.Position():
                 self._position_beats = operand._rational
