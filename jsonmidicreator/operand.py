@@ -793,11 +793,13 @@ def string_or_number(string: str) -> int | float | str:
             return float(rational)
         except ValueError:
             return string
-        
+
+
 def string_to_number(string: str, as_is: bool = False) -> int | float | None:
     # Keep only digits, periods, and forward slashes
-    cleaned_string = re.sub(r"[^\d./]", "", string)
-    if as_is: cleaned_string = string
+    cleaned_string = string
+    if not as_is:
+        cleaned_string = re.sub(r"[^\d./]", "", string)
     try:
         return int(cleaned_string)
     except ValueError:
@@ -806,7 +808,8 @@ def string_to_number(string: str, as_is: bool = False) -> int | float | None:
             return float(rational)
         except ValueError:
             return None
-        
+
+
 def checksum_to_string(checksum: int) -> str:
     """4-char hex checksum (16-bit) as a string."""
     return f"{checksum & 0xFFFF:04x}" # 4 hexadecimal chars sized 16^4 = 65_536

@@ -199,6 +199,7 @@ class Rational(o.Operand):
             case ou.Unit():
                 self._rational = Fraction(operand._unit)
             case str():
+                number = o.string_to_number(operand, True)
                 try:
                     self << float(Fraction(operand))
                 except ValueError as e:
