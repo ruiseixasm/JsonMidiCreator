@@ -656,19 +656,24 @@ class Convertible(Rational):
         self._time_signature_reference: og.TimeSignature = None
         super().__init__(*parameters)
 
+
     # By default considers beats as the self_time, meaning, no conversion is done to the values
     def _convert_to_beats(self, self_time: Fraction, other_time_signature: 'TimeSignature' = None) -> Fraction:
         return self_time
 
+
     def _convert_from_beats(self, beats: Fraction) -> Fraction:
         return beats
+
 
     def _get_beats(self, other_time_signature: 'TimeSignature' = None) -> Fraction:
         return self._convert_to_beats(self._rational, other_time_signature)
 
+
     def _set_with_beats(self, beats: Fraction) -> Self:
         self._rational = self._convert_from_beats(beats)
         return self
+
 
     def _get_self_time(self) -> Fraction:
         return self._convert_from_beats(self._rational)
@@ -872,17 +877,6 @@ class Measurement(Convertible):
 
     Measurement() represents either a Length or a Position.
     """
-    def _convert_to_beats(self, self_time: Fraction, other_time_signature: 'TimeSignature' = None) -> Fraction:
-        time_signature: TimeSignature = self._get_time_signature(other_time_signature)
-        beats_per_measure: int = time_signature._top
-        return self_time * beats_per_measure
-
-
-    def _convert_from_beats(self, beats: Fraction) -> Fraction:
-        time_signature: TimeSignature = self._get_time_signature()
-        beats_per_measure: int = time_signature._top
-        return beats / beats_per_measure
-
 
     def _get_beats(self, other_time_signature: 'TimeSignature' = None) -> Fraction:
         return self._rational   # Kept as beats already
