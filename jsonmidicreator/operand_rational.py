@@ -112,6 +112,10 @@ class Rational(o.Operand):
                 return self._rational == self.check_denominator( Fraction(other) )
             case Fraction():
                 return self._rational == self.check_denominator( other )
+            case str():
+                number = o.string_to_number(other, True)
+                if number is not None:
+                    return self == number
             case Rational():
                 return self._rational == self.check_denominator( other._rational )
             case ou.Unit():
@@ -129,6 +133,10 @@ class Rational(o.Operand):
                 return self._rational < self.check_denominator( Fraction(other) )
             case Fraction():
                 return self._rational < self.check_denominator( other )
+            case str():
+                number = o.string_to_number(other, True)
+                if number is not None:
+                    return self < number
             case Rational():
                 return self._rational < self.check_denominator( other._rational )
             case ou.Unit():
@@ -144,6 +152,10 @@ class Rational(o.Operand):
                 return self._rational > self.check_denominator( Fraction(other) )
             case Fraction():
                 return self._rational > self.check_denominator( other )
+            case str():
+                number = o.string_to_number(other, True)
+                if number is not None:
+                    return self > number
             case Rational():
                 return self._rational > self.check_denominator( other._rational )
             case ou.Unit():
