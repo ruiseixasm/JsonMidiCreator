@@ -429,30 +429,29 @@ def test_div_time_values():
 
 def test_div_time():
 
-    position = Position(5)
+    position = Position(5.0)
     measures = Measures(2.5)
-    position /= Position(2)
+    position /= Position(Fraction(2.0))
     assert position == measures
 
-    position = Position(5)      # Position is in Measures
+    position = Position(5.0)      # Position is in Measures
     measures = Measures(Measures(2.5))
-    position /= Length(Measures(2))   # Length in Measures
-    # position /= Length(2 * 4)   # Length is in Beats
+    position /= Length(Fraction(2))   # Length in Measures
     assert position == measures
 
-    position = Position(5)
+    position = Position(5.0)
     measures = Measures(2.5)
-    position /= NoteValue(2)     # Duration is in NoteValue
+    position /= Beats(2)    # Position is kept in Beats
     assert position == measures
 
     position = Position(1/4)
-    length = Length(Beats(1/1))
-    assert position / (length % Measure()) % float() == 1/4   # Measures
+    length = Length(Beats(1/1)) # Same as `/ Fraction(1)`
+    assert position / length % float() == 1/4   # NoteValue
 
     position_measure = Position(Measures(1))
     position_beat = Position(Beats(1))
-    assert position_measure / position_beat == 4
-    assert position_measure / position_beat % Fraction() == 4 * 4
+    assert position_measure / position_beat == Fraction(4.0)
+    assert position_measure / position_beat % Fraction() == 4.0
 
 # test_div_time()
 
@@ -589,7 +588,7 @@ def test_multi_testing():
     assert ra.Measures(ra.Measure(11)) == 11.0
     position << ra.Measures(position % ra.Measure() + 1) # Rounded up Duration to Measures
     print(position % Measures() % Fraction())
-    assert position == Position(11)
+    assert position == Position(11.0)
 
 # test_multi_testing()
 
