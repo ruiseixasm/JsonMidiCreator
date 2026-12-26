@@ -950,11 +950,25 @@ class Element(o.Operand):
         kb.unblock_key('shift')
 
         return new_clip
-    
 
 
-class Rest(Element):
-    """`Element -> Rest`
+
+class Elementary(Element):
+    """`Element -> Elementary`
+
+    `Elementary` elements are the basic unit of elements, meaning, they can't be decomposed into smaller ones.
+
+    Parameters
+    ----------
+    Position(0), TimeValue, TimeUnit, int : The position on the staff in `Measures`.
+    Duration(Beats(1)), float, Fraction : The `Duration` is expressed as a Note Value, like, 1/4 or 1/16.
+    """
+    pass
+
+
+
+class Rest(Elementary):
+    """`Element -> Elementary -> Rest`
 
     A `Rest` element is essentially used to occupy space on a `TimeSignature` for a process of `Clip` stacking or linking.
 
@@ -1014,8 +1028,8 @@ class Rest(Element):
 
 
 
-class Talkie(Element):
-    """`Element -> Talkie`
+class Talkie(Elementary):
+    """`Element -> Elementary -> Talkie`
 
     `Talkie` class generates messages for `JsonTalkie` protocol for micro devices like Arduino ones.
         For more info, visit https://github.com/ruiseixasm/JsonTalkie.
@@ -1149,8 +1163,8 @@ class Talkie(Element):
 
 
 
-class TalkieRun(Talkie):
-    """`Element -> Talkie -> TalkieRun`
+class TalkieRun(Elementary):
+    """`Element -> Elementary -> Talkie -> TalkieRun`
 
     `TalkieRun` class generates messages for `JsonTalkie` protocol to be run in micro devices like Arduino ones.
         For more info, visit https://github.com/ruiseixasm/JsonTalkie.
@@ -1238,7 +1252,7 @@ class TalkieRun(Talkie):
 
 
 class TalkieGet(TalkieRun):
-    """`Element -> Talkie -> TalkieRun -> TalkieGet`
+    """`Element -> Elementary -> Talkie -> TalkieRun -> TalkieGet`
 
     `TalkieGet` class generates messages for `JsonTalkie` protocol that gets values from micro devices like Arduino ones.
         For more info, visit https://github.com/ruiseixasm/JsonTalkie.
@@ -1271,7 +1285,7 @@ class TalkieGet(TalkieRun):
 
 
 class TalkieSet(TalkieGet):
-    """`Element -> Talkie -> TalkieRun -> TalkieGet -> TalkieSet`
+    """`Element -> Elementary -> Talkie -> TalkieRun -> TalkieGet -> TalkieSet`
 
     `TalkieSet` class generates messages for `JsonTalkie` protocol that sets values in micro devices like Arduino ones.
         For more info, visit https://github.com/ruiseixasm/JsonTalkie.
@@ -1350,8 +1364,8 @@ class TalkieSet(TalkieGet):
 
 
 
-class DeviceElement(Element):
-    """`Element -> DeviceElement`
+class DeviceElement(Elementary):
+    """`Element -> Elementary -> DeviceElement`
 
     `DeviceElement` represent any `Element` that results in a Midi message.
 
@@ -1392,7 +1406,7 @@ class DeviceElement(Element):
 
 
 class ChannelElement(DeviceElement):
-    """`Element -> DeviceElement -> ChannelElement`
+    """`Element -> Elementary -> DeviceElement -> ChannelElement`
 
     Element represents a type of midi message associated to a `Channel`, like, `Note` and `ControlChange`.
 
@@ -1554,7 +1568,7 @@ class ChannelElement(DeviceElement):
 
 
 class PairedMessage(ChannelElement):
-    """`Element -> DeviceElement -> ChannelElement -> PairedMessage`
+    """`Element -> Elementary -> DeviceElement -> ChannelElement -> PairedMessage`
 
     A `PairedMessage` element is the most important `Element` and basically represents paired Midi note messages including Note On and Note Off.
 
@@ -1697,7 +1711,7 @@ class PairedMessage(ChannelElement):
 
 
 class Trigger(PairedMessage):
-    """`Element -> DeviceElement -> ChannelElement -> PairedMessage -> Trigger`
+    """`Element -> Elementary -> DeviceElement -> ChannelElement -> PairedMessage -> Trigger`
 
     A `Trigger` element is to be used in conjugation with a `DrumKit` resulting in a Midi note message on the given pitch.
 
@@ -2114,7 +2128,7 @@ class Trigger(PairedMessage):
 
 
 class Note(PairedMessage):
-    """`Element -> DeviceElement -> ChannelElement -> PairedMessage -> Note`
+    """`Element -> Elementary -> DeviceElement -> ChannelElement -> PairedMessage -> Note`
 
     A `Note` element is the most important `Element` and basically represents a Midi note message including Note On and Note Off.
 
@@ -4441,7 +4455,7 @@ class Chord(KeyScale):
 
 
 class SingleMessage(ChannelElement):
-    """`Element -> DeviceElement -> ChannelElement -> SingleMessage`
+    """`Element -> Elementary -> DeviceElement -> ChannelElement -> SingleMessage`
 
     A `SingleMessage` is an element is made of a single midi message, meaning it as no length concerning plotting, playing and rendering.
 
@@ -4461,7 +4475,7 @@ def clamp_value_128(value: int) -> int:
     return max(0, min(127, value))
 
 class Automatable(SingleMessage):
-    """`Element -> DeviceElement -> ChannelElement -> SingleMessage -> Automatable`
+    """`Element -> Elementary -> DeviceElement -> ChannelElement -> SingleMessage -> Automatable`
 
     An `Automatable` is an element that can be controllable by an `Automation` as a parameter,
     like `ControlChange`, `Aftertouch` or `PitchBend`.
@@ -4481,7 +4495,7 @@ class Automatable(SingleMessage):
 
 
 class ControlChange(Automatable):
-    """`Element -> DeviceElement -> ChannelElement -> SingleMessage -> Automatable -> ControlChange`
+    """`Element -> Elementary -> DeviceElement -> ChannelElement -> SingleMessage -> Automatable -> ControlChange`
 
     A `ControlChange` is an element that represents the CC midi messages of a Device.
 
@@ -4858,7 +4872,7 @@ class ControlChange(Automatable):
 
 
 class ControlChangePair(ControlChange):
-    """`Element -> DeviceElement -> ChannelElement -> ControlChange -> ControlChangePair`
+    """`Element -> Elementary -> DeviceElement -> ChannelElement -> ControlChange -> ControlChangePair`
 
     A `ControlChangePair` represents a high resolution value split in MSB and LSB from 0 to 16,383.
 
@@ -5053,7 +5067,7 @@ class ControlChangePair(ControlChange):
 
 
 class BankSelectMSB(ControlChange):
-    """`Element -> DeviceElement -> ChannelElement -> ControlChange -> BankSelectMSB`
+    """`Element -> Elementary -> DeviceElement -> ChannelElement -> ControlChange -> BankSelectMSB`
 
     A `BankSelectMSB` is a specific CC message that is used to select a Bank of presents.
 
@@ -5127,7 +5141,7 @@ class BankSelectMSB(ControlChange):
 
 
 class BankSelectLSB(ControlChange):
-    """`Element -> DeviceElement -> ChannelElement -> ControlChange -> BankSelectLSB`
+    """`Element -> Elementary -> DeviceElement -> ChannelElement -> ControlChange -> BankSelectLSB`
 
     A `BankSelectLSB` is a specific CC message that is used to select a Bank of presents.
 
@@ -5202,7 +5216,7 @@ class BankSelectLSB(ControlChange):
 
 
 class ValueZero(ControlChange):
-    """`Element -> DeviceElement -> ChannelElement -> ControlChange -> ValueZero`
+    """`Element -> Elementary -> DeviceElement -> ChannelElement -> ControlChange -> ValueZero`
 
     A `ValueZero` is a specific CC message that has a `Value` of 0.
 
@@ -5240,7 +5254,7 @@ class ValueZero(ControlChange):
 
 
 class ResetAllControllers(ValueZero):
-    """`Element -> DeviceElement -> ChannelElement -> ControlChange -> ValueZero -> ResetAllControllers`
+    """`Element -> Elementary -> DeviceElement -> ChannelElement -> ControlChange -> ValueZero -> ResetAllControllers`
 
     A `ResetAllControllers` is a specific CC message that results in a Device resting all its controller to their defaults.
 
@@ -5270,7 +5284,7 @@ class ResetAllControllers(ValueZero):
 
 
 class LocalControl(ControlChange):
-    """`Element -> DeviceElement -> ChannelElement -> ControlChange -> LocalControl`
+    """`Element -> Elementary -> DeviceElement -> ChannelElement -> ControlChange -> LocalControl`
 
     A `LocalControl` is a specific CC message that sets the Device Local control On or Off with 1 or 0 respectively.
 
@@ -5300,7 +5314,7 @@ class LocalControl(ControlChange):
 
 
 class AllNotesOff(ValueZero):
-    """`Element -> DeviceElement -> ChannelElement -> ControlChange -> ValueZero -> AllNotesOff`
+    """`Element -> Elementary -> DeviceElement -> ChannelElement -> ControlChange -> ValueZero -> AllNotesOff`
 
     A `AllNotesOff` is a specific CC message that results in all notes being turned Off in the Device.
 
@@ -5330,7 +5344,7 @@ class AllNotesOff(ValueZero):
 
 
 class OmniModeOff(ValueZero):
-    """`Element -> DeviceElement -> ChannelElement -> ControlChange -> ValueZero -> OmniModeOff`
+    """`Element -> Elementary -> DeviceElement -> ChannelElement -> ControlChange -> ValueZero -> OmniModeOff`
 
     A `OmniModeOff` is a specific CC message that results in turning Off the Device Omni Mode.
 
@@ -5360,7 +5374,7 @@ class OmniModeOff(ValueZero):
 
 
 class OmniModeOn(ValueZero):
-    """`Element -> DeviceElement -> ChannelElement -> ControlChange -> ValueZero -> OmniModeOn`
+    """`Element -> Elementary -> DeviceElement -> ChannelElement -> ControlChange -> ValueZero -> OmniModeOn`
 
     A `OmniModeOn` is a specific CC message that results in turning On the Device Omni Mode.
 
@@ -5390,7 +5404,7 @@ class OmniModeOn(ValueZero):
 
 
 class MonoMode(ControlChange):
-    """`Element -> DeviceElement -> ChannelElement -> ControlChange -> MonoMode`
+    """`Element -> Elementary -> DeviceElement -> ChannelElement -> ControlChange -> MonoMode`
 
     A `MonoMode` is a specific CC message that results in setting the Device Mono Mode.
 
@@ -5421,7 +5435,7 @@ class MonoMode(ControlChange):
 
 
 class PolyModeOn(ValueZero):
-    """`Element -> DeviceElement -> ChannelElement -> ControlChange -> ValueZero -> PolyModeOn`
+    """`Element -> Elementary -> DeviceElement -> ChannelElement -> ControlChange -> ValueZero -> PolyModeOn`
 
     A `PolyModeOn` is a specific CC message that results in turning On the Device Poly Mode.
 
@@ -5451,7 +5465,7 @@ class PolyModeOn(ValueZero):
 
 
 class Aftertouch(Automatable):
-    """`Element -> DeviceElement -> ChannelElement -> SingleMessage -> Automatable -> Aftertouch`
+    """`Element -> Elementary -> DeviceElement -> ChannelElement -> SingleMessage -> Automatable -> Aftertouch`
 
     An `Aftertouch` is an element that controls the pressure on all keys being played.
 
@@ -5679,7 +5693,7 @@ class Aftertouch(Automatable):
 
 
 class PolyAftertouch(Aftertouch):
-    """`Element -> DeviceElement -> ChannelElement -> Aftertouch -> PolyAftertouch`
+    """`Element -> Elementary -> DeviceElement -> ChannelElement -> Aftertouch -> PolyAftertouch`
 
     A `PolyAftertouch` is an element that controls the pressure on a particular key `Pitch` being played.
 
@@ -5824,7 +5838,7 @@ class PolyAftertouch(Aftertouch):
 
 
 class PitchBend(Automatable):
-    """`Element -> DeviceElement -> ChannelElement -> SingleMessage -> Automatable -> PitchBend`
+    """`Element -> Elementary -> DeviceElement -> ChannelElement -> SingleMessage -> Automatable -> PitchBend`
 
     A `PitchBend` is an element that controls the Device Pitch Bend wheel.
 
@@ -6421,7 +6435,7 @@ class Automation(Composed):
 
 
 class ProgramChange(SingleMessage):
-    """`Element -> DeviceElement -> ChannelElement -> SingleMessage -> ProgramChange`
+    """`Element -> Elementary -> DeviceElement -> ChannelElement -> SingleMessage -> ProgramChange`
 
     A `ProgramChange` is an element that selects the Device program or preset.
 
@@ -6601,7 +6615,7 @@ class ProgramChange(SingleMessage):
 
 
 class Panic(DeviceElement):
-    """`Element -> DeviceElement -> Panic`
+    """`Element -> Elementary -> DeviceElement -> Panic`
 
     A `Panic` is an element used to do a full state reset on the midi Device on all channels.
 
