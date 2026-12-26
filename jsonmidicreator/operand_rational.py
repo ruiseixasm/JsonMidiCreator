@@ -1307,6 +1307,9 @@ class Duration(Length):
     Internally, `Duration` values are normalized to `Beats`. However, multiplication and division expect a scalar (float),
     such as 0.5 or 2.0. The scalar modifies the duration proportionally as `NoteValue` instead of the internal `Beats`.
     """
+    def duration(self, beats: float = None) -> Self:
+        return self << od.Pipe( beats )
+
 
     def __mod__(self, operand: o.T) -> o.T:
         match operand:
