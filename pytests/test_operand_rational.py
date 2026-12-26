@@ -234,13 +234,13 @@ def test_length_round():
     print(f"length % Measure(): {length % Measure() % float()}")
     assert length % Measure() == 1.0
     print(f"Length(length % Measure()): {Length(length % Measure()) % float()}")
-    assert Length(length % Measure()) == 4.0    # 1 Measure == 4 Beats
+    assert Length(length % Measure()) == 1.0    # 1 Measure == 1.0 NoteValue
     print(f"length.roundMeasures(): {length.roundMeasures() % float()}")
-    assert length.roundMeasures() == 1.0 * 4    # Returns in Beats
-    length += 4.0 # Beats
-    assert length.roundMeasures() == 2.0 * 4    # Returns in Beats
+    assert length.roundMeasures() == 1.0    # Returns in NoteValue
+    length += 1.0 # NoteValue
+    assert length.roundMeasures() == 2.0    # Returns in NoteValue
     length -= Beat(1)
-    assert length.roundMeasures() == 1.0 * 4    # Common behavior
+    assert length.roundMeasures() == 1.0    # Common behavior
 
 # test_length_round()
 
@@ -490,7 +490,7 @@ def test_basic_conversions():
 
     assert Beats(2) % Measures() == Measures(1/2)
 
-    length = Length(10.5)
+    length = Length(10.5 / 4)   # / 4 to convert beats to NoteValue
 
     assert length % Beats() % Fraction() == 10.5
     print(f"Length Measure: {length % Measure() % Fraction()}")

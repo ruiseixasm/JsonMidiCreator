@@ -1121,21 +1121,27 @@ class Length(Measurement):
 
     def __mod__(self, operand: o.T) -> o.T:
         match operand:
-            case int() | float():       return self % Beats() % operand
-            case str():                 return str(self % Beats() % Fraction())
-            case _:                     return super().__mod__(operand)
+            case float():
+                return self % NoteValue() % operand
+            case int():
+                return self % Step() % operand
+            case str():
+                note_value: Fraction = self % NoteValue() % Fraction()
+                if note_value._denominator == 1:
+                    return str(note_value) + "/1"
+                return str(note_value)
+            case _:
+                return super().__mod__(operand)
 
     # CHAINABLE OPERATIONS
 
     def __lshift__(self, operand: any) -> Self:
         operand = self._tail_wrap(operand)    # Processes the tailed self operands if existent
         match operand:
-            case TimeUnit():
-                if self._time_signature_reference is None:
-                    self._time_signature_reference = operand._time_signature_reference
-                self._rational = operand % Beats(self._time_signature_reference) % Fraction()
-            case int() | float():
-                self << Beats(operand)
+            case float():
+                self << NoteValue(operand)
+            case int():
+                self << Step(operand)
             case _:
                 super().__lshift__(operand)
         return self
@@ -1144,12 +1150,13 @@ class Length(Measurement):
     def __iadd__(self, operand: any) -> Self:
         operand = self._tail_wrap(operand)    # Processes the tailed self operands if existent
         match operand:
-            case Measurement() | Beats() | Beat():
-                self._rational += operand._rational  # Both are in beats
-            case Convertible():  # Implicit Measurement conversion
-                self._rational += operand % Beats(self._time_signature_reference) % Fraction()
-            case int() | float():
-                self += Beats(operand)
+            case Convertible():
+                operand_beats: Fraction = operand % Beats() % Fraction()
+                self += operand_beats
+            case float():
+                self += NoteValue(operand)
+            case int():
+                self += Step(operand)
             case _:
                 super().__iadd__(operand)
         return self
@@ -1158,39 +1165,36 @@ class Length(Measurement):
     def __isub__(self, operand: any) -> Self:
         operand = self._tail_wrap(operand)    # Processes the tailed self operands if existent
         match operand:
-            case Measurement() | Beats() | Beat():
-                self._rational -= operand._rational  # Both are in beats
-            case Convertible():  # Implicit Measurement conversion
-                self._rational -= operand % Beats(self._time_signature_reference) % Fraction()
-            case int() | float():
-                self -= Beats(operand)
+            case Convertible():
+                operand_beats: Fraction = operand % Beats() % Fraction()
+                self -= operand_beats
+            case float():
+                self -= NoteValue(operand)
+            case int():
+                self -= Step(operand)
             case _:
                 super().__isub__(operand)
         return self
 
     
-    # THE DEFAULT INTERPRETATION OF MEASUREMENTS IS IN MEASURES (RELEVANT FOR MULTIPLICATION AND DIVISION)
     def __imul__(self, operand: any) -> Self:
         operand = self._tail_wrap(operand)    # Processes the tailed self operands if existent
         match operand:
-            case Convertible():  # Implicit Measurement conversion
-                self_beats: Beats = self % Beats()
-                operand_beats: Beats = operand % Beats(self._time_signature_reference)
-                self << self_beats * operand_beats
+            case Convertible():
+                operand_beats: Fraction = operand % Beats() % Fraction()
+                self *= operand_beats
             case _:
                 super().__imul__(operand)
         return self
 
     
-    # THE DEFAULT INTERPRETATION OF MEASUREMENTS IS IN MEASURES (RELEVANT FOR MULTIPLICATION AND DIVISION)
     def __itruediv__(self, operand: any) -> Self:
         operand = self._tail_wrap(operand)    # Processes the tailed self operands if existent
         match operand:
-            case Convertible():  # Implicit Measurement conversion
-                self_beats: Beats = self % Beats()
-                operand_beats: Beats = operand % Beats(self._time_signature_reference)
-                if operand_beats != Beats(0):
-                    self << self_beats / operand_beats
+            case Convertible():
+                operand_beats: Fraction = operand % Beats() % Fraction()
+                if operand_beats != 0:
+                    self /= operand_beats
             case _:
                 super().__itruediv__(operand)
         return self
