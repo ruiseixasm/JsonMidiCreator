@@ -842,23 +842,26 @@ class Measurement(Convertible):
 
     Measurement() represents either a Length or a Position.
     """
-
     def _convert_to_beats(self, self_time: Fraction, other_time_signature: 'TimeSignature' = None) -> Fraction:
         time_signature: TimeSignature = self._get_time_signature(other_time_signature)
         beats_per_measure: int = time_signature._top
         return self_time * beats_per_measure
+
 
     def _convert_from_beats(self, beats: Fraction) -> Fraction:
         time_signature: TimeSignature = self._get_time_signature()
         beats_per_measure: int = time_signature._top
         return beats / beats_per_measure
 
+
     def _get_beats(self, other_time_signature: 'TimeSignature' = None) -> Fraction:
         return self._rational   # Kept as beats already
+
 
     def _set_with_beats(self, beats: Fraction) -> Self:
         self._rational = beats  # Kept as beats already
         return self
+
 
     @staticmethod
     def _round_timeunit(timeunit: o.T) -> o.T:
@@ -868,6 +871,7 @@ class Measurement(Convertible):
                 round_timeunit += 1
             timeunit._rational = round_timeunit
         return timeunit
+
 
     def __str__(self):
         return f'Span Beats = {self._rational}'
@@ -909,7 +913,7 @@ class Measurement(Convertible):
                 super().__isub__(operand)
         return self
 
-    
+
 
 class Position(Measurement):
     """`Rational -> Convertible -> Measurement -> Position`
@@ -933,6 +937,7 @@ class Position(Measurement):
     """
     def position(self, beats: float = None) -> Self:
         return self << od.Pipe( beats )
+
 
     @staticmethod
     def _round_timeunit(timeunit: o.T) -> o.T:
@@ -962,7 +967,6 @@ class Position(Measurement):
             case int() | float():       return self % Measures() % operand
             case str():                 return str(self % Measures() % Fraction())
             case _:                     return super().__mod__(operand)
-
 
     # CHAINABLE OPERATIONS
 
@@ -1046,10 +1050,12 @@ class Position(Measurement):
     def roundMeasures(self) -> Self:
         return self.copy(self % Measure() % Measures())
 
+
     # Measurement round type: [...)
     def roundBeats(self) -> Self:
         return self.copy(self % Beats() % Beat() % Beats())
-    
+
+
     # Measurement round type: [...)
     def roundSteps(self) -> Self:
         return self.copy(self % Steps() % Step() % Steps())
@@ -1096,6 +1102,7 @@ class Length(Measurement):
     """
     def length(self, beats: float = None) -> Self:
         return self << od.Pipe( beats )
+
 
     def __mod__(self, operand: o.T) -> o.T:
         match operand:
@@ -1285,16 +1292,17 @@ class Duration(Length):
     Internally, `Duration` values are normalized to `Beats`. However, multiplication and division expect a scalar (float),
     such as 0.5 or 2.0. The scalar modifies the duration proportionally as `NoteValue` instead of the internal `Beats`.
     """
-    
     def _convert_to_beats(self, self_time: Fraction, other_time_signature: 'TimeSignature' = None) -> Fraction:
         time_signature: TimeSignature = self._get_time_signature(other_time_signature)
         beats_per_note: int = time_signature._bottom
         return self_time * beats_per_note
 
+
     def _convert_from_beats(self, beats: Fraction) -> Fraction:
         time_signature: TimeSignature = self._get_time_signature()
         beats_per_note: int = time_signature._bottom
         return beats / beats_per_note
+
 
     def __mod__(self, operand: o.T) -> o.T:
         match operand:
