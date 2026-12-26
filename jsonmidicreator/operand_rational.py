@@ -694,12 +694,15 @@ class Convertible(Rational):
             timeunit._rational = Fraction(math.floor(timeunit._rational), 1)
         return timeunit
 
+
     def roundMeasures(self) -> Self:
         return self.copy(self % Measure())
 
+
     def roundBeats(self) -> Self:
         return self.copy(self % Beat())
-    
+
+
     def roundSteps(self) -> Self:
         return self.copy(self % Step())
 
