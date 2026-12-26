@@ -2455,22 +2455,16 @@ class Clip(Composition):  # Just a container of Elements
                         self *= time_unit_clip
 
             case list():
-                clip_elements: list[oe.Element] = []
+                measures_elements: list[oe.Element] = []
                 clip_start: ra.Position = ra.Position(self, 0)
-                for locus_data in operand:
-                    locus: og.Locus = og.Locus(self, locus_data)
-                    if isinstance(locus_data, int):
-                        locus << ra.Measures(self._get_time_signature(), 1)
-                    locus_elements: list[oe.Element] = []
+                for measure_target, measure_source in enumerate(operand):
+                    measure = ra.Measure(measure_source)   # As is operand (without internal conversion)
                     for single_element in self._items:
-                        if single_element.overlaps(locus):
-                            locus_elements.append(single_element.copy())    # decoupling element copy
-                    for single_element in locus_elements:   # Elements trimming
-                        single_element.trim(locus)
-                        single_element -= locus.start() - clip_start   # Places each element
-                    clip_elements.extend(locus_elements)
-                    clip_start += locus._duration_beats
-                self._items = clip_elements
+                        if single_element == measure:
+                            measures_elements.append(single_element.copy())    # decoupling element copy
+                    for single_element in measures_elements:    # Elements reposition on the right Measure
+                        single_element << ra.Measure(measure_target)
+                self._items = measures_elements
 
             case of.Frame():
                 operand._set_inside_clip(self)

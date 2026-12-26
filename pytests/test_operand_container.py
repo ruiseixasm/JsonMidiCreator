@@ -355,7 +355,7 @@ def test_locus_stacking():
     eight_wholes = Note(1/1) * 8 + Iterate()**Degree()
     assert eight_wholes % Length() == 8.0   # NoteValue
 
-    locus_notes = eight_wholes * [[0], [1], [2], [0, "3b"], [3], [5]]
+    locus_notes = eight_wholes * [0, 1, 2, 0, 3, 5]
     assert locus_notes.len() == 6
     # locus_notes >> Plot()
     assert locus_notes[First()] == Degree(1)
@@ -1360,6 +1360,9 @@ def test_checksum():
 
 
 def test_mul_list():
+    
+    settings << None
+    
     long_clip = Note(Velocity(100)) * 4 * 8 # 4 * 8 = 32
     assert long_clip.len() == 4 * 8
     long_clip -= Iterate()**Velocity()
