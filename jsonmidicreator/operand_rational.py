@@ -1361,9 +1361,8 @@ class Duration(Length):
         operand = self._tail_wrap(operand)    # Processes the tailed self operands if existent
         match operand:
             case Convertible():
-                self_notevalue: NoteValue = self % NoteValue()
-                operand_notevalue: NoteValue = operand % NoteValue()
-                self << self_notevalue + operand_notevalue
+                operand_beats: Fraction = operand % Beats() % Fraction()
+                self += operand_beats
             case float():
                 self += NoteValue(operand)
             case int():
@@ -1377,9 +1376,8 @@ class Duration(Length):
         operand = self._tail_wrap(operand)    # Processes the tailed self operands if existent
         match operand:
             case Convertible():
-                self_notevalue: NoteValue = self % NoteValue()
-                operand_notevalue: NoteValue = operand % NoteValue()
-                self << self_notevalue - operand_notevalue
+                operand_beats: Fraction = operand % Beats() % Fraction()
+                self -= operand_beats
             case float():
                 self -= NoteValue(operand)
             case int():
@@ -1393,9 +1391,8 @@ class Duration(Length):
         operand = self._tail_wrap(operand)    # Processes the tailed self operands if existent
         match operand:
             case Convertible():
-                self_notevalue: NoteValue = self % NoteValue()
-                operand_notevalue: NoteValue = operand % NoteValue()
-                self << self_notevalue * operand_notevalue
+                operand_beats: Fraction = operand % Beats() % Fraction()
+                self *= operand_beats
             case _:
                 super().__imul__(operand)
         return self
@@ -1405,10 +1402,9 @@ class Duration(Length):
         operand = self._tail_wrap(operand)    # Processes the tailed self operands if existent
         match operand:
             case Convertible():
-                self_notevalue: NoteValue = self % NoteValue()
-                operand_notevalue: NoteValue = operand % NoteValue()
-                if operand_notevalue != NoteValue(0):
-                    self << self_notevalue / operand_notevalue
+                operand_beats: Fraction = operand % Beats() % Fraction()
+                if operand_beats != 0:
+                    self /= operand_beats
             case _:
                 super().__itruediv__(operand)
         return self

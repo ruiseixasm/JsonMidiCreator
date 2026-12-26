@@ -1267,7 +1267,7 @@ def test_crop_clip():
 def test_part_position():
 
     note_clip_120 = Note() * 1
-    note_clip_60 = note_clip_120 * 1 * Duration(2.0)  # Twice the duration
+    note_clip_60 = note_clip_120 * 1 * Fraction(2.0)  # Twice the duration
 
     part_120 = Section([note_clip_120]) << Measures(2)
     part_60 = Section([note_clip_60])

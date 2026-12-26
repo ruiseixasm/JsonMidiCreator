@@ -109,9 +109,9 @@ def test_note_mod():
 def test_mote_mul():
     note = Note(1/1)
 
-    assert note * Duration(2.0)     == 1.0*2
+    assert note * Fraction(2)       == 1.0*2
     assert note * Length(2.0)       == 1.0*2
-    assert note * Duration(2*16)    == 1.0*2
+    assert note * Fraction(2)       == 1.0*2
     assert note * Length(2)         == 1.0*2
 
 # test_mote_mul()
@@ -120,9 +120,9 @@ def test_mote_mul():
 def test_mote_div():
     note = Note(1/1)
 
-    assert note / Duration(2.0)     == 1.0/2
+    assert note / Fraction(2.0)     == 1.0/2
     assert note / Length(2.0)       == 1.0/2
-    assert note / Duration(2*16)    == 1.0/2
+    assert note / Fraction(2)       == 1.0/2
     assert note / Length(2)         == 1.0/2
 
 # test_mote_div()
@@ -174,8 +174,8 @@ def test_note_mul():
     single_note: Note = Note()
     assert single_note * 2 % Net(Duration()) == Beats(2)   # Results in a Clip of 2 Notes
     assert type(single_note * 2) == Clip
-    assert single_note * Duration(2 * 16) % Net(Duration()) == Beats(2) # Multiplies the Duration instead, still a single Note, NOT a Clip!
-    assert type(single_note * Duration(2)) == Note
+    assert single_note * Fraction(2) % Net(Duration()) == Beats(2) # Multiplies the Duration instead, still a single Note, NOT a Clip!
+    assert type(single_note * Fraction(2)) == Note
     assert single_note / Beat(6) % Net(Finish()) == Beats(6)
 
     rest = Rest()
@@ -813,10 +813,10 @@ def test_element_tuple():
     delayed_note = Note(Beat(1))
     assert delayed_note % Position() == 1/4 # Measures
     assert delayed_note % Duration() == 1/4 # Note Value (default)
-    delayed_note /= (Position(2.0), Duration(2.0))
+    delayed_note /= (Position(2.0), Fraction(2.0))
     assert delayed_note % Position() == 1/8 # Measures
     assert delayed_note % Duration() == 1/8 # Note Value (default)
-    delayed_note *= (Position(2.0), Duration(2.0))
+    delayed_note *= (Position(2.0), Fraction(2.0))
     assert delayed_note % Position() == 1/4 # Measures
     assert delayed_note % Duration() == 1/4 # Note Value (default)
 
