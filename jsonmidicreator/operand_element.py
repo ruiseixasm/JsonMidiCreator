@@ -2560,9 +2560,12 @@ class Subclip(Mapped):
     `Subclip` Allows a `Clip` to be treated like an Element making it grouped together.
     All settings not concerning Convertibles like Position or Duration, are passed to the Subclip.
 
+    Contrary to the `Unison`, the net length of the of the `Clip` is always made to match the one of the `Subclip`.
+
     Parameters
     ----------
-    Clip() : The `Clip` to be used as Subclip inside an `Element`
+    Clip() : The `Clip` to be used as Subclip inside an `Element`, use `InElement` \
+        operand in order to be able to pass them through a Clip.
     Position(0), TimeValue, TimeUnit, int : The position on the staff in `Measures`.
     Duration(Beats(1)), float, Fraction : The `Duration` is expressed as a Note Value, like, 1/4 or 1/16.
     Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
@@ -2765,11 +2768,13 @@ class Unison(Mapped):
     A `Unison` element aggregates any other type of `Element` of any amount. Its main purpose it's \
         to be used with percussion orchestration where multiple instruments are "shot" at the same time.
 
-    The elements and the self duration are completely unrelated, that is what makes it different from a `Subclip`.
+    The elements length and the self duration are completely unrelated, that is what makes it different from a `Subclip`, \
+        where the length are guaranteed to be matched automatically.
 
     Parameters
     ----------
-    Elements(Note(ra.Gate(0.5)), Note(ra.Gate(0.5)), Note(ra.Gate(0.5))) : Series of elements grouped by `Unison`.
+    [Note(ra.Gate(0.5)), Note(ra.Gate(0.5)), Note(ra.Gate(0.5))] : Series of elements grouped by `Unison`, use `InElement` \
+        operand in order to be able to pass them through a Clip.
     Position(0), TimeValue, TimeUnit, int : The position on the staff in `Measures`.
     Duration(Beats(1)), float, Fraction : The `Duration` is expressed as a Note Value, like, 1/4 or 1/16.
     """
