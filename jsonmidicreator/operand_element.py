@@ -2773,13 +2773,13 @@ class Unison(Mapped):
 
     Parameters
     ----------
-    [Note(ra.Gate(0.5)), Note(ra.Gate(0.5)), Note(ra.Gate(0.5))] : Series of elements grouped by `Unison`, use `InElement` \
+    [Note("C"), Note("p_1/32, pi_E"), Note("p_1/16, pi_G")] : Series of elements grouped by `Unison`, use `InElement` \
         operand in order to be able to pass them through a Clip.
     Position(0), TimeValue, TimeUnit, int : The position on the staff in `Measures`.
     Duration(Beats(1)), float, Fraction : The `Duration` is expressed as a Note Value, like, 1/4 or 1/16.
     """
     def __init__(self, *parameters):
-        self._elements: list[Element] = [Note(ou.Channel(2)), Note(ou.Channel(6))]
+        self._elements: list[Element] = [Note("C"), Note("p_1/32, pi_E"), Note("p_1/16, pi_G")]
         super().__init__(*parameters)
 
 
