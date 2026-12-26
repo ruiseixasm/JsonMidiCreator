@@ -37,7 +37,7 @@ def test_cutting_note():
     simple_cuts = Note(1/1) * 1
     # Main splits (Positional)
     simple_cuts //= Beat(1)
-    simple_cuts //= Position(1) - Steps(1)
+    simple_cuts //= Position(1.0) - Steps(1)
     # Secondary splits (Durational)
     # Shallow clip splitting
     simple_cuts[Beat(0)] //= Steps(1)
@@ -80,7 +80,7 @@ def test_transform_note():
     simple_cuts = Note(1/1) * 1
     # Main splits (Positional)
     split_1 = Operate(lambda clip: clip // Beat(1))
-    split_2 = Operate(lambda clip: clip // (Position(1) - Steps(1)))
+    split_2 = Operate(lambda clip: clip // (Position(1.0) - Steps(1)))
     split_3 = Operate(lambda clip: clip // Equal(Beat(0))**Steps(1))
     add_rest = Operate(lambda clip: clip * Rest(1/1))
     # Chaining all the transformations

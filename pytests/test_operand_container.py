@@ -192,17 +192,19 @@ def test_element_replacement():
 
 def test_time_signature():
 
+    settings << None
+
     four_notes: Note = Note() * 4
     print(four_notes[2] % Position() % float())
-    assert four_notes[2] % Position() == 0.5    # Measures
+    assert four_notes[2] % Position() == 0.5    # NoteValue
     four_notes << Pipe(TimeSignature(2, 4))
     print(four_notes[2] % Position() % float())
-    assert four_notes[2] % Position() == 1.0    # Measures
+    assert four_notes[2] % Position() == 1.0    # NoteValue
 
     four_notes << "ts_4_4"  # Isn't a Pipe!
     # four_notes >> Plot()
     print(four_notes[2] % Position() % float())
-    assert four_notes[2] % Position() == 1.0    # Measures
+    assert four_notes[2] % Position() == 1.0    # NoteValue
 
 # test_time_signature()
 
@@ -347,6 +349,9 @@ def test_item_add():
 
 
 def test_locus_stacking():
+    
+    settings << None
+
     eight_wholes = Note(1/1) * 8 + Iterate()**Degree()
     assert eight_wholes % Length() == 8.0   # NoteValue
 
@@ -478,7 +483,7 @@ def test_rrshift_clip():
     moved_two_notes % Position() % Fraction() >> Print()    # 0
     assert moved_two_notes == Position(0)
     moved_two_notes[0] % Position() % Fraction() >> Print() # 1
-    assert moved_two_notes[0] == Position(1)
+    assert moved_two_notes[0] == Position(1.0)
     moved_two_notes[1] % Position() % Fraction() >> Print() # 1 + 1/4 = 5/4
     assert moved_two_notes[1] == Position(5/4)
 
@@ -495,23 +500,23 @@ def test_rrshift_clip():
     four_notes[1] % Position() % Fraction() >> Print()  # 1/4
     assert four_notes[1] == Position(1/4)
     four_notes[2] % Position() % Fraction() >> Print()  # 1
-    assert four_notes[2] == Position(1)
+    assert four_notes[2] == Position(1.0)
     four_notes[3] % Position() % Fraction() >> Print()  # 5/4
     assert four_notes[3] == Position(1 + 1/4)
 
     print("------")
     note_clip = Note() * 1
     note: Note = Note()
-    assert note_clip % Position() == 0.0 # Measures
+    assert note_clip % Position() == 0.0 # NoteValue
     assert note_clip.len() == 1
     two_notes = note_clip * note
     assert two_notes.len() == 2
     print(f"Position: {two_notes % Position() % float()}")
-    assert two_notes % Position() == 0.0 # Measures
+    assert two_notes % Position() == 0.0 # NoteValue
     print(f"Position: {two_notes[0] % Position() % float()}")
-    assert two_notes[0] % Position() == 0.0 # Measures
+    assert two_notes[0] % Position() == 0.0 # NoteValue
     print(f"Position: {two_notes[1] % Position() % float()}")
-    assert two_notes[1] % Position() == 0.25 # Measures
+    assert two_notes[1] % Position() == 0.25 # NoteValue
 
 # test_rrshift_clip()
 
