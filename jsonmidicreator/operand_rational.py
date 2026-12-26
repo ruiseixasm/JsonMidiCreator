@@ -1306,10 +1306,10 @@ class Duration(Length):
 
     def __mod__(self, operand: o.T) -> o.T:
         match operand:
-            case float() | int():
+            case float():
                 return self % NoteValue() % operand
-            case str():
-                return str(self % NoteValue() % Fraction())
+            case int():
+                return self % Step() % operand
             case _:
                 return super().__mod__(operand)
 
@@ -1318,8 +1318,10 @@ class Duration(Length):
     def __lshift__(self, operand: any) -> Self:
         operand = self._tail_wrap(operand)    # Processes the tailed self operands if existent
         match operand:
-            case float() | int() | str():
+            case float():
                 self << NoteValue(operand)
+            case int():
+                self << Step(operand)
             case _:
                 super().__lshift__(operand)
         return self
@@ -1332,8 +1334,10 @@ class Duration(Length):
                 self_notevalue: NoteValue = self % NoteValue()
                 operand_notevalue: NoteValue = operand % NoteValue()
                 self << self_notevalue + operand_notevalue
-            case float() | int():
+            case float():
                 self += NoteValue(operand)
+            case int():
+                self += Step(operand)
             case _:
                 super().__iadd__(operand)
         return self
@@ -1346,8 +1350,10 @@ class Duration(Length):
                 self_notevalue: NoteValue = self % NoteValue()
                 operand_notevalue: NoteValue = operand % NoteValue()
                 self << self_notevalue - operand_notevalue
-            case float() | int():
+            case float():
                 self -= NoteValue(operand)
+            case int():
+                self -= Step(operand)
             case _:
                 super().__isub__(operand)
         return self

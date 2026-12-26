@@ -962,9 +962,9 @@ def test_clip_selectors():
 def test_foreach_parameter():
     clip_1 = Note(1/8) * 8
     clip_2 = Note(1/4) * 8
-    assert clip_2 == Duration(1 * 2)
+    assert clip_2 == Duration(1 * 2 * 16)
     clip_2 << Foreach(clip_1 % [Locus()])
-    assert clip_2 == Duration(1 * 1)
+    assert clip_2 == Duration(1 * 1 * 16)
 
 # test_foreach_parameter()
 
@@ -972,9 +972,9 @@ def test_foreach_parameter():
 def test_set_list():
     clip_1 = Note(1/8) * 8
     clip_2 = Note(1/4) * 8
-    assert clip_2 == Duration(1 * 2)
+    assert clip_2 == Duration(1 * 2 * 16)
     clip_2 << clip_1 % [Locus()]
-    assert clip_2 == Duration(1 * 1)
+    assert clip_2 == Duration(1 * 1 * 16)
 
     four_notes = Note() * 4
     degrees = [Degree()] * 10
