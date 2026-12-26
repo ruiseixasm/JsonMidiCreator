@@ -2538,8 +2538,24 @@ class Composed(Element):
 
 
 
-class Subclip(Composed):
-    """`Element -> Composed -> Subclip`
+class Mapped(Composed):
+    """`Element -> Composed -> Mapped`
+
+    `Mapped` means that the root parameter is a multiple elements content, like a `list`
+    or a `Clip`, and not a single `Element`.
+
+    Parameters
+    ----------
+    Position(0), TimeValue, TimeUnit, int : The position on the staff in `Measures`.
+    Duration(Beats(1)), float, Fraction : The `Duration` is expressed as a Note Value, like, 1/4 or 1/16.
+    Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
+    """
+    pass
+
+
+
+class Subclip(Mapped):
+    """`Element -> Composed -> Mapped -> Subclip`
 
     `Subclip` Allows a `Clip` to be treated like an Element making it grouped together.
     All settings not concerning Convertibles like Position or Duration, are passed to the Subclip.
@@ -2743,8 +2759,8 @@ class Subclip(Composed):
 
 
 
-class Unison(Composed):
-    """`Element -> Composed -> Unison`
+class Unison(Mapped):
+    """`Element -> Composed -> Mapped -> Unison`
 
     A `Unison` element aggregates any other type of `Element` of any amount. Its main purpose it's \
         to be used with percussion orchestration where multiple instruments are "shot" at the same time.
