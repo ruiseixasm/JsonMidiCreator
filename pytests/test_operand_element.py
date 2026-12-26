@@ -943,10 +943,10 @@ def test_element_multi():
     assert third_degree_1 == third_degree_2
     assert third_degree_1 == third_degree_3
 
-    assert Note() % Length() == 1.0 # 1 Beats
-    assert ControlChange() % Length() == 1/4
-    assert Aftertouch() % Length() == 1/4
-    assert PitchBend() % Length() == 1/4
+    assert Note() % Length() == 1/4 # 1/4 NoteValue
+    assert ControlChange() % Length() == 1/16
+    assert Aftertouch() % Length() == 1/16
+    assert PitchBend() % Length() == 1/16
     assert ControlChange(1/4) == 1/4
 
 # test_element_multi()

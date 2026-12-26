@@ -185,25 +185,25 @@ def test_length_unit():
     length: Length = Length()
     assert length % Measure() == 0
 
-    assert length + Steps(1/2) == 1/32 * 4      # Beats
+    assert length + Steps(1/2) == 1/32          # NoteValue
     print(f"Length Measure: {(length + Steps(1/2)) % Measure() % Fraction()}")
     assert length + Steps(1/2) == Measure(1)    # Measure
     assert length + Steps(1/2) == Beat(1)       # Beat
     assert length + Steps(1/2) == Step(1)       # Step
 
     # Test if length as Length was round up
-    assert (length + Steps(1/2)).roundMeasures() == 4           # 1 Beat (int)
+    assert (length + Steps(1/2)).roundMeasures() == 4 * 4       # 16 Step (int)
     assert (length + Steps(1/2)).roundMeasures() == Measure(1)  # 1 Measure
     assert (length + Steps(1/2)).roundBeats() == Beat(1)        # 1 Beat
     assert (length + Steps(1/2)).roundSteps() == Step(1)        # 1 Step
 
     two_beats_length = Length(Beats(2))
-    assert two_beats_length % int() == 2    # Rounds to 2 Beat
+    assert two_beats_length % int() == 8        # Rounds to 8 Step
     two_beats_position = Position(Beats(2))
-    assert two_beats_position % int() == 0    # Rounds to 0 Beat, on the Measure 0
+    assert two_beats_position % int() == 0      # Rounds to 0 Step, on the Measure 0
     two_beats_duration = Duration(Beats(2))
     print(f"two_beats_duration % int(): {two_beats_duration % int()}")
-    assert two_beats_duration % int() == 8      # Rounds to 0 Step, a rounded duration of 8 steps
+    assert two_beats_duration % int() == 8      # Rounds to 8 Step, a rounded duration of 2 beats
     assert two_beats_duration == Step(8)        # Rounds to 8 Steps, a length of 8 Steps
     assert two_beats_duration == 1/2            # Rounds to 1/2 NoteValue, float is in NoteValue
 
