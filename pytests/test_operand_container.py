@@ -1368,8 +1368,13 @@ def test_mul_list():
     long_clip -= Iterate()**Velocity()
     assert long_clip[32 - 1] % Velocity() == 100 - 32 + 1
     assert long_clip[2*4 - 1] % Velocity() == 100 - 2*4 + 1
-    
+
+    long_clip << Name("Long Clip")
+    # long_clip >> Plot(block=False)
     new_clip = long_clip * [1, 0]   # Picks by Measure, where 0 is the first Measure
+    new_clip << Name("New Clip")
+    # new_clip >> Plot()
+    assert new_clip.len() == 4 * 2
     print(f'new_clip[4 - 1] % Velocity(): {new_clip[4 - 1] % Velocity() % int()}')
     print(f'new_clip[8 - 1] % Velocity(): {new_clip[8 - 1] % Velocity() % int()}')
     assert new_clip[4 - 1] % Velocity() % int() == 100 - 8 + 1

@@ -2456,14 +2456,11 @@ class Clip(Composition):  # Just a container of Elements
 
             case list():
                 measures_elements: list[oe.Element] = []
-                clip_start: ra.Position = ra.Position(self, 0)
                 for measure_target, measure_source in enumerate(operand):
-                    measure = ra.Measure(measure_source)   # As is operand (without internal conversion)
                     for single_element in self._items:
-                        if single_element == measure:
-                            measures_elements.append(single_element.copy())    # decoupling element copy
-                    for single_element in measures_elements:    # Elements reposition on the right Measure
-                        single_element << ra.Measure(measure_target)
+                        if single_element == ra.Measure(measure_source):
+                            new_element = single_element.copy(ra.Measure(measure_target))
+                            measures_elements.append(new_element)
                 self._items = measures_elements
 
             case of.Frame():
