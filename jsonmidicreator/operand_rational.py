@@ -57,6 +57,7 @@ class Rational(o.Operand):
             return rational.limit_denominator(self._limit_denominator)
         return rational
 
+
     def __init__(self, *parameters):
         self._rational: Fraction = Fraction(0)
         super().__init__(*parameters)
@@ -200,11 +201,8 @@ class Rational(o.Operand):
                 self._rational = Fraction(operand._unit)
             case str():
                 number = o.string_to_number(operand, True)
-                try:
-                    self << float(Fraction(operand))
-                except ValueError as e:
-                    pass    # No need to print anything
-                    # print(f"Error: {e}, '{operand}' is not a number!")
+                if number is not None:
+                    self << number
             case od.Serialization():
                 self.loadSerialization( operand.getSerialization() )
             case ol.Null():
@@ -224,6 +222,10 @@ class Rational(o.Operand):
                 self._rational += value
             case float() | Fraction():
                 self._rational = self.check_denominator( Fraction(self._rational + value) )
+            case str():
+                number = o.string_to_number(value, True)
+                if number is not None:
+                    self += number
             case Rational():
                 self._rational = self.check_denominator( self._rational + value._rational )
             case ou.Unit():
@@ -237,6 +239,10 @@ class Rational(o.Operand):
                 self._rational -= value
             case float() | Fraction():
                 self._rational = self.check_denominator( Fraction(self._rational - value) )
+            case str():
+                number = o.string_to_number(value, True)
+                if number is not None:
+                    self -= number
             case Rational():
                 self._rational = self.check_denominator( self._rational - value._rational )
             case ou.Unit():
@@ -251,6 +257,10 @@ class Rational(o.Operand):
                 self._rational *= value
             case float() | Fraction():
                 self._rational = self.check_denominator( Fraction(self._rational * value) )
+            case str():
+                number = o.string_to_number(value, True)
+                if number is not None:
+                    self *= number
             case Rational():
                 self._rational = self.check_denominator( self._rational * value._rational )
             case ou.Unit():
@@ -267,6 +277,11 @@ class Rational(o.Operand):
             case float() | Fraction():
                 if value != 0:
                     self._rational = self.check_denominator( Fraction(self._rational / value) )
+            case str():
+                number = o.string_to_number(value, True)
+                if number is not None:
+                    if number != 0:
+                        self /= number
             case Rational():
                 if value._rational != 0:
                     self._rational = self.check_denominator( self._rational / value._rational )
