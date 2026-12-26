@@ -93,12 +93,15 @@ class Unit(o.Operand):
             case str():             return str(self._unit)
             case _:                 return super().__mod__(operand)
 
+
     def __bool__(self) -> bool:  # For Python 3
         return self._unit != 0
 
+
     def __nonzero__(self) -> bool:  # For Python 2
         return self.__bool__()
-    
+
+
     def __not__(self) -> bool:
         return self._unit == 0
 
@@ -112,6 +115,10 @@ class Unit(o.Operand):
                 return self._unit == other._unit
             case ra.Rational():
                 return self._unit == int( other._rational )
+            case str():
+                number = o.string_to_number(other, True)
+                if number is not None:
+                    return self == number
             case od.Conditional():
                 return other == self
         return False
@@ -122,6 +129,10 @@ class Unit(o.Operand):
         match other:
             case int() | float() | Fraction():
                 return self._unit < other
+            case str():
+                number = o.string_to_number(other, True)
+                if number is not None:
+                    return self < number
             case Unit():
                 return self._unit < other._unit
             case ra.Rational():
@@ -134,6 +145,10 @@ class Unit(o.Operand):
         match other:
             case int() | float() | Fraction():
                 return self._unit > other
+            case str():
+                number = o.string_to_number(other, True)
+                if number is not None:
+                    return self > number
             case Unit():
                 return self._unit > other._unit
             case ra.Rational():
@@ -177,6 +192,10 @@ class Unit(o.Operand):
                 self._unit = int(operand)
             case int():
                 self._unit = operand
+            case str():
+                number = o.string_to_number(operand, True)
+                if number is not None:
+                    self << number
             case ra.Rational():
                 self._unit = operand % int()
             case str():
@@ -203,6 +222,10 @@ class Unit(o.Operand):
         match number:
             case int() | Fraction() | float():
                 self._unit = int( self._unit + number )
+            case str():
+                number = o.string_to_number(value, True)
+                if number is not None:
+                    self += number
             case Unit():
                 self._unit += number._unit
             case ra.Rational():
@@ -216,6 +239,10 @@ class Unit(o.Operand):
         match number:
             case int() | Fraction() | float():
                 self._unit = int( self._unit - number )
+            case str():
+                number = o.string_to_number(number, True)
+                if number is not None:
+                    self -= number
             case Unit():
                 self._unit -= number._unit
             case ra.Rational():
@@ -229,6 +256,10 @@ class Unit(o.Operand):
         match number:
             case int() | Fraction() | float():
                 self._unit = int( self._unit * number )
+            case str():
+                number = o.string_to_number(number, True)
+                if number is not None:
+                    self *= number
             case Unit():
                 self._unit *= number._unit
             case ra.Rational():
@@ -243,6 +274,11 @@ class Unit(o.Operand):
             case int() | Fraction() | float():
                 if number != 0:
                     self._unit = int( self._unit / number )
+            case str():
+                number = o.string_to_number(number, True)
+                if number is not None:
+                    if number != 0:
+                        self /= number
             case Unit():
                 if number._unit != 0:
                     self._unit = int( self._unit / number._unit )

@@ -50,7 +50,9 @@ class Rational(o.Operand):
     ----------
     Fraction(0), float, int : Sets its single parameter value.
     """
+
     _limit_denominator: int = 1_000_000 # default value of limit_denominator
+
 
     def check_denominator(self, rational: Fraction) -> Fraction:
         if self._limit_denominator > 0:
@@ -206,15 +208,15 @@ class Rational(o.Operand):
                 self._rational = self.check_denominator( Fraction(operand) )
             case Fraction():
                 self._rational = self.check_denominator( operand )
+            case str():
+                number = o.string_to_number(operand, True)
+                if number is not None:
+                    self << number
             case list():
                 if len(operand) == 2:
                     self._rational = Fraction(operand[0], operand[1])
             case ou.Unit():
                 self._rational = Fraction(operand._unit)
-            case str():
-                number = o.string_to_number(operand, True)
-                if number is not None:
-                    self << number
             case od.Serialization():
                 self.loadSerialization( operand.getSerialization() )
             case ol.Null():
