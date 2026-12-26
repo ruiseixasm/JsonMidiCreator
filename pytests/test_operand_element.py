@@ -927,8 +927,8 @@ def test_element_rhythm():
 
 def test_element_unison():
     unison_clip = Unison() * 1 << Name("Unison")
-    notes_clip = Clip("::C, :|:E, :|:G") << Name("Notes")
-    unison_clip << InElement([Note(1/4, Beat(3), "C"), Note(1/2, "p_1m, pi_E"), Note(1/8, "pi_G")])
+    notes_clip = Clip("::C, :_1/32:E, :_1/16:G") << Name("Notes")
+    unison_clip << InElement([Note("C"), Note("p_1/32, pi_E"), Note("p_1/16, pi_G")])
     # notes_clip >> Plot(block=False)
     # unison_clip >> Plot()
     assert unison_clip << Decompose() == notes_clip

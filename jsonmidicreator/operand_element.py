@@ -198,13 +198,12 @@ class Element(o.Operand):
                     duration << step
                     position << step
                 else:
+                    # For BOTH, Position and Duration where Position and Duration have different time units!
                     match parameter_number:
                         case int():
-                            duration << ra.Steps(parameter_number)
-                            position << ra.Step(parameter_number)
+                            duration << (position << ra.Steps(parameter_number))
                         case float():
-                            duration << ra.NoteValue(parameter_number)
-                            position << ra.Measures(parameter_number)
+                            duration << (position << ra.NoteValue(parameter_number))
                 if 'd' in parameter:
                     duration._rational = duration._rational * 3 / 2
 
@@ -2750,6 +2749,8 @@ class Unison(Composed):
     A `Unison` element aggregates any other type of `Element` of any amount. Its main purpose it's \
         to be used with percussion orchestration where multiple instruments are "shot" at the same time.
 
+    The elements and the self duration are completely unrelated, that is what makes it different from a `Subclip`.
+
     Parameters
     ----------
     Elements(Note(ra.Gate(0.5)), Note(ra.Gate(0.5)), Note(ra.Gate(0.5))) : Series of elements grouped by `Unison`.
@@ -2764,8 +2765,7 @@ class Unison(Composed):
     def __eq__(self, other: Any) -> bool:
         match other:
             case self.__class__():
-                return super().__eq__(other) \
-                    and self._elements == other._elements
+                return super().__eq__(other) and self._elements == other._elements
             case Element():
                 # Makes a playlist comparison
                 return self.getPlaylist(devices_header=False) == other.getPlaylist(devices_header=False)
@@ -2776,9 +2776,6 @@ class Unison(Composed):
     def get_element_components(self) -> list[Element]:
         """Returns the elements directly, NO decoupling guaranteed (no copy)"""
         # Makes sure all elements share the same Duration but at the position 0
-        for single_element in self._elements:
-            single_element._position_beats = Fraction(0)
-            single_element._duration_beats = self._duration_beats
         return self._elements
 
 

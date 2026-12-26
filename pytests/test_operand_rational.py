@@ -619,6 +619,13 @@ def test_position_setting():
     assert position == Position(Beats(4))
     assert position == Position(Measures(1))
 
+    position << Fraction(0)
+    assert position == Beats(0)
+    position << NoteValue(1/32)
+    assert position == Steps(1/2)
+
+# test_position_setting()
+
 
 def test_steps_beats():
 
