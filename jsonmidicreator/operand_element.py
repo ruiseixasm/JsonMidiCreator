@@ -2557,18 +2557,14 @@ class Mapped(Composed):
 
 
     def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> bool:
-        from . import operand_container as oc
         if not super()._set_element_from_token(token, previous_element):
             return False
         token_operand = od.Token(token)
         token_operand.remove_field(1).remove_field(0)
-        token_fields = token_operand.get_fields()
-        clip = oc.Clip()._set_owner_clip(self._owner_clip)
-        for field in token_fields:
-            clip += od.Line(field)
-        self._elements = clip._items
-        for single_element in self._elements:
-            single_element._set_owner_clip(self._set_owner_clip)
+        token_lines = token_operand.get_fields()
+        self._elements = []
+        for line in token_lines:
+            self._elements.append(get_elements_from_line(od.Line(line), self))
         return True
 
 

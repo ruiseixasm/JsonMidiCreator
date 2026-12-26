@@ -2329,7 +2329,7 @@ class Clip(Composition):  # Just a container of Elements
 
             # Place to add Line processing
             case od.Line():
-                line_elements: list[oe.Element] = oe.get_elements_from_line(operand)
+                line_elements: list[oe.Element] = oe.get_elements_from_line(operand, self)
                 self += Clip().extend(line_elements)._set_owner_clip()
 
             case og.Locus():    # Inserts a Locus where crossing elements split
@@ -2475,7 +2475,7 @@ class Clip(Composition):  # Just a container of Elements
 
             # Place to add Line processing
             case od.Line():
-                line_elements: list[oe.Element] = oe.get_elements_from_line(operand)
+                line_elements: list[oe.Element] = oe.get_elements_from_line(operand, self)
                 self *= Clip().extend(line_elements)._set_owner_clip()
 
             case og.Locus():    # Extract out the Locus are and trims everything else (Shrinks the duration)
