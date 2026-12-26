@@ -1314,6 +1314,11 @@ class Duration(Length):
                 return self % NoteValue() % operand
             case int():
                 return self % Step() % operand
+            case str():
+                note_value: Fraction = self % NoteValue() % Fraction()
+                if note_value._denominator == 1:
+                    return str(note_value) + "/1"
+                return str(note_value)
             case _:
                 return super().__mod__(operand)
 

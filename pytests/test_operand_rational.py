@@ -649,6 +649,13 @@ def test_duration_beats():
 # test_duration_beats()
 
 
+def test_duration_str():
+    duration = Duration(1/1)
+    assert duration % str() == "1/1"
+    duration << 1/2
+    assert duration % str() == "1/2"
+
+
 def test_quantization_beats():
     quantization_eight = Quantization(1/8)
     assert quantization_eight % Fraction() == 1/2 # 1/8 are 1/2 Beats instead of 1/4 Beats
