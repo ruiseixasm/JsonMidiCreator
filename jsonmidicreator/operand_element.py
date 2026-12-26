@@ -2564,7 +2564,7 @@ class Mapped(Composed):
         token_lines = token_operand.get_fields()
         self._elements = []
         for line in token_lines:
-            self._elements.append(get_elements_from_line(od.Line(line), self))
+            self._elements.append(get_elements_from_line(od.Line(line), self._owner_clip))
         return True
 
 
