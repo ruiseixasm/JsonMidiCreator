@@ -2546,11 +2546,108 @@ class Mapped(Composed):
 
     Parameters
     ----------
+    [Note("C"), Note("p_1/8b, pi_E"), Note("p_1/4b, pi_G")] : Series of elements grouped by `Unison`, use `InElement` \
+        operand in order to be able to pass them through a Clip.
     Position(0), TimeValue, TimeUnit, int : The position on the staff in `Measures`.
     Duration(Beats(1)), float, Fraction : The `Duration` is expressed as a Note Value, like, 1/4 or 1/16.
-    Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
     """
-    pass
+    def __init__(self, *parameters):
+        self._elements: list[Element] = [Note("C"), Note("p_1/8b, pi_E"), Note("p_1/4b, pi_G")]
+        super().__init__(*parameters)
+
+
+    def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> bool:
+        from . import operand_container as oc
+        if not super()._set_element_from_token(token, previous_element):
+            return False
+        token_operand = od.Token(token)
+        token_operand.remove_field(1).remove_field(0)
+        token_fields = token_operand.get_fields()
+        clip = oc.Clip()._set_owner_clip(self._owner_clip)
+        for field in token_fields:
+            clip += od.Line(field)
+        self._elements = clip._items
+        for single_element in self._elements:
+            single_element._set_owner_clip(self._set_owner_clip)
+        return True
+
+
+    def __eq__(self, other: Any) -> bool:
+        match other:
+            case self.__class__():
+                return super().__eq__(other) and self._elements == other._elements
+            case Element():
+                # Makes a playlist comparison
+                return self.getPlaylist(devices_header=False) == other.getPlaylist(devices_header=False)
+            case _:
+                return super().__eq__(other)
+
+
+    def get_element_components(self) -> list[Element]:
+        """Returns the elements directly, NO decoupling guaranteed (no copy)"""
+        # Makes sure all elements share the same Duration but at the position 0
+        return self._elements
+
+
+    def __mod__(self, operand: o.T) -> o.T:
+        match operand:
+            case od.Pipe():
+                match operand._data:
+                    case list():
+                        return self._elements
+                    case _:
+                        return super().__mod__(operand)
+            case list():
+                return o.deep_copy(self._elements)
+            case _:
+                return super().__mod__(operand)
+
+
+    def getSerialization(self) -> dict:
+        serialization = super().getSerialization()
+        serialization["parameters"]["elements"] = o.serialize( self._elements )
+        return serialization
+
+    # CHAINABLE OPERATIONS
+
+    def loadSerialization(self, serialization: dict) -> Self:
+        if isinstance(serialization, dict) and ("class" in serialization and serialization["class"] == self.__class__.__name__ and "parameters" in serialization and
+            "elements" in serialization["parameters"]):
+
+            super().loadSerialization(serialization)
+            self._elements = o.deserialize( serialization["parameters"]["elements"] )
+        return self
+
+
+    def __lshift__(self, operand: any) -> Self:
+        operand = self._tail_wrap(operand)    # Processes the tailed self operands if existent
+        match operand:
+            case Unison():
+                super().__lshift__(operand)
+                self._elements = o.deep_copy( operand._elements )
+            case od.Pipe():
+                match operand._data:
+                    case od.InElement():
+                        if all(isinstance(single_element, Element) for single_element in operand._data):
+                            self._elements = operand._data
+                    case _:
+                        super().__lshift__(operand)
+            case list():
+                if all(isinstance(single_element, Element) for single_element in operand):
+                    self._elements = o.deep_copy(operand)
+            case dict():
+                if all(isinstance(item, Element) for item in operand.values()):
+                    for index, single_element in operand.items():
+                        if isinstance(index, int) and index >= 0 and index < len(self._elements):
+                            self._elements[index] = single_element.copy()
+                elif all(isinstance(key, int) for key in operand.keys()):
+                    for index, parameter in operand.items():
+                        if index >= 0 and index < len(self._elements):
+                            self._elements[index] << parameter
+            case _:
+                super().__lshift__(operand)
+        return self
+
 
 
 
