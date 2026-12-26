@@ -109,10 +109,10 @@ def test_note_mod():
 def test_mote_mul():
     note = Note(1/1)
 
-    assert note * Fraction(2)       == 1.0*2
-    assert note * Length(2.0)       == 1.0*2
-    assert note * Fraction(2)       == 1.0*2
-    assert note * Length(2)         == 1.0*2
+    assert note * Fraction(2.0)         == 1.0 * 2
+    assert note * Length(Fraction(2))   == 1.0 * 2
+    assert note * Fraction(2)           == 1.0 * 2
+    assert note * Duration(Fraction(2)) == 1.0 * 2
 
 # test_mote_mul()
 
@@ -120,10 +120,10 @@ def test_mote_mul():
 def test_mote_div():
     note = Note(1/1)
 
-    assert note / Fraction(2.0)     == 1.0/2
-    assert note / Length(2.0)       == 1.0/2
-    assert note / Fraction(2)       == 1.0/2
-    assert note / Length(2)         == 1.0/2
+    assert note / Fraction(2.0)         == 1.0 / 2
+    assert note / Length(Fraction(2))   == 1.0 / 2
+    assert note / Fraction(2)           == 1.0 / 2
+    assert note / Duration(Fraction(2)) == 1.0 / 2
 
 # test_mote_div()
 
@@ -155,16 +155,16 @@ def test_note_lshift():
 def test_note_length():
 
     note: Note = Note()
-    assert note % Length() == 1.0  # Beats
+    assert note % Length() == 1.0 / 4   # NoteValue
 
     rest: Rest = Rest()
-    assert rest % Length() == 1.0  # Beats
+    assert rest % Length() == 1.0 / 4   # NoteValue
 
     eight_note = Note(1/8)
-    assert eight_note % Length() == 0.5   # Beats
+    assert eight_note % Length() == 0.5 / 4 # NoteValue
 
     half_note = Note(NoteValue(1/2))
-    assert half_note % Length() == 2.0   # Beats
+    assert half_note % Length() == 2.0 / 4  # NoteValue
 
 # test_note_length()
 
@@ -462,10 +462,10 @@ def test_note_position():
     note << Position(1.0)
     assert note % Position() == 1.0
 
-    measure_length: Length = Length(4)  # 4 beats == 1 Measure
+    measure_length: Length = Length(4 * 4)  # 16 steps = 4 beats == 1 Measure
     note += measure_length
     assert note % Position() == 1.0
-    assert note % Length() == 4.0 + 1.0 # in Beats
+    assert note % Length() == (4.0 + 1.0) / 4   # in NoteValue
 
 # test_note_position()
 
@@ -721,7 +721,7 @@ def test_element_token():
     assert oe._get_element_from_token("n_9:1/8::75") == Note(Channel(9), 1/8, Velocity(75))
     assert oe._get_element_from_token("._9::3n") == Note(Channel(9), Degree(3))
     assert oe._get_element_from_token("_9::5") == Note(Channel(9), Octave(5))
-    assert oe._get_element_from_token(":1/8:D5") == Length(1/2) # 1/8 == 1/2 Beats
+    assert oe._get_element_from_token(":1/8:D5") == Length(1/2 / 4) # 1/8 == 1/2 Beats
 
     subclip = oe._get_element_from_token("sc:1/2:(:1/4, :1/4, :1/4)") * 1 << Name("Subclip")
     clip = Note(1/6) * 3 << Name("Clip")
