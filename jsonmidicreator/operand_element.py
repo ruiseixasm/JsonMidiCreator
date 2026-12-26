@@ -2574,7 +2574,7 @@ class Mapped(Composed):
 
     def __eq__(self, other: Any) -> bool:
         match other:
-            case self.__class__():
+            case Mapped():
                 return super().__eq__(other) and self._elements == other._elements
             case Element():
                 # Makes a playlist comparison
@@ -2590,6 +2590,7 @@ class Mapped(Composed):
 
 
     def __mod__(self, operand: o.T) -> o.T:
+        from . import operand_container as oc
         match operand:
             case od.Pipe():
                 match operand._data:
@@ -2599,6 +2600,8 @@ class Mapped(Composed):
                         return super().__mod__(operand)
             case list():
                 return o.deep_copy(self._elements)
+            case oc.Clip():
+                return oc.Clip(self._owner_clip, self._elements)
             case _:
                 return super().__mod__(operand)
 
@@ -2620,14 +2623,15 @@ class Mapped(Composed):
 
 
     def __lshift__(self, operand: any) -> Self:
+        from . import operand_container as oc
         operand = self._tail_wrap(operand)    # Processes the tailed self operands if existent
         match operand:
-            case Unison():
+            case Mapped():
                 super().__lshift__(operand)
                 self._elements = o.deep_copy( operand._elements )
             case od.Pipe():
                 match operand._data:
-                    case od.InElement():
+                    case list():
                         if all(isinstance(single_element, Element) for single_element in operand._data):
                             self._elements = operand._data
                     case _:
@@ -2635,15 +2639,9 @@ class Mapped(Composed):
             case list():
                 if all(isinstance(single_element, Element) for single_element in operand):
                     self._elements = o.deep_copy(operand)
-            case dict():
-                if all(isinstance(item, Element) for item in operand.values()):
-                    for index, single_element in operand.items():
-                        if isinstance(index, int) and index >= 0 and index < len(self._elements):
-                            self._elements[index] = single_element.copy()
-                elif all(isinstance(key, int) for key in operand.keys()):
-                    for index, parameter in operand.items():
-                        if index >= 0 and index < len(self._elements):
-                            self._elements[index] << parameter
+            case oc.Clip():
+                self._elements = operand % list()
+
             case _:
                 super().__lshift__(operand)
         return self
@@ -2770,7 +2768,6 @@ class Subclip(Mapped):
                         super().__lshift__(operand)
             case oc.Clip():
                 self._clip = operand.copy()
-                self << ra.Duration(self._clip.net_finish()) # Updates the Element Duration
 
             # Allows the setting of the Clip via Line
             case od.Line(): # Place to set Line processing            
