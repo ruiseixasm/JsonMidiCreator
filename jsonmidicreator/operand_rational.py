@@ -894,76 +894,6 @@ class Measurement(Convertible):
     def __str__(self):
         return f'Span Beats = {self._rational}'
 
-    # CHAINABLE OPERATIONS
-
-    def __lshift__(self, operand: any) -> Self:
-        operand = self._tail_wrap(operand)    # Processes the tailed self operands if existent
-        match operand:
-            case TimeUnit():
-                if self._time_signature_reference is None:
-                    self._time_signature_reference = operand._time_signature_reference
-                self._rational = operand % Beats(self._time_signature_reference) % Fraction()
-            case _:
-                super().__lshift__(operand)
-        return self
-
-
-    def __iadd__(self, operand: any) -> Self:
-        operand = self._tail_wrap(operand)    # Processes the tailed self operands if existent
-        match operand:
-            case Measurement() | Beats() | Beat():
-                self._rational += operand._rational  # Both are in beats
-            case Convertible():  # Implicit Measurement conversion
-                self._rational += operand % Beats(self._time_signature_reference) % Fraction()
-            case _:
-                super().__iadd__(operand)
-        return self
-
-    
-    def __isub__(self, operand: any) -> Self:
-        operand = self._tail_wrap(operand)    # Processes the tailed self operands if existent
-        match operand:
-            case Measurement() | Beats() | Beat():
-                self._rational -= operand._rational  # Both are in beats
-            case Convertible():  # Implicit Measurement conversion
-                self._rational -= operand % Beats(self._time_signature_reference) % Fraction()
-            case _:
-                super().__isub__(operand)
-        return self
-
-
-
-class Position(Measurement):
-    """`Rational -> Convertible -> Measurement -> Position`
-
-    Position() is a Parameter applicable to `Element` and `Clip` objects. The input and output
-    is given in `Measures` and their `TimeUnit` returns are rounded up to the SAME one.
-    Internally though, the values are in `Beats` and can be directly accessed with the `//` operator.
-
-    Parameters
-    ----------
-    float(0), int : The position on the `TimeSignature` measured in `Measures`.
-    
-    Examples
-    --------
-    Gets the Note default Position from 1/4 NoteValue:
-    >>> note = Note()
-    >>> note % Position() % float() >> Print()
-    0.25
-    >>> note % Position() % Beats() % float() >> Print()
-    1.0
-    """
-    def position(self, beats: float = None) -> Self:
-        return self << od.Pipe( beats )
-
-
-    @staticmethod
-    def _round_timeunit(timeunit: o.T) -> o.T:
-        if isinstance(timeunit, TimeUnit):
-            timeunit._set_position_value()  # Because for position TimeUnit is relative to Measure!
-            timeunit._rational = Fraction(math.floor(timeunit._rational), 1)
-        return timeunit
-
 
     def __mod__(self, operand: o.T) -> o.T:
         match operand:
@@ -984,21 +914,6 @@ class Position(Measurement):
     def __lshift__(self, operand: any) -> Self:
         operand = self._tail_wrap(operand)    # Processes the tailed self operands if existent
         match operand:
-            case od.Pipe():
-                match operand._data:
-                    case TimeUnit():    # Strict Positioning
-                        if self._time_signature_reference is None:
-                            self._time_signature_reference = operand._data._time_signature_reference
-                        operand_beats: Fraction = operand._data % Beats() % Fraction()
-                        self_beats: Fraction = self % Beats() % Fraction()
-                        self += operand_beats - self_beats
-                    case _:
-                        super().__lshift__(operand)
-            case TimeUnit():    # Relative Positioning
-                if self._time_signature_reference is None:
-                    self._time_signature_reference = operand._time_signature_reference
-                # This preserves the position in the Measure
-                self += operand - self % operand    # operand >= actual_unit
             case float():
                 self << NoteValue(operand)
             case int():
@@ -1058,6 +973,63 @@ class Position(Measurement):
                     self /= operand_beats
             case _:
                 super().__itruediv__(operand)
+        return self
+
+
+
+class Position(Measurement):
+    """`Rational -> Convertible -> Measurement -> Position`
+
+    Position() is a Parameter applicable to `Element` and `Clip` objects. The input and output
+    is given in `Measures` and their `TimeUnit` returns are rounded up to the SAME one.
+    Internally though, the values are in `Beats` and can be directly accessed with the `//` operator.
+
+    Parameters
+    ----------
+    float(0), int : The position on the `TimeSignature` measured in `Measures`.
+    
+    Examples
+    --------
+    Gets the Note default Position from 1/4 NoteValue:
+    >>> note = Note()
+    >>> note % Position() % float() >> Print()
+    0.25
+    >>> note % Position() % Beats() % float() >> Print()
+    1.0
+    """
+    def position(self, beats: float = None) -> Self:
+        return self << od.Pipe( beats )
+
+
+    @staticmethod
+    def _round_timeunit(timeunit: o.T) -> o.T:
+        if isinstance(timeunit, TimeUnit):
+            timeunit._set_position_value()  # Because for position TimeUnit is relative to Measure!
+            timeunit._rational = Fraction(math.floor(timeunit._rational), 1)
+        return timeunit
+
+    # CHAINABLE OPERATIONS
+
+    def __lshift__(self, operand: any) -> Self:
+        operand = self._tail_wrap(operand)    # Processes the tailed self operands if existent
+        match operand:
+            case od.Pipe():
+                match operand._data:
+                    case TimeUnit():    # Strict Positioning
+                        if self._time_signature_reference is None:
+                            self._time_signature_reference = operand._data._time_signature_reference
+                        operand_beats: Fraction = operand._data % Beats() % Fraction()
+                        self_beats: Fraction = self % Beats() % Fraction()
+                        self += operand_beats - self_beats
+                    case _:
+                        super().__lshift__(operand)
+            case TimeUnit():    # Relative Positioning
+                if self._time_signature_reference is None:
+                    self._time_signature_reference = operand._time_signature_reference
+                # This preserves the position in the Measure
+                self += operand - self % operand    # operand >= actual_unit
+            case _:
+                super().__lshift__(operand)
         return self
 
 
