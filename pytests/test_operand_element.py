@@ -813,10 +813,10 @@ def test_element_tuple():
     delayed_note = Note(Beat(1))
     assert delayed_note % Position() == 1/4 # Measures
     assert delayed_note % Duration() == 1/4 # Note Value (default)
-    delayed_note /= (Position(2.0), Fraction(2.0))
+    delayed_note /= (Position(Fraction(2.0)), Fraction(2.0))
     assert delayed_note % Position() == 1/8 # Measures
     assert delayed_note % Duration() == 1/8 # Note Value (default)
-    delayed_note *= (Position(2.0), Fraction(2.0))
+    delayed_note *= (Position(Fraction(2.0)), Fraction(2.0))
     assert delayed_note % Position() == 1/4 # Measures
     assert delayed_note % Duration() == 1/4 # Note Value (default)
 

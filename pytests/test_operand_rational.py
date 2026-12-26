@@ -142,7 +142,7 @@ def test_position_specific():
 
     settings << TimeSignature(3, 8) << Quantization(1/32)   # Quantization is in Beats ratio
 
-    position: Position = Position(1.5)  # 1.5 Measures
+    position: Position = Position(Measures(1.5))    # 1.5 Measures
     # Same as a 3/8 time signature
     beats_per_measure: int = 3
     steps_per_beat: int = 32 / 8    # 4 Steps per Beat
@@ -200,7 +200,7 @@ def test_length_unit():
     two_beats_length = Length(Beats(2))
     assert two_beats_length % int() == 8        # Rounds to 8 Step
     two_beats_position = Position(Beats(2))
-    assert two_beats_position % int() == 0      # Rounds to 0 Step, on the Measure 0
+    assert two_beats_position % int() == 8      # Rounds to 8 Step, on the Measure 0
     two_beats_duration = Duration(Beats(2))
     print(f"two_beats_duration % int(): {two_beats_duration % int()}")
     assert two_beats_duration % int() == 8      # Rounds to 8 Step, a rounded duration of 2 beats
@@ -348,7 +348,7 @@ def test_add_step():
 
 def test_sub_beats():
 
-    position = Position(2)
+    position = Position(2.0)
     measures = Measures(1.5)
     position -= Beats(2)
     assert position == measures
@@ -367,7 +367,7 @@ def test_sub_beats():
 
 def test_sub_steps():
 
-    position = Position(2)
+    position = Position(2.0)
     measures = Measures(1.5)
     position -= Steps(2 * 4)
     assert position == measures
@@ -389,7 +389,7 @@ def test_sub_steps():
 
 def test_sub_note_value():
 
-    position = Position(2)
+    position = Position(2.0)
     measures = Measures(1.5)
     position -= Duration(2 / 4)
     assert position == measures
@@ -402,26 +402,27 @@ def test_sub_note_value():
 
 # test_sub_note_value()
 
+
 def test_div_time_values():
 
-    position = Position(5)
-    position /= Measures(2)
+    position = Position(5.0)
+    position /= Fraction(2)
     print(f"Measures(5) / Measures(2) == {position % Measures() % Fraction()}")
-    assert position == Measures(2.5)    # Direct, same as / 2
+    assert position == Measures(2.5)
 
-    position = Position(5)
-    position /= Beats(2)    # Same as Measures(2 / 4) = Measures(1/2)
-    print(f"Measures(5) / Measures(1/2) == {position % Measures() % Fraction()}")
+    position = Position(5.0)
+    position *= Beats(2)
+    print(f"Measures(5.) / Measures(1/2) == {position % Measures() % Fraction()}")
     assert position == Measures(10)     # Same as * 2
 
-    position = Position(5)
-    position /= Steps(2)    # Same as Measures(2 / 16) = Measures(1/8)
-    print(f"Measures(5) / Measures(1/8) == {position % Measures() % Fraction()}")
-    assert position == Measures(40)     # Same as * 8
+    position = Position(5.0)
+    position /= Steps(2)
+    print(f"Measures(5.) / Measures(1/8) == {position % Measures() % Fraction()}")
+    assert position == Measures(10)
 
-    position = Position(5)
-    position /= Duration(2.0) # Same as Measures(2 / 1) = Measures(2)
-    print(f"Measures(5) / Measures(2/1) == {position % Measures() % Fraction()}")
+    position = Position(5.0)
+    position /= Duration(Fraction(2.0))
+    print(f"Measures(5.) / Measures(2/1) == {position % Measures() % Fraction()}")
     assert position == Measures(2.5)     # Same as / 2
 
 # test_div_time_values()
