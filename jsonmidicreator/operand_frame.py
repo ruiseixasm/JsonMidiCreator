@@ -907,7 +907,7 @@ class Parameterizable(ClipFilter):
 class Odd(Parameterizable):
     """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> Parameterizable -> Odd`
 
-    An `Odd` only lets odd nth inputs to be passed to the next `Frame`.
+    An `Odd` only lets odd **nth** inputs to be passed to the next `Frame`.
 
     Args:
         parameter (Any): Allows the use of an element parameter instead of its nth (index).
@@ -935,7 +935,7 @@ class Odd(Parameterizable):
 class Even(Parameterizable):
     """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> Parameterizable -> Even`
 
-    An `Even` only lets even nth inputs to be passed to the next `Frame`.
+    An `Even` only lets even **nth** inputs to be passed to the next `Frame`.
 
     Args:
         parameter (Any): Allows the use of an element parameter instead of its nth (index).
