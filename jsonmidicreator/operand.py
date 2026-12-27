@@ -262,8 +262,6 @@ class Operand:
                 self.loadSerialization( operand.getSerialization() )
             case ol.Null():
                 pass
-            case od.AsIs():
-                self.__lshift__(operand._data)
             case od.Reset():
                 self.reset(operand._data)
             case od.Clear():

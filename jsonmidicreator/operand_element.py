@@ -265,6 +265,8 @@ class Element(o.Operand):
                 return self == od.Field(other)
             case od.Field():
                 return self == _get_operands_tuple_from_field(other._data)
+            case od.InElement():
+                return self.__eq__(other._data)
             case _:
                 return super().__eq__(other)
 
@@ -279,6 +281,8 @@ class Element(o.Operand):
                 return self < od.Field(other)
             case od.Field():
                 return self < _get_operands_tuple_from_field(other._data)
+            case od.InElement():
+                return self.__lt__(other._data)
             case _:
                 return super().__lt__(other)
 
@@ -293,6 +297,8 @@ class Element(o.Operand):
                 return self > od.Field(other)
             case od.Field():
                 return self > _get_operands_tuple_from_field(other._data)
+            case od.InElement():
+                return self.__gt__(other._data)
             case _:
                 return super().__gt__(other)
 
@@ -354,6 +360,8 @@ class Element(o.Operand):
             case ou.Checksum():
                 checksum: int = self.checksum()
                 return ou.Checksum(checksum)
+            case od.InElement():
+                return self.__mod__(operand._data)
             case _:                 return super().__mod__(operand)
 
 
@@ -548,6 +556,8 @@ class Element(o.Operand):
                 # `act` always returns self
                 return operand.act(self)        # Sorting already included
 
+            case od.InElement():
+                self.__lshift__(operand._data)
             case tuple():
                 for single_operand in operand:
                     self << single_operand
@@ -603,6 +613,8 @@ class Element(o.Operand):
                 self += od.Field(operand)
             case od.Field():
                 self += _get_operands_tuple_from_field(operand._data)
+            case od.InElement():
+                return self.__iadd__(operand._data)
             case tuple():
                 return super().__iadd__(operand)
             case _:
@@ -621,6 +633,8 @@ class Element(o.Operand):
                 self -= od.Field(operand)
             case od.Field():
                 self -= _get_operands_tuple_from_field(operand._data)
+            case od.InElement():
+                return self.__isub__(operand._data)
             case _:
                 self_operand: any = self % operand
                 self_operand -= operand
@@ -702,6 +716,8 @@ class Element(o.Operand):
                 
             case oy.Sequencer():
                 return operand * self
+            case od.InElement():
+                return self.__imul__(operand._data)
             case tuple():
                 return super().__imul__(operand)
             case _:
@@ -768,6 +784,8 @@ class Element(o.Operand):
                 else:
                     return oc.Clip().__iadd__(self)._set_owner_clip().__itruediv__(operand)
                 
+            case od.InElement():
+                return self.__itruediv__(operand._data)
             case tuple():
                 return super().__itruediv__(operand)
             case _:
@@ -893,6 +911,8 @@ class Element(o.Operand):
                     return self._owner_clip.delete(self, True).extend(new_elements)._sort_items()
                 else:
                     return oc.Clip().extend(new_elements)._sort_items()
+            case od.InElement():
+                return self.__ifloordiv__(operand._data)
             case tuple():
                 return super().__ifloordiv__(operand)
             case _:
@@ -2668,7 +2688,7 @@ class Mapped(Composed):
                     temporary_clip = self._owner_clip.empty_copy()
                 temporary_clip._items = self._elements
                 temporary_clip << operand
-            case od.Serialization() | od.AsIs() | od.Reset() | od.Clear() | None | tuple() \
+            case od.Serialization() | od.Reset() | od.Clear() | None | tuple() \
                 | Element() | og.Locus() | ra.Convertible() | int() | float() | Fraction() \
                 | od.DSL() | ou.Boolean() | od.Masking() | oa.Action():
 
@@ -2677,7 +2697,6 @@ class Mapped(Composed):
                 for single_element in self._elements:
                     single_element << operand
         return self
-
 
 
 

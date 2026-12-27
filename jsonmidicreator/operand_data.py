@@ -138,25 +138,14 @@ class Data(o.Operand):
 
 
 
-class Pipe(Data):
-    """
-    Pipe() allows the direct extraction (%) or setting (<<)
-    of the given Operand parameters without the normal processing.
+class AsIs(Data):
+    """`Data -> AsIs`
+
+    `AsIs` lets pass any parameter, including non `Operand` ones, as they are.
     
     Parameters
     ----------
-    first : Operand_like
-        The Operand intended to be directly extracted or set
-
-    Examples
-    --------
-    >>> single_note = Note()
-    >>> position_source = single_note % Pipe( Position() )
-    >>> position_copy = single_note % Position()
-    >>> print(id(position_source))
-    >>> print(id(position_copy))
-    1941569818512
-    1941604026545
+    Any() : Any type of operand.
     """
     def __init__(self, operand: any = None):
         super().__init__()
@@ -182,7 +171,7 @@ class Pipe(Data):
     def __lshift__(self, operand: any) -> Self:
         operand = self._tail_wrap(operand)    # Processes the tailed self operands if existent
         match operand:
-            case Pipe():
+            case AsIs():
                 super().__lshift__(operand)
                 self._data = operand._data
             case _:
@@ -191,8 +180,46 @@ class Pipe(Data):
 
 
 
-class Parameters(Data):
-    """`Data -> Parameters`
+class Pipe(AsIs):
+    """`Data -> AsIs -> Pipe`
+
+    Pipe() allows the direct extraction (%) or setting (<<)
+    of the given Operand parameters without the normal processing.
+    
+    Parameters
+    ----------
+    first : Operand_like
+        The Operand intended to be directly extracted or set
+
+    Examples
+    --------
+    >>> single_note = Note()
+    >>> position_source = single_note % Pipe( Position() )
+    >>> position_copy = single_note % Position()
+    >>> print(id(position_source))
+    >>> print(id(position_copy))
+    1941569818512
+    1941604026545
+    """
+    pass
+
+
+
+class InElement(AsIs):
+    """`Data -> AsIs -> InElement`
+
+    `InElement` allows parameters to be set in the Elements even when inside a Clip.
+    
+    Parameters
+    ----------
+    Any() : Any type of parameters.
+    """
+    pass
+
+
+
+class Parameters(AsIs):
+    """`Data -> AsIs -> Parameters`
 
     Wraps parameters in it.
 
@@ -200,26 +227,12 @@ class Parameters(Data):
     ----------
     Any(None) : The Parameters to be set on the targeted `Operand`.
     """
-    def __init__(self, parameters: any = None):
-        super().__init__()
-        self._data: any = parameters
-
-    # CHAINABLE OPERATIONS
-
-    def __lshift__(self, operand: any) -> Self:
-        operand = self._tail_wrap(operand)    # Processes the tailed self operands if existent
-        match operand:
-            case Parameters():
-                super().__lshift__(operand)
-                self._data = operand._data
-            case _:
-                self._data = operand
-        return self
+    pass
 
 
 
 class Reset(Parameters):
-    """`Data -> Parameters -> Reset`
+    """`Data -> AsIs -> Parameters -> Reset`
 
     Does a reset of the Operand's original parameters and its volatile ones.
 
@@ -235,7 +248,7 @@ class Reset(Parameters):
 
 
 class Clear(Parameters):
-    """`Data -> Parameters -> Clear`
+    """`Data -> AsIs -> Parameters -> Clear`
 
     Besides doing a reset of the Operand's slate parameters and its volatile ones,
     sets the default parameters associated with an empty Operand (blank slate).
@@ -252,7 +265,7 @@ class Clear(Parameters):
 
 
 class Copy(Parameters):
-    """`Data -> Parameters -> Copy`
+    """`Data -> AsIs -> Parameters -> Copy`
 
     Creates and returns a copy of the left side `>>` operand.
 
@@ -268,7 +281,7 @@ class Copy(Parameters):
 
 
 class Pitches(Parameters):
-    """`Data -> Parameters -> Pitches`
+    """`Data -> AsIs -> Parameters -> Pitches`
 
     A List of pitches to be used by the class `Cluster`.
 
@@ -294,34 +307,6 @@ class OperandType(Data):
         if isinstance(other, OperandType):
             return self._data == other._data
         return isinstance(other, self._data)
-
-
-
-class AsIs(Data):
-    """`Data -> AsIs`
-
-    `AsIs` lets pass any parameter, including non `Operand` ones, as they are.
-    
-    Parameters
-    ----------
-    Any() : Any type of operand.
-    """
-    def __init__(self, parameter: any = None):
-        super().__init__()
-        self._data = parameter
-
-
-
-class InElement(AsIs):
-    """`Data -> AsIs -> InElement`
-
-    `InElement` allows parameters to be set in the Elements even when inside a Clip.
-    
-    Parameters
-    ----------
-    Any() : Any type of parameters.
-    """
-    pass
 
 
 
