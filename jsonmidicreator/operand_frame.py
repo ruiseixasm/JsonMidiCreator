@@ -1099,12 +1099,32 @@ class Either(ClipFilter):
     """
     def _update_filtered_elements(self, filtered_elements: list['oe.Element']) -> Self:
         either_elements: list[oe.Element] = []
-        for single_item in filtered_elements:
+        for single_element in filtered_elements:
             for condition in self._parameters:
-                if single_item == condition:
-                    either_elements.append(single_item)
-                    break
+                if single_element == condition:
+                    either_elements.append(single_element)
+                    break   # Adds element ONLY once
         return super()._update_filtered_elements(either_elements)
+
+
+
+class AtPosition(Either):
+    """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> Either -> AtPosition`
+
+    Filters the elements which position is at the given times.
+
+    Parameters
+    ----------
+    int : One or more time to be matched.
+    """
+    def _update_filtered_elements(self, filtered_elements: list['oe.Element']) -> Self:
+        at_position_elements: list[oe.Element] = []
+        for single_element in filtered_elements:
+            for condition in self._parameters:
+                if single_element % ra.Position() == condition:
+                    at_position_elements.append(single_element)
+                    break   # Adds element ONLY once
+        return super()._update_filtered_elements(at_position_elements)
 
 
 

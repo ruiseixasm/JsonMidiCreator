@@ -31,7 +31,7 @@ november_rain += core.pre_roll
 # november_rain * 4 >> Plot()
 
 transition_4 = (core.pat_boone_debby_boone * 2 - AtMeasure(0)**Measure(1)) * 2    # Adds transition and sets the first as pre-roll
-main_4 = core.november_rain * 4 + (core.straight_eighths * 4 << AtMeasure(2, 3)**7 << AtMeasure(0, 2)**AtStep(0)**8) << ReplaceBeat(transition_4)
+main_4 = core.november_rain * 4 + (core.straight_eighths * 4 << AtMeasure(2, 3)**7 << AtPosition("0M", "2M", 0)**8) << ReplaceBeat(transition_4)
 final_4 = main_4 + transition_4
 final_4 >> Plot()
 
