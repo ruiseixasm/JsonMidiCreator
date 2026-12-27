@@ -24,26 +24,32 @@ digitakt_drum_kit: dict[str, int] = {
 }
 
 pre_roll = Clip(digitakt_drum_kit, Name("Core Pre-Roll"))
-pre_roll += Trigger(5, Beats(1)) * 4 - Beat(4)
+pre_roll += Trigger(5, Beats(1)) * 4 - Beat(4) << Steps(1)
 # pre_roll >> Plot()
 
 money_beat = Clip(digitakt_drum_kit, Name("Core Money Beat"))
-money_beat += Trigger(1/4) * 4 << Even()**2
+money_beat += Trigger(1/4) * 4 << Even()**2 << Steps(1)
 # money_beat >> Plot()
 
 straight_eighths = Clip(digitakt_drum_kit, Name("Core Straight Eights"))
-straight_eighths += Trigger(6, 1/8) * 8
+straight_eighths += Trigger(6, 1/8) * 8 << Steps(1)
 # straight_eighths >> Plot()
 
 boom_boom_crack = Clip(digitakt_drum_kit, Name("Core Boom Boom Crack"))
-boom_boom_crack += Clip("t:1/8, :, :_2b, :") + Clip("t:_1b:2, :_3b")
+boom_boom_crack += Clip("t:1/8, :, :_2b, :") + Clip("t:_1b:2, :_3b") << Steps(1)
 # boom_boom_crack >> Plot()
 
 four_on_the_floor = Clip(digitakt_drum_kit, Name("Core Four on the Floor"))
-four_on_the_floor += Trigger(1/4) * 4 + Nth(5, 13)**Trigger(2)
+four_on_the_floor += Trigger(1/4) * 4 + Nth(5, 13)**Trigger(2) << Steps(1)
 # four_on_the_floor >> Plot()
 
 pat_boone_debby_boone = Clip(digitakt_drum_kit, Name("Core Pat Boone Debby Boone"))
 pat_boone_debby_boone += AtMeasure(0)**AtStep(8, 12, 13)**Trigger(2)
 pat_boone_debby_boone += AtMeasure(0)**AtStep(10,14)**Trigger(3)
 # pat_boone_debby_boone >> Plot()
+
+every_breath_you_take = Clip(digitakt_drum_kit, Name("Every Breath You Take"))
+every_breath_you_take += money_beat + Trigger(":_6")
+# every_breath_you_take >> Plot()
+
+
