@@ -2717,7 +2717,7 @@ class Subclip(Mapped):
     """
     def __init__(self, *parameters):
         from . import operand_container as oc
-        self._clip: oc.Clip = oc.Clip()
+        self._clip: oc.Clip = oc.Clip( od.Pipe([Note("C"), Note("p_1/8b, pi_E"), Note("p_1/4b, pi_G")]) )
         super().__init__(*parameters)
 
 
@@ -2726,6 +2726,8 @@ class Subclip(Mapped):
         if isinstance(owner_clip, oc.Clip):
             self._owner_clip = owner_clip
             self._clip._set_owner_clip(owner_clip)
+        else:
+            self._clip._set_owner_clip(self._owner_clip)
         return self
 
 
@@ -2813,6 +2815,7 @@ class Subclip(Mapped):
                 match operand._data:
                     case oc.Clip():
                         self._clip = operand._data
+                        self._set_owner_clip()
                     case _:
                         super().__lshift__(operand)
             case oc.Clip():
@@ -2871,8 +2874,8 @@ class Subclip(Mapped):
 
 
 
-class Unison(Mapped):
-    """`Element -> Composed -> Mapped -> Unison`
+class Unison(Subclip):
+    """`Element -> Composed -> Subclip -> Unison`
 
     A `Unison` element aggregates any other type of `Element` of any amount. Its main purpose it's \
         to be used with percussion orchestration where multiple instruments are "shot" at the same time.
@@ -2936,6 +2939,11 @@ class Unison(Mapped):
 
             super().loadSerialization(serialization)
             self._elements = o.deserialize( serialization["parameters"]["elements"] )
+        return self
+
+
+    def _update_clip_duration(self) -> Self:
+        # In the case of a Unison there is none matching durations
         return self
 
 

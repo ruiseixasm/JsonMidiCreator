@@ -2117,6 +2117,7 @@ class Clip(Composition):  # Just a container of Elements
                         if operand._data == [] or all(isinstance(item, oe.Element) for item in operand._data):
                             # Doesn't set the owner_clip
                             self._items = operand._data
+                            self._set_owner_clip()  # As to own the items always
                         else:
                             super().__lshift__(operand)
 
