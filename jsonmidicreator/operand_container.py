@@ -2507,18 +2507,21 @@ class Clip(Composition):  # Just a container of Elements
     def __itruediv__(self, operand: any) -> Self:
         match operand:
             case Clip():
-                operand_copy: Clip = operand.copy()._set_owner_clip(self)   # To be dropped
+                extended_elements: Clip = []
 
-                start_position: ra.Position = operand_copy.net_start()
+                start_position: ra.Position = operand.net_start()
                 if start_position is not None:
 
                     finish_position: ra.Position = self.net_finish()
                     position_offset: ra.Position = finish_position - start_position
 
-                    for single_element in operand_copy._items:
-                        single_element._position_beats += position_offset._rational   # Does a position offset
-                    
-                    self._items.extend(operand_copy._items)
+                    for single_element in operand._items:
+                        if single_element._position_beats >= 0:  # Pre-roll isn't supposed to be repeated
+                            new_element = single_element.copy()
+                            new_element._position_beats += position_offset._rational   # Does a position offset
+                            extended_elements.append(new_element)
+                
+                    self._items.extend(extended_elements)
 
             case oe.Element():  # Equivalent to * when it comes to an Element
                 self.__imul__(operand)
