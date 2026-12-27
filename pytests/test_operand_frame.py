@@ -264,14 +264,14 @@ def test_either_atm():
     two_measures = Note() * 8
 
     one_measure_equal = two_measures & Equal(Measure(1))
-    one_measure = two_measures & AtM(1)
+    one_measure = two_measures & AtMeasure(1)
     # one_measure >> Plot()
     assert two_measures % int() == 8
     assert one_measure % int() == 4
     assert one_measure == one_measure_equal
 
     not_one_measure_equal = two_measures & NotEqual(Measure(1))
-    note_one_measure = two_measures & NAtM(1)
+    note_one_measure = two_measures & NAtMeasure(1)
     # note_one_measure >> Plot()
     assert two_measures % int() == 8
     assert note_one_measure % int() == 4

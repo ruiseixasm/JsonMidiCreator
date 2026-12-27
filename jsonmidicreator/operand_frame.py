@@ -1108,8 +1108,8 @@ class Either(ClipFilter):
 
 
 
-class AtM(Either):
-    """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> Either -> AtM`
+class AtMeasure(Either):
+    """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> Either -> AtMeasure`
 
     Filters the elements which position is at the given `Measure` as measures.
 
@@ -1125,8 +1125,8 @@ class AtM(Either):
 
 
 
-class AtB(Either):
-    """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> Either -> AtB`
+class AtBeat(Either):
+    """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> Either -> AtBeat`
 
     Filters the elements which position is at the given `Beat` as beats.
 
@@ -1142,8 +1142,8 @@ class AtB(Either):
 
 
 
-class AtS(Either):
-    """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> Either -> AtS`
+class AtStep(Either):
+    """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> Either -> AtStep`
 
     Filters the elements which position is at the given `Step` as steps.
 
@@ -1159,8 +1159,8 @@ class AtS(Either):
 
 
 
-class WithM(Either):
-    """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> Either -> WithM`
+class WithMeasures(Either):
+    """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> Either -> WithMeasures`
 
     Filters the elements which duration is with the given `Measures` as measures.
 
@@ -1176,8 +1176,8 @@ class WithM(Either):
 
 
 
-class WithD(Either):
-    """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> Either -> WithD`
+class WithBeats(Either):
+    """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> Either -> WithBeats`
 
     Filters the elements which duration is with the given `Beats` as beats.
 
@@ -1193,8 +1193,8 @@ class WithD(Either):
 
 
 
-class WithS(Either):
-    """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> Either -> WithS`
+class WithSteps(Either):
+    """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> Either -> WithSteps`
 
     Filters the elements which duration is with the given `Steps` as steps.
 
@@ -1210,8 +1210,8 @@ class WithS(Either):
 
 
 
-class OnD(Either):
-    """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> Either -> OnD`
+class OnDegree(Either):
+    """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> Either -> OnDegree`
 
     Filters the elements which pitch is on the given `Degree` as degrees.
 
@@ -1227,8 +1227,8 @@ class OnD(Either):
 
 
 
-class OnK(Either):
-    """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> Either -> OnK`
+class OnKey(Either):
+    """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> Either -> OnKey`
 
     Filters the elements which pitch is on the given `Key` as keys.
 
@@ -1268,8 +1268,8 @@ class Neither(ClipFilter):
 
 
 
-class NAtM(Neither):
-    """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> Neither -> NAtM`
+class NAtMeasure(Neither):
+    """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> Neither -> NAtMeasure`
 
     Filters the elements which position is NOT at the given `Measure` as measures.
 
@@ -1285,8 +1285,8 @@ class NAtM(Neither):
 
 
 
-class NAtB(Neither):
-    """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> Neither -> NAtB`
+class NAtBeat(Neither):
+    """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> Neither -> NAtBeat`
 
     Filters the elements which position is NOT at the given `Beat` as beats.
 
@@ -1302,8 +1302,8 @@ class NAtB(Neither):
 
 
 
-class NAtS(Neither):
-    """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> Neither -> NAtS`
+class NAtStep(Neither):
+    """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> Neither -> NAtStep`
 
     Filters the elements which position is NOT at the given `Step` as steps.
 
@@ -1319,8 +1319,8 @@ class NAtS(Neither):
 
 
 
-class NWithM(Neither):
-    """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> Neither -> NWithM`
+class NWithMeasures(Neither):
+    """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> Neither -> NWithMeasures`
 
     Filters the elements which duration is NOT with the given `Measures` as measures.
 
@@ -1336,8 +1336,8 @@ class NWithM(Neither):
 
 
 
-class NWithD(Neither):
-    """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> Neither -> NWithD`
+class NWithBeats(Neither):
+    """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> Neither -> NWithBeats`
 
     Filters the elements which duration is NOT with the given `Beats` as beats.
 
@@ -1353,8 +1353,8 @@ class NWithD(Neither):
 
 
 
-class NWithS(Neither):
-    """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> Neither -> NWithS`
+class NWithSteps(Neither):
+    """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> Neither -> NWithSteps`
 
     Filters the elements which duration is NOT with the given `Steps` as steps.
 
@@ -1370,8 +1370,8 @@ class NWithS(Neither):
 
 
 
-class NOnD(Neither):
-    """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> Neither -> NOnD`
+class NOnDegree(Neither):
+    """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> Neither -> NOnDegree`
 
     Filters the elements which pitch is NOT on the given `Degree` as degrees.
 
@@ -1387,8 +1387,8 @@ class NOnD(Neither):
 
 
 
-class NOnK(Neither):
-    """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> Neither -> NOnK`
+class NOnKey(Neither):
+    """`Frame -> LeftToRight -> InputFilter -> ClipFilter -> Neither -> NOnKey`
 
     Filters the elements which pitch is NOT on the given `Key` as keys.
 

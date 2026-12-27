@@ -39,5 +39,5 @@ four_on_the_floor = Clip(digitakt_drum_kit, Name("Core Four on the Floor"))
 four_on_the_floor += Trigger(1/4) * 4 + Nth(5, 13)**Trigger(2)
 
 pat_boone_debby_boone = Clip(digitakt_drum_kit, Name("Core Pat Boone Debby Boone"))
-pat_boone_debby_boone += AtM(0)**AtS(8, 12, 13)**Trigger(2)
-pat_boone_debby_boone += AtM(0)**AtS(10,14)**Trigger(3)
+pat_boone_debby_boone += AtMeasure(0)**AtStep(8, 12, 13)**Trigger(2)
+pat_boone_debby_boone += AtMeasure(0)**AtStep(10,14)**Trigger(3)
