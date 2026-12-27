@@ -23,8 +23,16 @@ digitakt_drum_kit: dict[str, int] = {
 }
 
 
-settings << Tempo(65) << Devices("Digitakt") << ClockedDevices("Digitakt")
+settings << Tempo(80) << Devices("Digitakt") << ClockedDevices("Digitakt")
 
 every_breath_you_take = Clip(digitakt_drum_kit, Name("Every Breath You Take"))
 every_breath_you_take = (core.money_beat + Trigger(":1/8_6") + core.straight_eighths) * 2
+
+transition = core.every_breath_you_take * core.boom_boom_crack
+transition += Trigger(1/8, 6) * 8 * (Trigger(1/8, 7) * 8) << 1/16
+# transition >> Plot()
+
+
+transition_with_crash = ~transition << Either(6, 7)**AtStep(0)**8
+transition_with_crash >> Plot()
 

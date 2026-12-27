@@ -49,7 +49,10 @@ pat_boone_debby_boone += AtMeasure(0)**AtStep(10,14)**Trigger(3)
 # pat_boone_debby_boone >> Plot()
 
 every_breath_you_take = Clip(digitakt_drum_kit, Name("Every Breath You Take"))
-every_breath_you_take += money_beat + Trigger(":_6")
+every_breath_you_take += money_beat + Trigger("p_6")
 # every_breath_you_take >> Plot()
 
+cymbal_hihat_transition_2 = Clip(digitakt_drum_kit, Name("Cymbal HiHat Transition 2"))
+cymbal_hihat_transition_2 += Trigger(1/8) * 8 * 2 << AtMeasure(0)**6 << AtMeasure(1)**7 << AtStep(0)**8 << 1/16
+# cymbal_hihat_transition_2 >> Plot()
 
