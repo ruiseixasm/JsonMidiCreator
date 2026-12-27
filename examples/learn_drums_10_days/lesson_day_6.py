@@ -23,11 +23,17 @@ digitakt_drum_kit: dict[str, int] = {
 }
 
 
-settings << Tempo(55)   # It's a ballad, no need to be fast
+settings << Tempo(80)
 settings << Devices("Digitakt") << ClockedDevices("Digitakt")
 
 november_rain = core.every_breath_you_take + core.straight_eighths + Trigger("p_3.5b") << Name("November Rain")
 november_rain += core.pre_roll
-november_rain * 4 >> Plot()
+# november_rain * 4 >> Plot()
 
+main_4 = core.november_rain // core.straight_eighths * 4    # Full 4 measures Pattern
+main_4 << Even(Measure())**AtBeat(2, 3)**Delete() << Equal(6)**AtMeasure(2, 3)**7   # Tailors out to make room to the transition
+transition_2 = core.pat_boone_debby_boone * 2 - AtMeasure(0)**Measure(1)    # Adds transition and sets the first as pre-roll
+final_4 = main_4 + transition_2 * 2
+final_4 << AtMeasure(0, 2)**AtStep(0)**Either(6, 7)**8  # Replaces with the Crash Cymbal
+# final_4 >> Plot()
 

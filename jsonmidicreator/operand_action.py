@@ -386,6 +386,81 @@ class ReverseMeasures(Action):
 
 
 
+class PositionReplace(Action):
+    """`Action -> PositionReplace`
+
+    `PositionReplace` replaces existing elements on the same TimeUnit position when overlapping on that range position.
+    """
+
+    _time_unit: ra.TimeUnit = ra.Measure()
+    
+    def __init__(self, clip: 'oc.Clip' = None):
+        self._clip: oc.Clip = oc.Clip()
+        super().__init__(clip)
+
+
+    def act(self, clip: 'Clip', scoped_elements: list['Element']) -> 'Clip':
+        """`scoped_elements` are direct elements from `Clip`, NOT decoupled copies"""
+
+
+
+        
+        return clip._sort_items()
+
+    
+    def __eq__(self, other: any) -> bool:
+        from . import operand_rational as ra
+        match other:
+            case PositionReplace():
+                return self._clip == other._clip
+        return False
+
+
+    def __mod__(self, operand: o.T) -> o.T:
+        from . import operand_rational as ra
+        match operand:
+            case od.Pipe():
+                match operand._data:
+                    case oc.Clip():         return self._clip
+                    case _:                 return super().__mod__(operand)
+            case oc.Clip():         return self._clip.copy()
+            case _:                 return super().__mod__(operand)
+
+
+    def getSerialization(self) -> dict:
+        serialization = super().getSerialization()
+        serialization["parameters"]["clip"] = o.serialize(self._clip)
+        return serialization
+
+    # CHAINABLE OPERATIONS
+
+    def loadSerialization(self, serialization: dict) -> Self:
+        if isinstance(serialization, dict) and ("class" in serialization and serialization["class"] == self.__class__.__name__ and "parameters" in serialization and
+            "clip" in serialization["parameters"]):
+
+            super().loadSerialization(serialization)
+            self._clip = o.deserialize(serialization["parameters"]["clip"])
+        return self
+
+
+    def __lshift__(self, operand: any) -> Self:
+        operand = self._tail_wrap(operand)    # Processes the tailed self operands if existent
+        match operand:
+            case PositionReplace():
+                super().__lshift__(operand)
+                self._clip << operand._clip
+            case od.Pipe():
+                match operand._data:
+                    case Clip():                    self._clip = operand._data
+                    case _:                         super().__lshift__(operand)
+            case oc.Clip():
+                self._clip << operand
+            case _:
+                super().__lshift__(operand)
+        return self
+
+
+
 class Multiple(Action):
     """`Action -> Multiple`
 
@@ -534,8 +609,6 @@ class AmountedAction(Multiple):
                     # print(f"Error: {e}, '{operand}' is not a number!")
             case od.Serialization():
                 self.loadSerialization( operand.getSerialization() )
-            case ol.Null():
-                return self
             case o.Operand():
                 self << operand % self
             case tuple():
