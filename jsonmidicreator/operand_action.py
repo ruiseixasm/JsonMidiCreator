@@ -407,10 +407,12 @@ class PositionReplace(Action):
         """`scoped_elements` are direct elements from `Clip`, NOT decoupled copies"""
         unmasked_elements: list[oe.Element] = self._clip.elements_unmasked()
         for single_scoped in scoped_elements:
+            scoped_measure: ra.Measure = single_scoped % ra.Measure()
             scoped_time_unit: ra.TimeUnit = single_scoped % self._time_unit
             for single_unmasked in unmasked_elements:
+                unmasked_measure: ra.TimeUnit = single_unmasked % ra.Measure()
                 unmasked_time_unit: ra.TimeUnit = single_unmasked % self._time_unit
-                if scoped_time_unit == unmasked_time_unit:
+                if scoped_measure == unmasked_measure and scoped_time_unit == unmasked_time_unit:
                     clip.delete_item(single_scoped, True)
         clip += unmasked_elements
         return clip

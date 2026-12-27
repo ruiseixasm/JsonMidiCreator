@@ -121,36 +121,43 @@ class Operand:
             case self.__class__():
                 return True
         return self % other == other
+
     
     def __ne__(self, other: any) -> bool:
         return not self == other
+
     
     def __lt__(self, other: any) -> bool:
         match other:
             case tuple():
                 for single_condition in other:
                     if not self.__lt__(single_condition):
-                        return False    # All must be equal
+                        return False    # All must be lt
                 return True
         return self % other < other
+
     
     def __gt__(self, other: any) -> bool:
         match other:
             case tuple():
                 for single_condition in other:
                     if not self.__gt__(single_condition):
-                        return False    # All must be equal
+                        return False    # All must be gt
                 return True
         return self % other > other
+
     
     def __le__(self, other: any) -> bool:
         return self.__eq__(other) or self.__lt__(other)
+
     
     def __ge__(self, other: any) -> bool:
         return self.__eq__(other) or self.__gt__(other)
+
     
     def name(self) -> str:
         return self.__class__.__name__
+
 
     def __mod__(self, operand: T) -> T:
         """
@@ -219,11 +226,14 @@ class Operand:
         from . import operand_label as ol
         return ol.Null()
 
+
     def getPlaylist(self, position_beats: Fraction | None = None) -> list[dict]:
         return []
 
+
     def getMidilist(self, midi_track = None, position_beats: Fraction | None = None) -> list[dict]:
         return []
+
 
     def getSerialization(self) -> dict:
         serialization = {
