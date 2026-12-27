@@ -2582,8 +2582,8 @@ class Subclip(Composed):
 
     Parameters
     ----------
-    Clip() : The `Clip` to be used as Subclip inside an `Element`, use `InElement` \
-        operand in order to be able to pass them through a Clip.
+    Clip([Note("C"), Note("p_1/8b, pi_E"), Note("p_1/4b, pi_G")]), list : The `Clip` to be used as Subclip inside \
+        an `Element`, use `InElement` operand in order to be able to pass them through a Clip.
     Position(0), TimeValue, TimeUnit, int : The position on the staff in `Measures`.
     Duration(Beats(1)), float, Fraction : The `Duration` is expressed as a Note Value, like, 1/4 or 1/16.
     Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
@@ -2758,8 +2758,8 @@ class Unison(Subclip):
 
     Parameters
     ----------
-    [Note("C"), Note("p_1/8b, pi_E"), Note("p_1/4b, pi_G")] : Series of elements grouped by `Unison`, use `InElement` \
-        operand in order to be able to pass them through a Clip.
+    Clip([Note("C"), Note("p_1/8b, pi_E"), Note("p_1/4b, pi_G")]), list : The `Clip` to be used as Subclip inside \
+        an `Element`, use `InElement` operand in order to be able to pass them through a Clip.
     Position(0), TimeValue, TimeUnit, int : The position on the staff in `Measures`.
     Duration(Beats(1)), float, Fraction : The `Duration` is expressed as a Note Value, like, 1/4 or 1/16.
     """
