@@ -2522,6 +2522,7 @@ class Clip(Composition):  # Just a container of Elements
                             extended_elements.append(new_element)
                 
                     self._items.extend(extended_elements)
+                    self._set_owner_clip()
 
             case oe.Element():  # Equivalent to * when it comes to an Element
                 self.__imul__(operand)
