@@ -150,6 +150,11 @@ class Element(o.Operand):
         return ra.Length(self.finish())
 
 
+    def get_element_components(self) -> list['Elementary']:
+        """Returns the elements directly, NO decoupling guaranteed (no copy)"""
+        return [ self ]
+
+
     def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> bool:
         if isinstance(previous_element, Element):   # Same as `previous_element.finish()`
             self._position_beats = previous_element._position_beats + previous_element._duration_beats
@@ -243,11 +248,6 @@ class Element(o.Operand):
         if self.finish() > other.finish():
             self._duration_beats -= self.finish() % Fraction() - other.finish() % Fraction()
         return self
-
-
-    def get_element_components(self) -> list['Element']:
-        """Returns the elements directly, NO decoupling guaranteed (no copy)"""
-        return [ self ]
 
 
     def __eq__(self, other: Any) -> bool:
@@ -2593,7 +2593,7 @@ class Mapped(Composed):
                 return super().__eq__(other)
 
 
-    def get_element_components(self) -> list[Element]:
+    def get_element_components(self) -> list['Elementary']:
         """Returns the elements directly, NO decoupling guaranteed (no copy)"""
         # Makes sure all elements share the same Duration but at the position 0
         return self._elements
@@ -2753,7 +2753,7 @@ class Subclip(Mapped):
                 return super().__mod__(operand)
 
 
-    def get_element_components(self) -> list[Element]:
+    def get_element_components(self) -> list['Elementary']:
         """Returns the elements directly, NO decoupling guaranteed (no copy)"""
         return self._clip.get_element_components()
 
@@ -2920,7 +2920,7 @@ class Unison(Mapped):
                 return super().__eq__(other)
 
 
-    def get_element_components(self) -> list[Element]:
+    def get_element_components(self) -> list['Elementary']:
         """Returns the elements directly, NO decoupling guaranteed (no copy)"""
         # Makes sure all elements share the same Duration but at the position 0
         return self._elements
@@ -3056,7 +3056,7 @@ class Rhythm(Composed):
         return True
 
 
-    def get_element_components(self) -> list[Element]:
+    def get_element_components(self) -> list['Elementary']:
         """Returns the elements directly, NO decoupling guaranteed (no copy)"""
         return [ self._paired_message ]
 
@@ -3288,7 +3288,7 @@ class Tuplet(Rhythm):
             case _:                 return super().__mod__(operand)
 
 
-    def get_element_components(self) -> list[Element]:
+    def get_element_components(self) -> list['Elementary']:
         """Returns the elements directly, NO decoupling guaranteed (no copy)"""
         single_duration_beats: Fraction = self._duration_beats / self._count
         single_durations: list[Fraction] = []
@@ -3372,7 +3372,7 @@ class Duple(Rhythm):
     Channel(1) : The Midi channel where the midi message will be sent to.
     Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
     """
-    def get_element_components(self) -> list[Element]:
+    def get_element_components(self) -> list['Elementary']:
         """Returns the elements directly, NO decoupling guaranteed (no copy)"""
         single_duration_beats: Fraction = self._duration_beats / 2
         self._paired_message._position_beats = Fraction(0)
@@ -3401,7 +3401,7 @@ class Triplet(Rhythm):
     Channel(1) : The Midi channel where the midi message will be sent to.
     Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
     """
-    def get_element_components(self) -> list[Element]:
+    def get_element_components(self) -> list['Elementary']:
         """Returns the elements directly, NO decoupling guaranteed (no copy)"""
         single_duration_beats: Fraction = self._duration_beats / 3
         self._paired_message._position_beats = Fraction(0)
@@ -3432,7 +3432,7 @@ class Broken(Triplet):
     Channel(1) : The Midi channel where the midi message will be sent to.
     Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
     """
-    def get_element_components(self) -> list[Element]:
+    def get_element_components(self) -> list['Elementary']:
         """Returns the elements directly, NO decoupling guaranteed (no copy)"""
         broken_triplet: list[Element] = super().get_element_components()
         broken_triplet[1] = Rest(broken_triplet[1])
@@ -3457,7 +3457,7 @@ class Quadruplet(Rhythm):
     Channel(1) : The Midi channel where the midi message will be sent to.
     Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
     """
-    def get_element_components(self) -> list[Element]:
+    def get_element_components(self) -> list['Elementary']:
         """Returns the elements directly, NO decoupling guaranteed (no copy)"""
         single_duration_beats: Fraction = self._duration_beats / 4
         self._paired_message._duration_beats = single_duration_beats
@@ -3484,7 +3484,7 @@ class Galop(Rhythm):
     Channel(1) : The Midi channel where the midi message will be sent to.
     Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
     """
-    def get_element_components(self) -> list[Element]:
+    def get_element_components(self) -> list['Elementary']:
         """Returns the elements directly, NO decoupling guaranteed (no copy)"""
         single_durations: list[Fraction] = [
             self._duration_beats / 2,
@@ -3518,7 +3518,7 @@ class ReversedGalop(Galop):
     Channel(1) : The Midi channel where the midi message will be sent to.
     Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
     """
-    def get_element_components(self) -> list[Element]:
+    def get_element_components(self) -> list['Elementary']:
         return reversed(super().get_element_components())
 
 
@@ -3540,7 +3540,7 @@ class Shuffle(Rhythm):
     Channel(1) : The Midi channel where the midi message will be sent to.
     Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
     """
-    def get_element_components(self) -> list[Element]:
+    def get_element_components(self) -> list['Elementary']:
         """Returns the elements directly, NO decoupling guaranteed (no copy)"""
         single_durations: list[Fraction] = [
             self._duration_beats * 3 / 4,
@@ -3573,7 +3573,7 @@ class ReversedShuffle(Shuffle):
     Channel(1) : The Midi channel where the midi message will be sent to.
     Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
     """
-    def get_element_components(self) -> list[Element]:
+    def get_element_components(self) -> list['Elementary']:
         return reversed(super().get_element_components())
 
 
@@ -3596,7 +3596,7 @@ class Syncopate(Rhythm):
     Channel(1) : The Midi channel where the midi message will be sent to.
     Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
     """
-    def get_element_components(self) -> list[Element]:
+    def get_element_components(self) -> list['Elementary']:
         """Returns the elements directly, NO decoupling guaranteed (no copy)"""
         single_durations: list[Fraction] = [
             self._duration_beats * 1 / 4,
@@ -3630,7 +3630,7 @@ class Offset(Rhythm):
     Channel(1) : The Midi channel where the midi message will be sent to.
     Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
     """
-    def get_element_components(self) -> list[Element]:
+    def get_element_components(self) -> list['Elementary']:
         """Returns the elements directly, NO decoupling guaranteed (no copy)"""
         self._paired_message._position_beats = Fraction(0)
         self._paired_message._duration_beats = self._duration_beats / 2
@@ -3658,7 +3658,7 @@ class ReversedOffset(Rhythm):
     Channel(1) : The Midi channel where the midi message will be sent to.
     Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
     """
-    def get_element_components(self) -> list[Element]:
+    def get_element_components(self) -> list['Elementary']:
         return reversed(super().get_element_components())
 
 
@@ -3718,7 +3718,7 @@ class Polyphony(Composed):
         return self
     
 
-    def get_element_components(self) -> list[Element]:
+    def get_element_components(self) -> list['Elementary']:
         """Returns the elements directly, NO decoupling guaranteed (no copy)"""
         return [ self._root_note ]
 
@@ -3903,7 +3903,7 @@ class Cluster(Polyphony):
         return True
 
 
-    def get_element_components(self) -> list[Element]:
+    def get_element_components(self) -> list['Elementary']:
         """Returns the elements directly, NO decoupling guaranteed (no copy)"""
         cluster_elements: list[Element] = []
         for pitch_parameter in self._pitches:
@@ -4134,7 +4134,7 @@ class KeyScale(Polyphony):
         return notes
 
 
-    def get_element_components(self) -> list[Element]:
+    def get_element_components(self) -> list['Elementary']:
         """Returns the elements directly, NO decoupling guaranteed (no copy)"""
         scale_notes: list[Note] = []
         active_scale: list[int] = self._root_note._pitch._scale
@@ -4346,7 +4346,7 @@ class Chord(KeyScale):
             case _:                 return super().__mod__(operand)
 
 
-    def get_element_components(self) -> list[Element]:
+    def get_element_components(self) -> list['Elementary']:
         """Returns the elements directly, NO decoupling guaranteed (no copy)"""
         chord_notes: list[Note] = []
         for key_i in range(self._size):        # 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, ...
@@ -6261,7 +6261,7 @@ class Automation(Composed):
         return t2 * (Fraction(3) - Fraction(2) * t)
 
 
-    def get_element_components(self) -> list['Automatable']:
+    def get_element_components(self) -> list['Elementary']:
         """Returns the elements directly, NO decoupling guaranteed (no copy)"""
         component_elements: list[Automatable] = []
         if isinstance(self._parameter, Automatable):
