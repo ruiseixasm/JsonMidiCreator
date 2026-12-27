@@ -1933,7 +1933,7 @@ class Trigger(PairedMessage):
             case str():
                 # ":" is what defines a Token or "_" is what defines a Field
                 if od.Field.is_a_field(other):
-                    return super().__eq__(other)
+                    return super().__eq__(od.Field(other))
                 else:
                     return self.get_sample_name().lower() == other.lower()
             case _:
@@ -2304,7 +2304,7 @@ class Note(PairedMessage):
             case str():
                 # ":" is what defines a Token or "_" is what defines a Field
                 if od.Field.is_a_field(other):
-                    return super().__eq__(other)
+                    return super().__eq__(od.Field(other))
                 else:
                     return self._pitch == other
             case _:
