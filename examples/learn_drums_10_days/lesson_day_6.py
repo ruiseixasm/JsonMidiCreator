@@ -23,7 +23,8 @@ digitakt_drum_kit: dict[str, int] = {
 }
 
 
-settings << Tempo(80) << Devices("Digitakt") << ClockedDevices("Digitakt")
+settings << Tempo(55)   # It's a ballad, no need to be fast
+settings << Devices("Digitakt") << ClockedDevices("Digitakt")
 
 november_rain = core.every_breath_you_take + core.straight_eighths + Trigger("p_3.5b") << Name("November Rain")
 november_rain += core.pre_roll
