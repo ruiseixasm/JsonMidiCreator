@@ -2580,6 +2580,8 @@ class Subclip(Composed):
 
     Contrary to the `Unison`, the net length of the of the `Clip` is always made to match the one of the `Subclip`.
 
+    Use the operand `InSubclass` to set the sub Clip directly.
+
     Parameters
     ----------
     Clip([Note("C"), Note("p_1/8b, pi_E"), Note("p_1/4b, pi_G")]), list : The `Clip` to be used as Subclip inside \
@@ -2786,6 +2788,8 @@ class Unison(Subclip):
 
     The elements length and the self duration are completely unrelated, that is what makes it different from a `Subclip`, \
         where the length are guaranteed to be matched automatically.
+
+    Use the operand `InSubclass` to set the sub Clip directly.
 
     Parameters
     ----------
