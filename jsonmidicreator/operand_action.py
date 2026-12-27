@@ -414,6 +414,7 @@ class PositionReplace(Action):
                 unmasked_time_unit: ra.TimeUnit = single_unmasked % self._time_unit
                 if scoped_measure == unmasked_measure and scoped_time_unit == unmasked_time_unit:
                     clip.delete_item(single_scoped, True)
+                    break
         clip += unmasked_elements
         return clip
 
