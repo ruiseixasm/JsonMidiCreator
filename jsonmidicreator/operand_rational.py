@@ -649,6 +649,10 @@ if TYPE_CHECKING:
 
 
 class Convertible(Rational):
+    """`Rational -> Convertible`
+
+    Time variables like `Beats`, `Duration` or `Step` that represent either a length or a position.
+    """
     def __init__(self, *parameters):
         from . import operand_generic as og
         # By default Time values have no TimeSignature reference,

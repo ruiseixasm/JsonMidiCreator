@@ -2656,7 +2656,6 @@ class Mapped(Composed):
         from . import operand_container as oc
         from . import operand_frame as of
         from . import operand_action as oa
-        from . import operand_transformation as tr
         operand = self._tail_wrap(operand)    # Processes the tailed self operands if existent
         match operand:
             case Mapped():
@@ -2830,10 +2829,14 @@ class Subclip(Mapped):
 
             case ou.Enabled() | ou.Disabled() | ol.Enable() | ol.Disable() | Element() | ra.Convertible() | tuple() | float() | Fraction():
                 super().__lshift__(operand)
+
+            case od.Serialization() | ou.Boolean() | od.Reset() | od.Clear() | None | tuple() \
+                | Element() | og.Locus() | ra.Convertible() | int() | float() | Fraction() \
+                | od.DSL() | od.Masking():
+
+                super().__lshift__(operand)
             case _:
-                if isinstance(operand, of.Frame):
-                    operand = operand.frame(self)   # Unwraps the frame
-                self._clip.__lshift__(operand)
+                self._clip << operand
         return self._update_clip_duration()
 
 
