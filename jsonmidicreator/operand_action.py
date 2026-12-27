@@ -463,7 +463,7 @@ class PositionReplace(Action):
                 match operand._data:
                     case oc.Clip():                 self._clip = operand._data
                     case _:                         super().__lshift__(operand)
-            case oc.Clip():
+            case oc.Clip() | str() | od.Line():
                 self._clip << operand
             case _:
                 super().__lshift__(operand)
@@ -471,10 +471,10 @@ class PositionReplace(Action):
 
 
 
-class MeasureReplace(PositionReplace):
-    """`Action -> PositionReplace -> MeasureReplace`
+class ReplaceMeasure(PositionReplace):
+    """`Action -> PositionReplace -> ReplaceMeasure`
 
-    `MeasureReplace` replaces existing elements on the same `Measure` position when overlapping on that range position.
+    `ReplaceMeasure` replaces existing elements on the same `Measure` position when overlapping on that range position.
 
     Parameters
     ----------
@@ -484,10 +484,10 @@ class MeasureReplace(PositionReplace):
 
 
 
-class BeatReplace(PositionReplace):
-    """`Action -> PositionReplace -> BeatReplace`
+class ReplaceBeat(PositionReplace):
+    """`Action -> PositionReplace -> ReplaceBeat`
 
-    `BeatReplace` replaces existing elements on the same `Beat` position when overlapping on that range position.
+    `ReplaceBeat` replaces existing elements on the same `Beat` position when overlapping on that range position.
 
     Parameters
     ----------
@@ -498,10 +498,10 @@ class BeatReplace(PositionReplace):
     
 
 
-class StepReplace(PositionReplace):
-    """`Action -> PositionReplace -> StepReplace`
+class ReplaceStep(PositionReplace):
+    """`Action -> PositionReplace -> ReplaceStep`
 
-    `StepReplace` replaces existing elements on the same `Step` position when overlapping on that range position.
+    `ReplaceStep` replaces existing elements on the same `Step` position when overlapping on that range position.
 
     Parameters
     ----------
