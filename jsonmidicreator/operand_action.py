@@ -389,7 +389,11 @@ class ReverseMeasures(Action):
 class PositionReplace(Action):
     """`Action -> PositionReplace`
 
-    `PositionReplace` replaces existing elements on the same TimeUnit position when overlapping on that range position.
+    `PositionReplace` replaces existing elements on the same `TimeUnit` position when overlapping on that range position.
+
+    Parameters
+    ----------
+    Clip() : The source `Clip` providing the Elements to replace.
     """
 
     _time_unit: ra.TimeUnit = ra.Measure()
@@ -401,11 +405,15 @@ class PositionReplace(Action):
 
     def act(self, clip: 'Clip', scoped_elements: list['Element']) -> 'Clip':
         """`scoped_elements` are direct elements from `Clip`, NOT decoupled copies"""
-
-
-
-        
-        return clip._sort_items()
+        unmasked_elements: list[oe.Element] = self._clip.elements_unmasked()
+        for single_scoped in scoped_elements:
+            scoped_time_unit: ra.TimeUnit = single_scoped % self._time_unit
+            for single_unmasked in unmasked_elements:
+                unmasked_time_unit: ra.TimeUnit = single_unmasked % self._time_unit
+                if scoped_time_unit == unmasked_time_unit:
+                    clip.delete_item(single_scoped, True)
+        clip += unmasked_elements
+        return clip
 
     
     def __eq__(self, other: any) -> bool:
@@ -459,6 +467,47 @@ class PositionReplace(Action):
                 super().__lshift__(operand)
         return self
 
+
+
+class MeasureReplace(PositionReplace):
+    """`Action -> PositionReplace -> MeasureReplace`
+
+    `MeasureReplace` replaces existing elements on the same `Measure` position when overlapping on that range position.
+
+    Parameters
+    ----------
+    Clip() : The source `Clip` providing the Elements to replace.
+    """
+    pass
+
+
+
+class BeatReplace(PositionReplace):
+    """`Action -> PositionReplace -> BeatReplace`
+
+    `BeatReplace` replaces existing elements on the same `Beat` position when overlapping on that range position.
+
+    Parameters
+    ----------
+    Clip() : The source `Clip` providing the Elements to replace.
+    """
+
+    _time_unit: ra.TimeUnit = ra.Beat()
+    
+
+
+class StepReplace(PositionReplace):
+    """`Action -> PositionReplace -> StepReplace`
+
+    `StepReplace` replaces existing elements on the same `Step` position when overlapping on that range position.
+
+    Parameters
+    ----------
+    Clip() : The source `Clip` providing the Elements to replace.
+    """
+
+    _time_unit: ra.TimeUnit = ra.Step()
+    
 
 
 class Multiple(Action):
