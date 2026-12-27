@@ -325,19 +325,6 @@ class InElement(AsIs):
 
 
 
-class InSubclip(AsIs):
-    """`Data -> AsIs -> InSubclip`
-
-    `InSubclip` allows parameters to be set on the clips inside the `Subclip` element.
-    
-    Parameters
-    ----------
-    Any() : Any type of parameters.
-    """
-    pass
-
-
-
 class CompositionConvertible(Data):
     """`Data -> CompositionConvertible`
 

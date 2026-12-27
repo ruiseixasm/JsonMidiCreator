@@ -2753,9 +2753,6 @@ class Subclip(Mapped):
                 return self._clip.copy()
             case list():
                 return self._clip % operand
-            case od.InSubclip():
-                parameter = operand._data
-                return self._clip % parameter
             case _:
                 return super().__mod__(operand)
 
@@ -2814,9 +2811,6 @@ class Subclip(Mapped):
 
             case ou.Enabled() | ou.Disabled() | ol.Enable() | ol.Disable() | Element() | ra.Convertible() | tuple() | float() | Fraction():
                 super().__lshift__(operand)
-            case od.InSubclip():
-                parameter = operand._data
-                self._clip << parameter
             case _:
                 if isinstance(operand, of.Frame):
                     operand = operand.frame(self)   # Unwraps the frame
@@ -2825,68 +2819,33 @@ class Subclip(Mapped):
 
 
     def __iadd__(self, operand: any) -> Union[TypeElement, 'Clip']:
-        match operand:
-            case od.InSubclip():
-                parameter = operand._data
-                self._clip += parameter
-                self._update_clip_duration()
-            case _:
-                result = super().__iadd__(operand)
-                self._update_clip_duration()
-                return result
-        return self
+        result = super().__iadd__(operand)
+        self._update_clip_duration()
+        return result
 
 
     def __isub__(self, operand: any) -> Union[TypeElement, 'Clip']:
-        match operand:
-            case od.InSubclip():
-                parameter = operand._data
-                self._clip -= parameter
-                self._update_clip_duration()
-            case _:
-                result = super().__isub__(operand)
-                self._update_clip_duration()
-                return result
-        return self
+        result = super().__isub__(operand)
+        self._update_clip_duration()
+        return result
     
 
     def __imul__(self, operand: any) -> Union[TypeElement, 'Clip']:
-        match operand:
-            case od.InSubclip():
-                parameter = operand._data
-                self._clip *= parameter
-                self._update_clip_duration()
-            case _:
-                result = super().__imul__(operand)
-                self._update_clip_duration()
-                return result
-        return self
+        result = super().__imul__(operand)
+        self._update_clip_duration()
+        return result
 
 
     def __itruediv__(self, operand: any) -> Union[TypeElement, 'Clip']:
-        match operand:
-            case od.InSubclip():
-                parameter = operand._data
-                self._clip /= parameter
-                self._update_clip_duration()
-            case _:
-                result = super().__itruediv__(operand)
-                self._update_clip_duration()
-                return result
-        return self
+        result = super().__itruediv__(operand)
+        self._update_clip_duration()
+        return result
 
 
     def __ifloordiv__(self, operand: any) -> Union[TypeElement, 'Clip']:
-        match operand:
-            case od.InSubclip():
-                parameter = operand._data
-                self._clip //= parameter
-                self._update_clip_duration()
-            case _:
-                result = super().__ifloordiv__(operand)
-                self._update_clip_duration()
-                return result
-        return self
+        result = super().__ifloordiv__(operand)
+        self._update_clip_duration()
+        return result
 
 
 
