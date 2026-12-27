@@ -394,7 +394,7 @@ class PositionReplace(Action):
 
     _time_unit: ra.TimeUnit = ra.Measure()
     
-    def __init__(self, clip: 'oc.Clip' = None):
+    def __init__(self, *clip):
         self._clip: oc.Clip = oc.Clip()
         super().__init__(clip)
 
@@ -609,6 +609,8 @@ class AmountedAction(Multiple):
                     # print(f"Error: {e}, '{operand}' is not a number!")
             case od.Serialization():
                 self.loadSerialization( operand.getSerialization() )
+            case ol.Null():
+                return self
             case o.Operand():
                 self << operand % self
             case tuple():

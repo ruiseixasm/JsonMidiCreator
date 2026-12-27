@@ -248,10 +248,12 @@ class Operand:
         else:
             self._index = -1
         return self
-       
+
+
     def set(self, operand: any) -> Self:
         """Applies `<<` on the operand while keeping self"""
         return self.__lshift__(operand)
+
 
     def __lshift__(self, operand: any) -> Self:
         from . import operand_label as ol
