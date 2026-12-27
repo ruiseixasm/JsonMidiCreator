@@ -1532,7 +1532,7 @@ def test_clip_line():
     # single_cluster >> Plot()
     print(f"Main pitch: {single_cluster[0]._root_note._pitch.get_absolute_pitch()}")
     assert single_cluster[0]._root_note._pitch.get_absolute_pitch() == 60    # C
-    components: list[Note] = single_cluster[0].get_element_components()
+    components: list[Note] = single_cluster[0].get_elementary_components()
     assert len(components) == 3
     print(f"Pitch 1: {components[0]._pitch.get_absolute_pitch()}")
     print(f"Pitch 2: {components[1]._pitch.get_absolute_pitch()}")

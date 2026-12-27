@@ -99,7 +99,7 @@ class Decompose(Action):
     """
     def act(self, clip: 'Clip', scoped_elements: list['Element']) -> 'Clip':
         for single_scoped in scoped_elements:
-            element_components: list[oe.Element] = single_scoped.get_element_components()
+            element_components: list[oe.Element] = single_scoped.get_elementary_components()
             if len(element_components) > 1:
                 clip.delete_item(single_scoped, True)
                 clip.extend(element_components)

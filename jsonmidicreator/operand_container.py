@@ -1873,8 +1873,8 @@ class Clip(Composition):  # Just a container of Elements
                 pitch_transitions = og.PitchTransitions()
                 for i, single_element in enumerate(self._items):
                     if i > 0:
-                        left_components: list[oe.Element] = self._items[i - 1].get_element_components()
-                        right_components: list[oe.Element] = single_element.get_element_components()
+                        left_components: list[oe.Element] = self._items[i - 1].get_elementary_components()
+                        right_components: list[oe.Element] = single_element.get_elementary_components()
                         for left, right in zip(left_components, right_components):
                             if isinstance(left, oe.Note) and isinstance(right, oe.Note):
                                 left_pitch: int = left._pitch.get_absolute_pitch()
@@ -1926,7 +1926,7 @@ class Clip(Composition):  # Just a container of Elements
         return -1
 
 
-    def get_element_components(self) -> list['oe.Elementary']:
+    def get_elementary_components(self) -> list['oe.Elementary']:
         """Returns the elements directly, NO decoupling guaranteed (no copy)"""
         return self._items
 
