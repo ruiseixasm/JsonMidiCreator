@@ -24,7 +24,7 @@ digitakt_drum_kit: dict[str, int] = {
 }
 
 pre_roll = Clip(digitakt_drum_kit, Name("Core Pre-Roll"))
-pre_roll += Trigger(5, Beats(1)) * 4 - Beat(4) << Steps(1)
+pre_roll += Trigger(5, Beats(1/2)) * 4 - Beat(2) << Steps(1) << Even()**"v_50"
 # pre_roll >> Plot()
 
 money_beat = Clip(digitakt_drum_kit, Name("Core Money Beat"))

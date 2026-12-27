@@ -2420,17 +2420,17 @@ class Clip(Composition):  # Just a container of Elements
     def __imul__(self, operand: any) -> Self:
         match operand:
             case Clip():
-                operand_copy: Clip = operand.copy()._set_owner_clip(self)   # To be dropped
+                extended_elements: Clip = []
+                stackable_length: ra.Length = self.stackable_length()
 
-                start_position: ra.Position = operand_copy.net_start()
-                if start_position is not None:
-
-                    stackable_length: ra.Length = self.stackable_length()
-
-                    for single_element in operand_copy._items:
-                        single_element._position_beats += stackable_length._rational   # Does a position offset
-                    
-                    self._items.extend(operand_copy._items)
+                for single_element in operand._items:
+                    if single_element._position_beats >= 0:  # Pre-roll isn't supposed to be repeated
+                        new_element = single_element.copy()
+                        new_element._position_beats += stackable_length._rational   # Does a position offset
+                        extended_elements.append(new_element)
+                
+                self._items.extend(extended_elements)
+                self._set_owner_clip()
 
             case oe.Element():
                 if self._items:
