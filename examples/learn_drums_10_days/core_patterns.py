@@ -56,3 +56,6 @@ cymbal_hihat_transition_2 = Clip(digitakt_drum_kit, Name("Cymbal HiHat Transitio
 cymbal_hihat_transition_2 += Trigger(1/8) * 8 * 2 << AtMeasure(0)**6 << AtMeasure(1)**7 << AtStep(0)**8 << 1/16
 # cymbal_hihat_transition_2 >> Plot()
 
+november_rain = every_breath_you_take + Trigger("p_3.5b") << Name("November Rain")
+# november_rain >> Plot()
+
