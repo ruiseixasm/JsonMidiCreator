@@ -2626,6 +2626,8 @@ class Subclip(Composed):
         match other:
             case Subclip():
                 return super().__eq__(other) and self._clip == other._clip
+            case od.InSubclip():
+                return self._clip.__eq__(other._data)
             case Element():
                 # Makes a playlist comparison
                 return self.getPlaylist(devices_header=False) == other.getPlaylist(devices_header=False)
@@ -2642,6 +2644,8 @@ class Subclip(Composed):
                         return self._clip
                     case _:
                         return super().__mod__(operand)
+            case od.InSubclip():
+                return self._clip.__mod__(operand._data)
             case oc.Clip():
                 return self._clip.copy()
             case list():
@@ -2693,6 +2697,8 @@ class Subclip(Composed):
                         super().__lshift__(operand)
             case oc.Clip():
                 self._clip = operand.copy()
+            case od.InSubclip():
+                self._clip.__lshift__(operand._data)
 
             # Allows the setting of the Clip via Line
             case od.Line(): # Place to set Line processing            
@@ -2717,33 +2723,58 @@ class Subclip(Composed):
 
 
     def __iadd__(self, operand: any) -> Union[TypeElement, 'Clip']:
-        result = super().__iadd__(operand)
-        self._update_clip_duration()
-        return result
+        match operand:
+            case od.InSubclip():
+                self._clip.__iadd__(operand._data)
+                return self
+            case _:
+                result = super().__iadd__(operand)
+                self._update_clip_duration()
+                return result
 
 
     def __isub__(self, operand: any) -> Union[TypeElement, 'Clip']:
-        result = super().__isub__(operand)
-        self._update_clip_duration()
-        return result
+        match operand:
+            case od.InSubclip():
+                self._clip.__isub__(operand._data)
+                return self
+            case _:
+                result = super().__isub__(operand)
+                self._update_clip_duration()
+                return result
     
 
     def __imul__(self, operand: any) -> Union[TypeElement, 'Clip']:
-        result = super().__imul__(operand)
-        self._update_clip_duration()
-        return result
+        match operand:
+            case od.InSubclip():
+                self._clip.__imul__(operand._data)
+                return self
+            case _:
+                result = super().__imul__(operand)
+                self._update_clip_duration()
+                return result
 
 
     def __itruediv__(self, operand: any) -> Union[TypeElement, 'Clip']:
-        result = super().__itruediv__(operand)
-        self._update_clip_duration()
-        return result
+        match operand:
+            case od.InSubclip():
+                self._clip.__itruediv__(operand._data)
+                return self
+            case _:
+                result = super().__itruediv__(operand)
+                self._update_clip_duration()
+                return result
 
 
     def __ifloordiv__(self, operand: any) -> Union[TypeElement, 'Clip']:
-        result = super().__ifloordiv__(operand)
-        self._update_clip_duration()
-        return result
+        match operand:
+            case od.InSubclip():
+                self._clip.__ifloordiv__(operand._data)
+                return self
+            case _:
+                result = super().__ifloordiv__(operand)
+                self._update_clip_duration()
+                return result
 
 
 

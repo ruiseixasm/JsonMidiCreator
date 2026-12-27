@@ -218,6 +218,20 @@ class InElement(AsIs):
 
 
 
+class InSubclip(AsIs):
+    """`Data -> AsIs -> InSubclip`
+
+    `InSubclip` allows parameters to be set in the Subclip `Clip` directly. This applies to the \
+        elements `Subclip` and `Unison`.
+    
+    Parameters
+    ----------
+    Any() : Any type of parameters.
+    """
+    pass
+
+
+
 class Parameters(AsIs):
     """`Data -> AsIs -> Parameters`
 
