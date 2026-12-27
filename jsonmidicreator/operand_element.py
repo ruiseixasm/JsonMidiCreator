@@ -2699,8 +2699,8 @@ class Mapped(Composed):
 
 
 
-class Subclip(Mapped):
-    """`Element -> Composed -> Mapped -> Subclip`
+class Subclip(Composed):
+    """`Element -> Composed -> Subclip`
 
     `Subclip` Allows a `Clip` to be treated like an Element making it grouped together.
     All settings not concerning Convertibles like Position or Duration, are passed to the Subclip.
@@ -2890,90 +2890,11 @@ class Unison(Subclip):
     Position(0), TimeValue, TimeUnit, int : The position on the staff in `Measures`.
     Duration(Beats(1)), float, Fraction : The `Duration` is expressed as a Note Value, like, 1/4 or 1/16.
     """
-    def __init__(self, *parameters):
-        self._elements: list[Element] = [Note("C"), Note("p_1/8b, pi_E"), Note("p_1/4b, pi_G")]
-        super().__init__(*parameters)
-
-
-    def __eq__(self, other: Any) -> bool:
-        match other:
-            case self.__class__():
-                return super().__eq__(other) and self._elements == other._elements
-            case Element():
-                # Makes a playlist comparison
-                return self.getPlaylist(devices_header=False) == other.getPlaylist(devices_header=False)
-            case _:
-                return super().__eq__(other)
-
-
-    def get_elementary_components(self) -> list['Elementary']:
-        """Returns the elements directly, NO decoupling guaranteed (no copy)"""
-        # Makes sure all elements share the same Duration but at the position 0
-        return self._elements
-
-
-    def __mod__(self, operand: o.T) -> o.T:
-        match operand:
-            case od.Pipe():
-                match operand._data:
-                    case list():
-                        return self._elements
-                    case _:
-                        return super().__mod__(operand)
-            case list():
-                return o.deep_copy(self._elements)
-            case _:
-                return super().__mod__(operand)
-
-
-    def getSerialization(self) -> dict:
-        serialization = super().getSerialization()
-        serialization["parameters"]["elements"] = o.serialize( self._elements )
-        return serialization
 
     # CHAINABLE OPERATIONS
 
-    def loadSerialization(self, serialization: dict) -> Self:
-        if isinstance(serialization, dict) and ("class" in serialization and serialization["class"] == self.__class__.__name__ and "parameters" in serialization and
-            "elements" in serialization["parameters"]):
-
-            super().loadSerialization(serialization)
-            self._elements = o.deserialize( serialization["parameters"]["elements"] )
-        return self
-
-
     def _update_clip_duration(self) -> Self:
         # In the case of a Unison there is none matching durations
-        return self
-
-
-    def __lshift__(self, operand: any) -> Self:
-        operand = self._tail_wrap(operand)    # Processes the tailed self operands if existent
-        match operand:
-            case Unison():
-                super().__lshift__(operand)
-                self._elements = o.deep_copy( operand._elements )
-            case od.Pipe():
-                match operand._data:
-                    case od.InElement():
-                        if all(isinstance(single_element, Element) for single_element in operand._data):
-                            self._elements = operand._data
-                    case _:
-                        super().__lshift__(operand)
-            case list():
-                if all(isinstance(single_element, Element) for single_element in operand):
-                    self._elements = o.deep_copy(operand)
-            case dict():
-                if all(isinstance(item, Element) for item in operand.values()):
-                    for index, single_element in operand.items():
-                        if isinstance(index, int) and index >= 0 and index < len(self._elements):
-                            self._elements[index] = single_element.copy()
-                elif all(isinstance(key, int) for key in operand.keys()):
-                    for index, parameter in operand.items():
-                        if index >= 0 and index < len(self._elements):
-                            self._elements[index] << parameter
-            case _:
-                super().__lshift__(operand)
         return self
 
 
