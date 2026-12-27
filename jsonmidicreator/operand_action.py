@@ -396,7 +396,7 @@ class PositionReplace(Action):
     
     def __init__(self, *clip):
         self._clip: oc.Clip = oc.Clip()
-        super().__init__(clip)
+        super().__init__(*clip)
 
 
     def act(self, clip: 'Clip', scoped_elements: list['Element']) -> 'Clip':
@@ -451,7 +451,7 @@ class PositionReplace(Action):
                 self._clip << operand._clip
             case od.Pipe():
                 match operand._data:
-                    case Clip():                    self._clip = operand._data
+                    case oc.Clip():                 self._clip = operand._data
                     case _:                         super().__lshift__(operand)
             case oc.Clip():
                 self._clip << operand
