@@ -2420,7 +2420,7 @@ class Clip(Composition):  # Just a container of Elements
     def __imul__(self, operand: any) -> Self:
         match operand:
             case Clip():
-                extended_elements: Clip = []
+                extended_elements: list[oe.Element] = []
                 stackable_length: ra.Length = self.stackable_length()
 
                 for single_element in operand._items:
@@ -2507,7 +2507,7 @@ class Clip(Composition):  # Just a container of Elements
     def __itruediv__(self, operand: any) -> Self:
         match operand:
             case Clip():
-                extended_elements: Clip = []
+                extended_elements: list[oe.Element] = []
 
                 start_position: ra.Position = operand.net_start()
                 if start_position is not None:
