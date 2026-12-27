@@ -464,10 +464,8 @@ class PositionReplace(Action):
                 match operand._data:
                     case oc.Clip():                 self._clip = operand._data
                     case _:                         super().__lshift__(operand)
-            case oc.Clip() | str() | od.Line():
-                self._clip << operand
             case _:
-                super().__lshift__(operand)
+                self._clip << operand
         return self
 
 

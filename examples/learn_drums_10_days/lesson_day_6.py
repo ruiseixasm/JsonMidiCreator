@@ -30,11 +30,8 @@ november_rain = core.every_breath_you_take + core.straight_eighths + Trigger("p_
 november_rain += core.pre_roll
 # november_rain * 4 >> Plot()
 
-main_4 = core.november_rain // core.straight_eighths * 4    # Full 4 measures Pattern
-main_4 << Equal(6)**AtMeasure(2, 3)**7
-transition_2 = core.pat_boone_debby_boone * 2 - AtMeasure(0)**Measure(1)    # Adds transition and sets the first as pre-roll
-transition_2 *= 2
-final_4 = ~main_4 << ReplaceBeat(transition_2)
-final_4 << AtMeasure(0, 2)**AtStep(0)**Either(6, 7)**8  # Replaces with the Crash Cymbal
+transition_4 = (core.pat_boone_debby_boone * 2 - AtMeasure(0)**Measure(1)) * 2    # Adds transition and sets the first as pre-roll
+main_4 = core.november_rain * 4 + (core.straight_eighths * 4 << AtMeasure(2, 3)**7 << AtMeasure(0, 2)**AtStep(0)**8) << ReplaceBeat(transition_4)
+final_4 = main_4 + transition_4
 final_4 >> Plot()
 

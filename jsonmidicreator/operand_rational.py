@@ -754,6 +754,9 @@ class Convertible(Rational):
                 return self._get_beats(other._time_signature_reference) == other._get_beats(self._time_signature_reference)
             case og.Locus():
                 return other == self
+            case str():
+                time = Convertible.get_convertible_from_string(other)
+                return self == time
             case _:
                 return super().__eq__(other)
         return False
@@ -765,6 +768,9 @@ class Convertible(Rational):
                 return self % other < other
             case Convertible():
                 return self._get_beats(other._time_signature_reference) < other._get_beats(self._time_signature_reference)
+            case str():
+                time = Convertible.get_convertible_from_string(other)
+                return self < time
             case _:
                 return super().__lt__(other)
         return False
@@ -776,6 +782,9 @@ class Convertible(Rational):
                 return self % other > other
             case Convertible():
                 return self._get_beats(other._time_signature_reference) > other._get_beats(self._time_signature_reference)
+            case str():
+                time = Convertible.get_convertible_from_string(other)
+                return self > time
             case _:
                 return super().__gt__(other)
         return False
