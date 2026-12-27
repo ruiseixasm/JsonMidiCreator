@@ -1928,7 +1928,12 @@ class Clip(Composition):  # Just a container of Elements
 
     def get_elementary_components(self) -> list['oe.Elementary']:
         """Returns the elements directly, NO decoupling guaranteed (no copy)"""
-        return self._items
+        elementary_items: list[oe.Elementary] = []
+        for single_element in self._items:
+            elementary_items.extend(
+                single_element.get_elementary_components()
+            )
+        return elementary_items
 
 
     if TYPE_CHECKING:

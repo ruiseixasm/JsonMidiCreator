@@ -2582,6 +2582,12 @@ class Mapped(Composed):
         return True
 
 
+    def get_elementary_components(self) -> list['Elementary']:
+        """Returns the elements directly, NO decoupling guaranteed (no copy)"""
+        # Makes sure all elements share the same Duration but at the position 0
+        return self._elements
+
+
     def __eq__(self, other: Any) -> bool:
         match other:
             case Mapped():
@@ -2591,12 +2597,6 @@ class Mapped(Composed):
                 return self.getPlaylist(devices_header=False) == other.getPlaylist(devices_header=False)
             case _:
                 return super().__eq__(other)
-
-
-    def get_elementary_components(self) -> list['Elementary']:
-        """Returns the elements directly, NO decoupling guaranteed (no copy)"""
-        # Makes sure all elements share the same Duration but at the position 0
-        return self._elements
 
 
     def __mod__(self, operand: o.T) -> o.T:
@@ -2717,16 +2717,21 @@ class Subclip(Mapped):
         token_operand = od.Token(token)
         token_operand.remove_field(1).remove_field(0)
         token_fields = token_operand.get_fields()
-        self._clip << []    # Start with a clean state
+        self._clip._items.clear()   # Start with a clean state
         for field in token_fields:
             self._clip += od.Line(field)
         return True
 
 
+    def get_elementary_components(self) -> list['Elementary']:
+        """Returns the elements directly, NO decoupling guaranteed (no copy)"""
+        return self._clip.get_elementary_components()
+
+
     def __eq__(self, other: Any) -> bool:
         from . import operand_container as oc
         match other:
-            case self.__class__():
+            case Subclip():
                 return super().__eq__(other) and self._clip == other._clip
             case Element():
                 # Makes a playlist comparison
@@ -2746,16 +2751,13 @@ class Subclip(Mapped):
                         return super().__mod__(operand)
             case oc.Clip():
                 return self._clip.copy()
+            case list():
+                return self._clip % operand
             case od.InSubclip():
                 parameter = operand._data
                 return self._clip % parameter
             case _:
                 return super().__mod__(operand)
-
-
-    def get_elementary_components(self) -> list['Elementary']:
-        """Returns the elements directly, NO decoupling guaranteed (no copy)"""
-        return self._clip.get_elementary_components()
 
     
     def getSerialization(self) -> dict:
