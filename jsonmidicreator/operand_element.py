@@ -2580,7 +2580,7 @@ class Subclip(Composed):
 
     Contrary to the `Unison`, the net length of the of the `Clip` is always made to match the one of the `Subclip`.
 
-    Use the operand `InSubclass` to set the sub Clip directly.
+    Use the operand `InSubclip` to set the sub Clip directly.
 
     Parameters
     ----------
@@ -2789,7 +2789,7 @@ class Unison(Subclip):
     The elements length and the self duration are completely unrelated, that is what makes it different from a `Subclip`, \
         where the length are guaranteed to be matched automatically.
 
-    Use the operand `InSubclass` to set the sub Clip directly.
+    Use the operand `InSubclip` to set the sub Clip directly.
 
     Parameters
     ----------
