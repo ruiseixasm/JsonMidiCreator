@@ -936,6 +936,15 @@ def test_element_unison():
 # test_element_unison()
 
 
+def test_control_change():
+    sample_select = ControlChange("::19:10")
+    # sample_select >> Plot()
+    assert sample_select % Number() == 19
+    assert sample_select % Value() == 10
+
+# test_control_change()
+
+
 def test_element_multi():
     third_degree_1 = Note(Degree(3))
     third_degree_2 = Note(Pitch(3.0))

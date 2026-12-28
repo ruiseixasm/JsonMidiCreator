@@ -4392,8 +4392,8 @@ class ControlChange(Automatable):
         |       | 1         | Channel: int(Channel)                                                             |
         | 1     | 0         | Duration: int(Beats), float(NoteValue), "d" - Dotted, "m" - Measures, "b" - Beats |
         |       | n         | Position: int(Beat), float(Position), "m" - Measure, "b" - Beat                   |
-        | 2     | 0         | Number: int(), float(), str(), "Modulation" to 1                                  |
-        | 3     | 0         | Value: int()                                                                      |
+        | 2     | 0         | Number: int(number), str(name), 1 - "Modulation"                                  |
+        | 3     | 0         | Value: int(value)                                                                 |
         +-------+-----------+-----------------------------------------------------------------------------------+
 
     Parameters
