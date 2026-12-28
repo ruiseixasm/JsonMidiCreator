@@ -222,7 +222,7 @@ class Frame(o.Operand):
     def __lshift__(self, operand: any) -> Self:
         # << applies to the first non Frame operand in the tail
         self_operand: any = self.get_non_frame()
-        if isinstance(self_operand, o.Operand):
+        if operand is not self_operand and isinstance(self_operand, o.Operand) and not isinstance(operand, Frame):
             self_operand << operand
         return self
 

@@ -1612,10 +1612,10 @@ def test_subclip_bug():
 
     single_trigger = Trigger(3, 1/4, "ch_10", Name("Four Sticks")) * 4
     single_trigger << Equal(3)**First()**subclip_trigger
-    single_trigger >> Plot()
+    # single_trigger >> Plot()
     assert single_trigger[0] == OperandType(Subclip)
 
-test_subclip_bug()
+# test_subclip_bug()
 
 
 def test_framed_tuple():
