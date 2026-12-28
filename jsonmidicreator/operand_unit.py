@@ -2286,7 +2286,12 @@ class Number(Midi):
                 match operand._data:
                     case str():                     self._unit = self.nameToNumber(operand._data)
                     case _:                         super().__lshift__(operand)
-            case str():             self._unit = self.nameToNumber(operand)
+            case str():
+                number = o.string_to_number(operand, True)
+                if isinstance(number, int):
+                    self << number
+                else:
+                    self._unit = self.nameToNumber(operand)
             case _:                 super().__lshift__(operand)
         return self
 
