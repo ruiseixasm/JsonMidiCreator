@@ -74,7 +74,7 @@ off_quarters = empty_pattern + AtMeasure(0)**OffBeat()**Trigger(6) << Name("Off 
 # off_quarters >> Plot()
 
 on_quarters = off_quarters - Step(2) << Name("On Quarters")
-on_quarters >> Plot()
+# on_quarters >> Plot()
 
 
 ##### ELEMENTS ######

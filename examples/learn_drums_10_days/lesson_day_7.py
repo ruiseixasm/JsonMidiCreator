@@ -36,3 +36,7 @@ hats_on_and = core.empty_pattern + AtMeasure(0)**OffBeat()**Trigger(6)
 # boots_and_cats // hats_on_and * 8 >> Export("boots_and_caps.json")
 # Import("boots_and_caps.json") >> Play()
 
+
+final_4 = core.boots_and_hats * 4 + core.off_quarters * 2 * (core.on_quarters * 2)
+# final_4 >> Plot()
+
