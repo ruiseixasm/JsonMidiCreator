@@ -67,8 +67,14 @@ boots_and_hats = Clip(digitakt_drum_kit, Name("Boots and Hats"))
 boots_and_hats += (Trigger(1/4) + Trigger(1/4, 2, Beat(1))) / 2 << Steps(1)
 # boots_and_hats >> Plot()
 
+boots_and_hats_variation = boots_and_hats + AtMeasure(0)**WeakBeat()**Trigger() << Name("Boots and Hats Variation")
+# boots_and_hats_variation >> Plot()
 
+off_quarters = empty_pattern + AtMeasure(0)**OffBeat()**Trigger(6) << Name("Off Quarters")
+# off_quarters >> Plot()
 
+on_quarters = off_quarters - Step(2) << Name("On Quarters")
+on_quarters >> Plot()
 
 
 ##### ELEMENTS ######
