@@ -1586,6 +1586,13 @@ def test_framed_element():
     assert all(note % Degree() == 1 for note in eight_notes & Measure(0))
     assert all(note % Degree() == 3 for note in eight_notes & Measure(1))
 
+    note = Note() * 1
+    assert note[0] == OperandType(Note)
+    assert (~note << Trigger())[0] == OperandType(Trigger)
+    assert (~note << Subclip())[0] == OperandType(Subclip)
+    assert (~note << First()**Trigger())[0] == OperandType(Trigger)
+    assert (~note << First()**Subclip())[0] == OperandType(Subclip)
+
 # test_framed_element()
 
 
