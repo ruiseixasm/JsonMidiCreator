@@ -31,7 +31,6 @@ november_rain += core.pre_roll
 # november_rain * 4 >> Plot()
 
 transition_4 = (core.pat_boone_debby_boone * 2 - First(Measure())**Measure(1)) * 2    # Adds transition and sets the first as pre-roll
-main_4 = core.november_rain * 4 + (core.straight_eighths * 4 << AtMeasure(2, 3)**7 << Odd(Measure())**First(Step())**8) << ReplaceBeat(transition_4)
-final_4 = main_4 + transition_4
+final_4 = core.november_rain * 4 + (core.straight_eighths * 4 << AtMeasure(2, 3)**7 << Odd(Measure())**First(Step())**8) << ReplaceBeat(transition_4)
 final_4 >> Plot()
 

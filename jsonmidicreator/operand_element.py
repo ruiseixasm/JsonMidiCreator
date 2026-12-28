@@ -2216,7 +2216,7 @@ class Note(PairedMessage):
         |       | 1         | Channel: int(channel)                                                            |
         | 1     | 0         | Duration: int(steps), float(note_value), "d" Dotted, "m" Measures, "b" Beats     |
         |       | n         | Position: int(step), float(measures), "M" Measure, "B" Beat                      |
-        | 2     | 1         | Pitch: int(octave), float(degree), "A"-"G" Key, "#" Sharp, "b" Flat, "n" Natural |
+        | 2     | 0         | Pitch: int(octave), float(degree), "A"-"G" Key, "#" Sharp, "b" Flat, "n" Natural |
         | 3     | 0         | Velocity: int(velocity)                                                          |
         +-------+-----------+----------------------------------------------------------------------------------+
 
@@ -4082,7 +4082,7 @@ class Chord(KeyScale):
         |       | 3         | Inversion: int(Inversion)                                                         |
         | 1     | 0         | Duration: int(Beats), float(NoteValue), "d" - Dotted, "m" - Measures, "b" - Beats |
         |       | n         | Position: int(Beat), float(Position), "m" - Measure, "b" - Beat                   |
-        | 2     | 1         | Pitch: int(Octave), float(Degree), "A" to "G" - Key, "#" - Sharp, "b" - Flat      |
+        | 2     | 0         | Pitch: int(Octave), float(Degree), "A" to "G" - Key, "#" - Sharp, "b" - Flat      |
         | 3     | 0         | Velocity: int(Velocity)                                                           |
         +-------+-----------+-----------------------------------------------------------------------------------+
 
@@ -4355,6 +4355,8 @@ class SingleMessage(ChannelElement):
 def clamp_value_128(value: int) -> int:
     return max(0, min(127, value))
 
+
+
 class Automatable(SingleMessage):
     """`Element -> Elementary -> DeviceElement -> ChannelElement -> SingleMessage -> Automatable`
 
@@ -4375,10 +4377,24 @@ class Automatable(SingleMessage):
         return Fraction()
 
 
+
 class ControlChange(Automatable):
     """`Element -> Elementary -> DeviceElement -> ChannelElement -> SingleMessage -> Automatable -> ControlChange`
 
     A `ControlChange` is an element that represents the CC midi messages of a Device.
+
+    The applicable fields(:) for each token(,) in a `Line`, like in `"c:3b:F, c_-_4_1:3b"`:
+
+        +-------+-----------+-----------------------------------------------------------------------------------+
+        | Field | Parameter | Parameter Values                                                                  |
+        +-------+-----------+-----------------------------------------------------------------------------------+
+        | 0     | 0         | Tag: "cc"                                                                         |
+        |       | 1         | Channel: int(Channel)                                                             |
+        | 1     | 0         | Duration: int(Beats), float(NoteValue), "d" - Dotted, "m" - Measures, "b" - Beats |
+        |       | n         | Position: int(Beat), float(Position), "m" - Measure, "b" - Beat                   |
+        | 2     | 0         | Number: int(), float(), str(), "Modulation" to 1                                  |
+        | 3     | 0         | Value: int()                                                                      |
+        +-------+-----------+-----------------------------------------------------------------------------------+
 
     Parameters
     ----------
@@ -4398,10 +4414,12 @@ class ControlChange(Automatable):
         for single_parameter in parameters: # Faster than passing a tuple
             self << single_parameter
 
+
     def set_from_value(self, value: int | float | Fraction) -> Self:
         if isinstance(value, (int, float, Fraction)):
             self._value = round(value)
         return self
+
 
     def get_value(self) -> Fraction:
         return Fraction(self._value)
