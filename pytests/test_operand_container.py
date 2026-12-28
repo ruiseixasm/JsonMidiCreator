@@ -1608,6 +1608,8 @@ def test_framed_element():
 
 def test_subclip_bug():
 
+    # Caused by restart on `Operand` and `__lshift__` of `Frame`
+
     subclip_trigger = Subclip(Steps(1), "cc_3:_-1:19:10, t_1:_0:3", Name("High Tom"))
 
     single_trigger = Trigger(3, 1/4, "ch_10", Name("Four Sticks")) * 4
