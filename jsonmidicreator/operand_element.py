@@ -4441,34 +4441,18 @@ class ControlChange(Automatable):
     def _set_element_from_token(self, token: str, previous_element: Union['Element', None] = None) -> bool:
         if not super()._set_element_from_token(token, previous_element):
             return False
-        token = od.DSL.normalize(token)
         token_operand = od.Token(token)
-        # Set Value and Number for the controller
-        field_2: str = token_operand.get_field(2)
-        if field_2 is not None and field_2 != "":
-            field_parameters: list[str] = field_2.split("_")
-            if len(field_parameters) > 0:
-                parameter = field_parameters[0]
-                number = o.string_to_number(parameter)
-                if isinstance(number, (int, float, Fraction)):
-                    self.set_from_value(number)
+        token_operand.remove_field(1).remove_field(0)
+        token_fields = token_operand.get_fields()
+        if token_fields:
+            if token_fields[0] != "":
+                self << ou.Number(token_fields[0])
+            if len(token_fields) > 1 and token_fields[1] != "":
+                self << ou.Value(token_fields[1])
             else:
-                return True
-            if len(field_parameters) > 1:
-                parameter = field_parameters[1]
-                if parameter is not None:
-                    number = o.string_to_number(parameter)
-                    match number:
-                        case int() | float() | Fraction():
-                            self << ou.Number(number)
-                        case _:
-                            # Set Controller
-                            if parameter in ControlChange._controller_number:
-                                controller_id: int = ControlChange._controller_number[parameter]
-                                midi_number: int = ou.Number._controllers[controller_id]["midi_number"]
-                                default_value: int = ou.Number._controllers[controller_id]["default_value"]
-                                self << ou.Number(midi_number)
-                                self._value = default_value
+                controller_number = self._number
+                default_value = ou.Number._controllers[controller_number]["default_value"]
+                self._value = default_value
         return True
 
 
