@@ -2155,7 +2155,9 @@ class Clip(Composition):  # Just a container of Elements
                         self.extend(framed_clip._items)._set_owner_clip()
                     case oe.Element():
                         for single_framed in framed_elements:
-                            self._replace(single_framed, non_input_filter_operand.copy()._set_owner_clip(self) << single_framed)
+                            replacing_element = non_input_filter_operand.copy()._set_owner_clip(self)
+                            replacing_element << single_framed
+                            self._replace(single_framed, replacing_element)
                     case list():
                         if non_input_filter_operand == [] or all(isinstance(item, oe.Element) for item in non_input_filter_operand):
                             # Replace framed elements with the new ones
