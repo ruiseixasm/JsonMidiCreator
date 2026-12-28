@@ -258,11 +258,7 @@ class Element(o.Operand):
                         position << step
                     else:
                         # For BOTH, Position and Duration where Position and Duration have different time units!
-                        match parameter_number:
-                            case int():
-                                duration << (position << ra.Step(parameter_number))
-                            case float():
-                                duration << (position << ra.NoteValue(parameter_number))
+                        duration << (position << parameter_number)
                     if 'd' in parameter:
                         duration._rational = duration._rational * 3 / 2
 
