@@ -906,6 +906,12 @@ def test_sub_clip():
     # subclip >> Plot()
     assert subclip % Duration() == 1/1
 
+    trigger_ht = Subclip(Steps(1), "cc:_-1:19:10, t:_0:3", Name("High Tom"), "ch_10")
+    subclip_clip = trigger_ht % Clip()
+    # subclip_clip >> Plot()
+    assert subclip_clip % int() == 2
+    assert subclip_clip[0] % Position() % Steps() == -1
+
 # test_sub_clip()
 
 

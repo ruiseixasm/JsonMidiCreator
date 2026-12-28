@@ -303,6 +303,15 @@ def test_add_beats():
 # test_add_beats()
 
 
+def test_set_step():
+    position = Position()
+    assert position << 0 == 0/1
+    position << 1/32
+    assert position << 0 == 1/32
+
+# test_set_step()
+
+
 def test_add_steps():
 
     position = Position()
@@ -315,6 +324,7 @@ def test_add_steps():
 
     position += Steps(-4 * 4)
     assert position == Position(0.5)
+
 
 def test_add_note_value():
 

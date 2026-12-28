@@ -225,53 +225,52 @@ class Element(o.Operand):
                 self._position_beats = measure_beats + step_beats
             elif '|' in field_1 and isinstance(previous_element, Element):    # Stemmed Element
                 self._position_beats = previous_element._position_beats
-            if field_1[0] == "_":
-                field_1 = "0" + field_1 # Durations of zero aren't set (safe)
             locus_parameters: list[str] = field_1.split("_")
             for nth, parameter in enumerate(locus_parameters):
                 parameter_number = o.string_to_number(parameter)
-                duration: ra.Duration = self % ra.Duration()
-                position: ra.Position = self % ra.Position()
+                if parameter_number is not None:
+                    duration: ra.Duration = self % ra.Duration()
+                    position: ra.Position = self % ra.Position()
 
-                if 'm' in parameter:
-                    measures = ra.Measures(parameter_number)
-                    duration << measures
-                    position << measures
-                elif 'M' in parameter:
-                    measure = ra.Measure(parameter_number)
-                    duration << measure
-                    position << measure
-                elif 'b' in parameter:
-                    beats = ra.Beats(parameter_number)
-                    duration << beats
-                    position << beats
-                elif 'B' in parameter:
-                    beat = ra.Beat(parameter_number)
-                    duration << beat
-                    position << beat
-                elif 's' in parameter:
-                    steps = ra.Steps(parameter_number)
-                    duration << steps
-                    position << steps
-                elif 'S' in parameter:
-                    step = ra.Step(parameter_number)
-                    duration << step
-                    position << step
-                else:
-                    # For BOTH, Position and Duration where Position and Duration have different time units!
-                    match parameter_number:
-                        case int():
-                            duration << (position << ra.Steps(parameter_number))
-                        case float():
-                            duration << (position << ra.NoteValue(parameter_number))
-                if 'd' in parameter:
-                    duration._rational = duration._rational * 3 / 2
+                    if 'm' in parameter:
+                        measures = ra.Measures(parameter_number)
+                        duration << measures
+                        position << measures
+                    elif 'M' in parameter:
+                        measure = ra.Measure(parameter_number)
+                        duration << measure
+                        position << measure
+                    elif 'b' in parameter:
+                        beats = ra.Beats(parameter_number)
+                        duration << beats
+                        position << beats
+                    elif 'B' in parameter:
+                        beat = ra.Beat(parameter_number)
+                        duration << beat
+                        position << beat
+                    elif 's' in parameter:
+                        steps = ra.Steps(parameter_number)
+                        duration << steps
+                        position << steps
+                    elif 'S' in parameter:
+                        step = ra.Step(parameter_number)
+                        duration << step
+                        position << step
+                    else:
+                        # For BOTH, Position and Duration where Position and Duration have different time units!
+                        match parameter_number:
+                            case int():
+                                duration << (position << ra.Step(parameter_number))
+                            case float():
+                                duration << (position << ra.NoteValue(parameter_number))
+                    if 'd' in parameter:
+                        duration._rational = duration._rational * 3 / 2
 
-                match nth:
-                    case 0: # Sets the Duration
-                        self << duration
-                    case _: # Sets the Position
-                        self << position
+                    match nth:
+                        case 0: # Sets the Duration
+                            self << duration
+                        case _: # Sets the Position
+                            self << position
             # Tied element
             if 't' in field_1:
                 if isinstance(previous_element, Element):

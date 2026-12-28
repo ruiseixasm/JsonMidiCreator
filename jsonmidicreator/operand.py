@@ -806,17 +806,17 @@ def string_or_number(string: str) -> int | float | str:
 
 
 def string_to_number(string: str, as_is: bool = False) -> int | float | None:
-    # Keep only digits, periods, and forward slashes
+    # Keep only digits, minus signs, periods, and forward slashes
     cleaned_string = string
     if not as_is:
-        cleaned_string = re.sub(r"[^\d./]", "", string)
+        cleaned_string = re.sub(r"[^\d./-]", "", string)
     try:
         return int(cleaned_string)
     except ValueError:
         try:    # float is tokened as a fraction '1/8'
             rational = Fraction(cleaned_string)
             return float(rational)
-        except ValueError:
+        except (ValueError, ZeroDivisionError):
             return None
 
 
