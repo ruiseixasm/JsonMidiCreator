@@ -23,6 +23,10 @@ digitakt_drum_kit: dict[str, int] = {
     "CYMBAL":       7
 }
 
+####### CLIPS #######
+
+empty_pattern = Clip(digitakt_drum_kit)
+
 pre_roll = Clip(digitakt_drum_kit, Name("Core Pre-Roll"))
 pre_roll += Trigger(5, Beats(1/2)) * 4 - Beat(2) << Steps(1) << Even()**"v_50"
 # pre_roll >> Plot()
@@ -52,14 +56,22 @@ every_breath_you_take = Clip(digitakt_drum_kit, Name("Every Breath You Take"))
 every_breath_you_take += money_beat + Trigger("p_6")
 # every_breath_you_take >> Plot()
 
-cymbal_hihat_transition_2 = Clip(digitakt_drum_kit, Name("Cymbal HiHat Transition 2"))
-cymbal_hihat_transition_2 += Trigger(1/8) * 8 * 2 << AtMeasure(0)**6 << AtMeasure(1)**7 << AtStep(0)**8 << 1/16
+cymbal_hihat_transition_2 = Clip(digitakt_drum_kit, Name("Cymbal HiHat Transition"))
+cymbal_hihat_transition_2 += Trigger(1/8, 6) * 8 * 2 << AtMeasure(1)**7 << AtStep(0)**8 << 1/16
 # cymbal_hihat_transition_2 >> Plot()
 
 november_rain = every_breath_you_take + Trigger("p_3.5b") << Name("November Rain")
 # november_rain >> Plot()
 
-# Elements
+boots_and_hats = Clip(digitakt_drum_kit, Name("Boots and Hats"))
+boots_and_hats += (Trigger(1/4) + Trigger(1/4, 2, Beat(1))) / 2 << Steps(1)
+# boots_and_hats >> Plot()
+
+
+
+
+
+##### ELEMENTS ######
 trigger_digitakt_ht = Subclip(Steps(1), "cc_3:_-1:19:10, t_1:_0:3", Name("High Tom"))
 trigger_digitakt_mt = Subclip(Steps(1), "cc_3:_-1:19:12, t_1:_0:3", Name("Middle Tom"))
 

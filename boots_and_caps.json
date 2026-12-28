@@ -1,0 +1,1440 @@
+{
+    "filetype": "Json Midi Player",
+    "url": "https://github.com/ruiseixasm/JsonMidiPlayer",
+    "clocking": {
+        "length_beats": [
+            32,
+            1
+        ],
+        "clocked_devices": [
+            "Digitakt"
+        ],
+        "transport_devices": [],
+        "mmc_devices": [],
+        "mtc_devices": [],
+        "tempos": [
+            {
+                "bpm_10": 800,
+                "position_beats": [
+                    0,
+                    1
+                ]
+            }
+        ]
+    },
+    "playlist": [
+        {
+            "devices": [
+                "Digitakt"
+            ]
+        },
+        {
+            "position_beats": [
+                0,
+                1
+            ],
+            "midi_message": {
+                "status_byte": 144,
+                "data_byte_1": 0,
+                "data_byte_2": 100
+            }
+        },
+        {
+            "position_beats": [
+                1,
+                4
+            ],
+            "midi_message": {
+                "status_byte": 128,
+                "data_byte_1": 0,
+                "data_byte_2": 0
+            }
+        },
+        {
+            "position_beats": [
+                1,
+                2
+            ],
+            "midi_message": {
+                "status_byte": 144,
+                "data_byte_1": 5,
+                "data_byte_2": 100
+            }
+        },
+        {
+            "position_beats": [
+                3,
+                4
+            ],
+            "midi_message": {
+                "status_byte": 128,
+                "data_byte_1": 5,
+                "data_byte_2": 0
+            }
+        },
+        {
+            "position_beats": [
+                1,
+                1
+            ],
+            "midi_message": {
+                "status_byte": 144,
+                "data_byte_1": 1,
+                "data_byte_2": 100
+            }
+        },
+        {
+            "position_beats": [
+                5,
+                4
+            ],
+            "midi_message": {
+                "status_byte": 128,
+                "data_byte_1": 1,
+                "data_byte_2": 0
+            }
+        },
+        {
+            "position_beats": [
+                3,
+                2
+            ],
+            "midi_message": {
+                "status_byte": 144,
+                "data_byte_1": 5,
+                "data_byte_2": 100
+            }
+        },
+        {
+            "position_beats": [
+                7,
+                4
+            ],
+            "midi_message": {
+                "status_byte": 128,
+                "data_byte_1": 5,
+                "data_byte_2": 0
+            }
+        },
+        {
+            "position_beats": [
+                2,
+                1
+            ],
+            "midi_message": {
+                "status_byte": 144,
+                "data_byte_1": 0,
+                "data_byte_2": 100
+            }
+        },
+        {
+            "position_beats": [
+                9,
+                4
+            ],
+            "midi_message": {
+                "status_byte": 128,
+                "data_byte_1": 0,
+                "data_byte_2": 0
+            }
+        },
+        {
+            "position_beats": [
+                5,
+                2
+            ],
+            "midi_message": {
+                "status_byte": 144,
+                "data_byte_1": 5,
+                "data_byte_2": 100
+            }
+        },
+        {
+            "position_beats": [
+                11,
+                4
+            ],
+            "midi_message": {
+                "status_byte": 128,
+                "data_byte_1": 5,
+                "data_byte_2": 0
+            }
+        },
+        {
+            "position_beats": [
+                3,
+                1
+            ],
+            "midi_message": {
+                "status_byte": 144,
+                "data_byte_1": 1,
+                "data_byte_2": 100
+            }
+        },
+        {
+            "position_beats": [
+                13,
+                4
+            ],
+            "midi_message": {
+                "status_byte": 128,
+                "data_byte_1": 1,
+                "data_byte_2": 0
+            }
+        },
+        {
+            "position_beats": [
+                7,
+                2
+            ],
+            "midi_message": {
+                "status_byte": 144,
+                "data_byte_1": 5,
+                "data_byte_2": 100
+            }
+        },
+        {
+            "position_beats": [
+                15,
+                4
+            ],
+            "midi_message": {
+                "status_byte": 128,
+                "data_byte_1": 5,
+                "data_byte_2": 0
+            }
+        },
+        {
+            "position_beats": [
+                4,
+                1
+            ],
+            "midi_message": {
+                "status_byte": 144,
+                "data_byte_1": 0,
+                "data_byte_2": 100
+            }
+        },
+        {
+            "position_beats": [
+                17,
+                4
+            ],
+            "midi_message": {
+                "status_byte": 128,
+                "data_byte_1": 0,
+                "data_byte_2": 0
+            }
+        },
+        {
+            "position_beats": [
+                9,
+                2
+            ],
+            "midi_message": {
+                "status_byte": 144,
+                "data_byte_1": 5,
+                "data_byte_2": 100
+            }
+        },
+        {
+            "position_beats": [
+                19,
+                4
+            ],
+            "midi_message": {
+                "status_byte": 128,
+                "data_byte_1": 5,
+                "data_byte_2": 0
+            }
+        },
+        {
+            "position_beats": [
+                5,
+                1
+            ],
+            "midi_message": {
+                "status_byte": 144,
+                "data_byte_1": 1,
+                "data_byte_2": 100
+            }
+        },
+        {
+            "position_beats": [
+                21,
+                4
+            ],
+            "midi_message": {
+                "status_byte": 128,
+                "data_byte_1": 1,
+                "data_byte_2": 0
+            }
+        },
+        {
+            "position_beats": [
+                11,
+                2
+            ],
+            "midi_message": {
+                "status_byte": 144,
+                "data_byte_1": 5,
+                "data_byte_2": 100
+            }
+        },
+        {
+            "position_beats": [
+                23,
+                4
+            ],
+            "midi_message": {
+                "status_byte": 128,
+                "data_byte_1": 5,
+                "data_byte_2": 0
+            }
+        },
+        {
+            "position_beats": [
+                6,
+                1
+            ],
+            "midi_message": {
+                "status_byte": 144,
+                "data_byte_1": 0,
+                "data_byte_2": 100
+            }
+        },
+        {
+            "position_beats": [
+                25,
+                4
+            ],
+            "midi_message": {
+                "status_byte": 128,
+                "data_byte_1": 0,
+                "data_byte_2": 0
+            }
+        },
+        {
+            "position_beats": [
+                13,
+                2
+            ],
+            "midi_message": {
+                "status_byte": 144,
+                "data_byte_1": 5,
+                "data_byte_2": 100
+            }
+        },
+        {
+            "position_beats": [
+                27,
+                4
+            ],
+            "midi_message": {
+                "status_byte": 128,
+                "data_byte_1": 5,
+                "data_byte_2": 0
+            }
+        },
+        {
+            "position_beats": [
+                7,
+                1
+            ],
+            "midi_message": {
+                "status_byte": 144,
+                "data_byte_1": 1,
+                "data_byte_2": 100
+            }
+        },
+        {
+            "position_beats": [
+                29,
+                4
+            ],
+            "midi_message": {
+                "status_byte": 128,
+                "data_byte_1": 1,
+                "data_byte_2": 0
+            }
+        },
+        {
+            "position_beats": [
+                15,
+                2
+            ],
+            "midi_message": {
+                "status_byte": 144,
+                "data_byte_1": 5,
+                "data_byte_2": 100
+            }
+        },
+        {
+            "position_beats": [
+                31,
+                4
+            ],
+            "midi_message": {
+                "status_byte": 128,
+                "data_byte_1": 5,
+                "data_byte_2": 0
+            }
+        },
+        {
+            "position_beats": [
+                8,
+                1
+            ],
+            "midi_message": {
+                "status_byte": 144,
+                "data_byte_1": 0,
+                "data_byte_2": 100
+            }
+        },
+        {
+            "position_beats": [
+                33,
+                4
+            ],
+            "midi_message": {
+                "status_byte": 128,
+                "data_byte_1": 0,
+                "data_byte_2": 0
+            }
+        },
+        {
+            "position_beats": [
+                17,
+                2
+            ],
+            "midi_message": {
+                "status_byte": 144,
+                "data_byte_1": 5,
+                "data_byte_2": 100
+            }
+        },
+        {
+            "position_beats": [
+                35,
+                4
+            ],
+            "midi_message": {
+                "status_byte": 128,
+                "data_byte_1": 5,
+                "data_byte_2": 0
+            }
+        },
+        {
+            "position_beats": [
+                9,
+                1
+            ],
+            "midi_message": {
+                "status_byte": 144,
+                "data_byte_1": 1,
+                "data_byte_2": 100
+            }
+        },
+        {
+            "position_beats": [
+                37,
+                4
+            ],
+            "midi_message": {
+                "status_byte": 128,
+                "data_byte_1": 1,
+                "data_byte_2": 0
+            }
+        },
+        {
+            "position_beats": [
+                19,
+                2
+            ],
+            "midi_message": {
+                "status_byte": 144,
+                "data_byte_1": 5,
+                "data_byte_2": 100
+            }
+        },
+        {
+            "position_beats": [
+                39,
+                4
+            ],
+            "midi_message": {
+                "status_byte": 128,
+                "data_byte_1": 5,
+                "data_byte_2": 0
+            }
+        },
+        {
+            "position_beats": [
+                10,
+                1
+            ],
+            "midi_message": {
+                "status_byte": 144,
+                "data_byte_1": 0,
+                "data_byte_2": 100
+            }
+        },
+        {
+            "position_beats": [
+                41,
+                4
+            ],
+            "midi_message": {
+                "status_byte": 128,
+                "data_byte_1": 0,
+                "data_byte_2": 0
+            }
+        },
+        {
+            "position_beats": [
+                21,
+                2
+            ],
+            "midi_message": {
+                "status_byte": 144,
+                "data_byte_1": 5,
+                "data_byte_2": 100
+            }
+        },
+        {
+            "position_beats": [
+                43,
+                4
+            ],
+            "midi_message": {
+                "status_byte": 128,
+                "data_byte_1": 5,
+                "data_byte_2": 0
+            }
+        },
+        {
+            "position_beats": [
+                11,
+                1
+            ],
+            "midi_message": {
+                "status_byte": 144,
+                "data_byte_1": 1,
+                "data_byte_2": 100
+            }
+        },
+        {
+            "position_beats": [
+                45,
+                4
+            ],
+            "midi_message": {
+                "status_byte": 128,
+                "data_byte_1": 1,
+                "data_byte_2": 0
+            }
+        },
+        {
+            "position_beats": [
+                23,
+                2
+            ],
+            "midi_message": {
+                "status_byte": 144,
+                "data_byte_1": 5,
+                "data_byte_2": 100
+            }
+        },
+        {
+            "position_beats": [
+                47,
+                4
+            ],
+            "midi_message": {
+                "status_byte": 128,
+                "data_byte_1": 5,
+                "data_byte_2": 0
+            }
+        },
+        {
+            "position_beats": [
+                12,
+                1
+            ],
+            "midi_message": {
+                "status_byte": 144,
+                "data_byte_1": 0,
+                "data_byte_2": 100
+            }
+        },
+        {
+            "position_beats": [
+                49,
+                4
+            ],
+            "midi_message": {
+                "status_byte": 128,
+                "data_byte_1": 0,
+                "data_byte_2": 0
+            }
+        },
+        {
+            "position_beats": [
+                25,
+                2
+            ],
+            "midi_message": {
+                "status_byte": 144,
+                "data_byte_1": 5,
+                "data_byte_2": 100
+            }
+        },
+        {
+            "position_beats": [
+                51,
+                4
+            ],
+            "midi_message": {
+                "status_byte": 128,
+                "data_byte_1": 5,
+                "data_byte_2": 0
+            }
+        },
+        {
+            "position_beats": [
+                13,
+                1
+            ],
+            "midi_message": {
+                "status_byte": 144,
+                "data_byte_1": 1,
+                "data_byte_2": 100
+            }
+        },
+        {
+            "position_beats": [
+                53,
+                4
+            ],
+            "midi_message": {
+                "status_byte": 128,
+                "data_byte_1": 1,
+                "data_byte_2": 0
+            }
+        },
+        {
+            "position_beats": [
+                27,
+                2
+            ],
+            "midi_message": {
+                "status_byte": 144,
+                "data_byte_1": 5,
+                "data_byte_2": 100
+            }
+        },
+        {
+            "position_beats": [
+                55,
+                4
+            ],
+            "midi_message": {
+                "status_byte": 128,
+                "data_byte_1": 5,
+                "data_byte_2": 0
+            }
+        },
+        {
+            "position_beats": [
+                14,
+                1
+            ],
+            "midi_message": {
+                "status_byte": 144,
+                "data_byte_1": 0,
+                "data_byte_2": 100
+            }
+        },
+        {
+            "position_beats": [
+                57,
+                4
+            ],
+            "midi_message": {
+                "status_byte": 128,
+                "data_byte_1": 0,
+                "data_byte_2": 0
+            }
+        },
+        {
+            "position_beats": [
+                29,
+                2
+            ],
+            "midi_message": {
+                "status_byte": 144,
+                "data_byte_1": 5,
+                "data_byte_2": 100
+            }
+        },
+        {
+            "position_beats": [
+                59,
+                4
+            ],
+            "midi_message": {
+                "status_byte": 128,
+                "data_byte_1": 5,
+                "data_byte_2": 0
+            }
+        },
+        {
+            "position_beats": [
+                15,
+                1
+            ],
+            "midi_message": {
+                "status_byte": 144,
+                "data_byte_1": 1,
+                "data_byte_2": 100
+            }
+        },
+        {
+            "position_beats": [
+                61,
+                4
+            ],
+            "midi_message": {
+                "status_byte": 128,
+                "data_byte_1": 1,
+                "data_byte_2": 0
+            }
+        },
+        {
+            "position_beats": [
+                31,
+                2
+            ],
+            "midi_message": {
+                "status_byte": 144,
+                "data_byte_1": 5,
+                "data_byte_2": 100
+            }
+        },
+        {
+            "position_beats": [
+                63,
+                4
+            ],
+            "midi_message": {
+                "status_byte": 128,
+                "data_byte_1": 5,
+                "data_byte_2": 0
+            }
+        },
+        {
+            "position_beats": [
+                16,
+                1
+            ],
+            "midi_message": {
+                "status_byte": 144,
+                "data_byte_1": 0,
+                "data_byte_2": 100
+            }
+        },
+        {
+            "position_beats": [
+                65,
+                4
+            ],
+            "midi_message": {
+                "status_byte": 128,
+                "data_byte_1": 0,
+                "data_byte_2": 0
+            }
+        },
+        {
+            "position_beats": [
+                33,
+                2
+            ],
+            "midi_message": {
+                "status_byte": 144,
+                "data_byte_1": 5,
+                "data_byte_2": 100
+            }
+        },
+        {
+            "position_beats": [
+                67,
+                4
+            ],
+            "midi_message": {
+                "status_byte": 128,
+                "data_byte_1": 5,
+                "data_byte_2": 0
+            }
+        },
+        {
+            "position_beats": [
+                17,
+                1
+            ],
+            "midi_message": {
+                "status_byte": 144,
+                "data_byte_1": 1,
+                "data_byte_2": 100
+            }
+        },
+        {
+            "position_beats": [
+                69,
+                4
+            ],
+            "midi_message": {
+                "status_byte": 128,
+                "data_byte_1": 1,
+                "data_byte_2": 0
+            }
+        },
+        {
+            "position_beats": [
+                35,
+                2
+            ],
+            "midi_message": {
+                "status_byte": 144,
+                "data_byte_1": 5,
+                "data_byte_2": 100
+            }
+        },
+        {
+            "position_beats": [
+                71,
+                4
+            ],
+            "midi_message": {
+                "status_byte": 128,
+                "data_byte_1": 5,
+                "data_byte_2": 0
+            }
+        },
+        {
+            "position_beats": [
+                18,
+                1
+            ],
+            "midi_message": {
+                "status_byte": 144,
+                "data_byte_1": 0,
+                "data_byte_2": 100
+            }
+        },
+        {
+            "position_beats": [
+                73,
+                4
+            ],
+            "midi_message": {
+                "status_byte": 128,
+                "data_byte_1": 0,
+                "data_byte_2": 0
+            }
+        },
+        {
+            "position_beats": [
+                37,
+                2
+            ],
+            "midi_message": {
+                "status_byte": 144,
+                "data_byte_1": 5,
+                "data_byte_2": 100
+            }
+        },
+        {
+            "position_beats": [
+                75,
+                4
+            ],
+            "midi_message": {
+                "status_byte": 128,
+                "data_byte_1": 5,
+                "data_byte_2": 0
+            }
+        },
+        {
+            "position_beats": [
+                19,
+                1
+            ],
+            "midi_message": {
+                "status_byte": 144,
+                "data_byte_1": 1,
+                "data_byte_2": 100
+            }
+        },
+        {
+            "position_beats": [
+                77,
+                4
+            ],
+            "midi_message": {
+                "status_byte": 128,
+                "data_byte_1": 1,
+                "data_byte_2": 0
+            }
+        },
+        {
+            "position_beats": [
+                39,
+                2
+            ],
+            "midi_message": {
+                "status_byte": 144,
+                "data_byte_1": 5,
+                "data_byte_2": 100
+            }
+        },
+        {
+            "position_beats": [
+                79,
+                4
+            ],
+            "midi_message": {
+                "status_byte": 128,
+                "data_byte_1": 5,
+                "data_byte_2": 0
+            }
+        },
+        {
+            "position_beats": [
+                20,
+                1
+            ],
+            "midi_message": {
+                "status_byte": 144,
+                "data_byte_1": 0,
+                "data_byte_2": 100
+            }
+        },
+        {
+            "position_beats": [
+                81,
+                4
+            ],
+            "midi_message": {
+                "status_byte": 128,
+                "data_byte_1": 0,
+                "data_byte_2": 0
+            }
+        },
+        {
+            "position_beats": [
+                41,
+                2
+            ],
+            "midi_message": {
+                "status_byte": 144,
+                "data_byte_1": 5,
+                "data_byte_2": 100
+            }
+        },
+        {
+            "position_beats": [
+                83,
+                4
+            ],
+            "midi_message": {
+                "status_byte": 128,
+                "data_byte_1": 5,
+                "data_byte_2": 0
+            }
+        },
+        {
+            "position_beats": [
+                21,
+                1
+            ],
+            "midi_message": {
+                "status_byte": 144,
+                "data_byte_1": 1,
+                "data_byte_2": 100
+            }
+        },
+        {
+            "position_beats": [
+                85,
+                4
+            ],
+            "midi_message": {
+                "status_byte": 128,
+                "data_byte_1": 1,
+                "data_byte_2": 0
+            }
+        },
+        {
+            "position_beats": [
+                43,
+                2
+            ],
+            "midi_message": {
+                "status_byte": 144,
+                "data_byte_1": 5,
+                "data_byte_2": 100
+            }
+        },
+        {
+            "position_beats": [
+                87,
+                4
+            ],
+            "midi_message": {
+                "status_byte": 128,
+                "data_byte_1": 5,
+                "data_byte_2": 0
+            }
+        },
+        {
+            "position_beats": [
+                22,
+                1
+            ],
+            "midi_message": {
+                "status_byte": 144,
+                "data_byte_1": 0,
+                "data_byte_2": 100
+            }
+        },
+        {
+            "position_beats": [
+                89,
+                4
+            ],
+            "midi_message": {
+                "status_byte": 128,
+                "data_byte_1": 0,
+                "data_byte_2": 0
+            }
+        },
+        {
+            "position_beats": [
+                45,
+                2
+            ],
+            "midi_message": {
+                "status_byte": 144,
+                "data_byte_1": 5,
+                "data_byte_2": 100
+            }
+        },
+        {
+            "position_beats": [
+                91,
+                4
+            ],
+            "midi_message": {
+                "status_byte": 128,
+                "data_byte_1": 5,
+                "data_byte_2": 0
+            }
+        },
+        {
+            "position_beats": [
+                23,
+                1
+            ],
+            "midi_message": {
+                "status_byte": 144,
+                "data_byte_1": 1,
+                "data_byte_2": 100
+            }
+        },
+        {
+            "position_beats": [
+                93,
+                4
+            ],
+            "midi_message": {
+                "status_byte": 128,
+                "data_byte_1": 1,
+                "data_byte_2": 0
+            }
+        },
+        {
+            "position_beats": [
+                47,
+                2
+            ],
+            "midi_message": {
+                "status_byte": 144,
+                "data_byte_1": 5,
+                "data_byte_2": 100
+            }
+        },
+        {
+            "position_beats": [
+                95,
+                4
+            ],
+            "midi_message": {
+                "status_byte": 128,
+                "data_byte_1": 5,
+                "data_byte_2": 0
+            }
+        },
+        {
+            "position_beats": [
+                24,
+                1
+            ],
+            "midi_message": {
+                "status_byte": 144,
+                "data_byte_1": 0,
+                "data_byte_2": 100
+            }
+        },
+        {
+            "position_beats": [
+                97,
+                4
+            ],
+            "midi_message": {
+                "status_byte": 128,
+                "data_byte_1": 0,
+                "data_byte_2": 0
+            }
+        },
+        {
+            "position_beats": [
+                49,
+                2
+            ],
+            "midi_message": {
+                "status_byte": 144,
+                "data_byte_1": 5,
+                "data_byte_2": 100
+            }
+        },
+        {
+            "position_beats": [
+                99,
+                4
+            ],
+            "midi_message": {
+                "status_byte": 128,
+                "data_byte_1": 5,
+                "data_byte_2": 0
+            }
+        },
+        {
+            "position_beats": [
+                25,
+                1
+            ],
+            "midi_message": {
+                "status_byte": 144,
+                "data_byte_1": 1,
+                "data_byte_2": 100
+            }
+        },
+        {
+            "position_beats": [
+                101,
+                4
+            ],
+            "midi_message": {
+                "status_byte": 128,
+                "data_byte_1": 1,
+                "data_byte_2": 0
+            }
+        },
+        {
+            "position_beats": [
+                51,
+                2
+            ],
+            "midi_message": {
+                "status_byte": 144,
+                "data_byte_1": 5,
+                "data_byte_2": 100
+            }
+        },
+        {
+            "position_beats": [
+                103,
+                4
+            ],
+            "midi_message": {
+                "status_byte": 128,
+                "data_byte_1": 5,
+                "data_byte_2": 0
+            }
+        },
+        {
+            "position_beats": [
+                26,
+                1
+            ],
+            "midi_message": {
+                "status_byte": 144,
+                "data_byte_1": 0,
+                "data_byte_2": 100
+            }
+        },
+        {
+            "position_beats": [
+                105,
+                4
+            ],
+            "midi_message": {
+                "status_byte": 128,
+                "data_byte_1": 0,
+                "data_byte_2": 0
+            }
+        },
+        {
+            "position_beats": [
+                53,
+                2
+            ],
+            "midi_message": {
+                "status_byte": 144,
+                "data_byte_1": 5,
+                "data_byte_2": 100
+            }
+        },
+        {
+            "position_beats": [
+                107,
+                4
+            ],
+            "midi_message": {
+                "status_byte": 128,
+                "data_byte_1": 5,
+                "data_byte_2": 0
+            }
+        },
+        {
+            "position_beats": [
+                27,
+                1
+            ],
+            "midi_message": {
+                "status_byte": 144,
+                "data_byte_1": 1,
+                "data_byte_2": 100
+            }
+        },
+        {
+            "position_beats": [
+                109,
+                4
+            ],
+            "midi_message": {
+                "status_byte": 128,
+                "data_byte_1": 1,
+                "data_byte_2": 0
+            }
+        },
+        {
+            "position_beats": [
+                55,
+                2
+            ],
+            "midi_message": {
+                "status_byte": 144,
+                "data_byte_1": 5,
+                "data_byte_2": 100
+            }
+        },
+        {
+            "position_beats": [
+                111,
+                4
+            ],
+            "midi_message": {
+                "status_byte": 128,
+                "data_byte_1": 5,
+                "data_byte_2": 0
+            }
+        },
+        {
+            "position_beats": [
+                28,
+                1
+            ],
+            "midi_message": {
+                "status_byte": 144,
+                "data_byte_1": 0,
+                "data_byte_2": 100
+            }
+        },
+        {
+            "position_beats": [
+                113,
+                4
+            ],
+            "midi_message": {
+                "status_byte": 128,
+                "data_byte_1": 0,
+                "data_byte_2": 0
+            }
+        },
+        {
+            "position_beats": [
+                57,
+                2
+            ],
+            "midi_message": {
+                "status_byte": 144,
+                "data_byte_1": 5,
+                "data_byte_2": 100
+            }
+        },
+        {
+            "position_beats": [
+                115,
+                4
+            ],
+            "midi_message": {
+                "status_byte": 128,
+                "data_byte_1": 5,
+                "data_byte_2": 0
+            }
+        },
+        {
+            "position_beats": [
+                29,
+                1
+            ],
+            "midi_message": {
+                "status_byte": 144,
+                "data_byte_1": 1,
+                "data_byte_2": 100
+            }
+        },
+        {
+            "position_beats": [
+                117,
+                4
+            ],
+            "midi_message": {
+                "status_byte": 128,
+                "data_byte_1": 1,
+                "data_byte_2": 0
+            }
+        },
+        {
+            "position_beats": [
+                59,
+                2
+            ],
+            "midi_message": {
+                "status_byte": 144,
+                "data_byte_1": 5,
+                "data_byte_2": 100
+            }
+        },
+        {
+            "position_beats": [
+                119,
+                4
+            ],
+            "midi_message": {
+                "status_byte": 128,
+                "data_byte_1": 5,
+                "data_byte_2": 0
+            }
+        },
+        {
+            "position_beats": [
+                30,
+                1
+            ],
+            "midi_message": {
+                "status_byte": 144,
+                "data_byte_1": 0,
+                "data_byte_2": 100
+            }
+        },
+        {
+            "position_beats": [
+                121,
+                4
+            ],
+            "midi_message": {
+                "status_byte": 128,
+                "data_byte_1": 0,
+                "data_byte_2": 0
+            }
+        },
+        {
+            "position_beats": [
+                61,
+                2
+            ],
+            "midi_message": {
+                "status_byte": 144,
+                "data_byte_1": 5,
+                "data_byte_2": 100
+            }
+        },
+        {
+            "position_beats": [
+                123,
+                4
+            ],
+            "midi_message": {
+                "status_byte": 128,
+                "data_byte_1": 5,
+                "data_byte_2": 0
+            }
+        },
+        {
+            "position_beats": [
+                31,
+                1
+            ],
+            "midi_message": {
+                "status_byte": 144,
+                "data_byte_1": 1,
+                "data_byte_2": 100
+            }
+        },
+        {
+            "position_beats": [
+                125,
+                4
+            ],
+            "midi_message": {
+                "status_byte": 128,
+                "data_byte_1": 1,
+                "data_byte_2": 0
+            }
+        },
+        {
+            "position_beats": [
+                63,
+                2
+            ],
+            "midi_message": {
+                "status_byte": 144,
+                "data_byte_1": 5,
+                "data_byte_2": 100
+            }
+        },
+        {
+            "position_beats": [
+                127,
+                4
+            ],
+            "midi_message": {
+                "status_byte": 128,
+                "data_byte_1": 5,
+                "data_byte_2": 0
+            }
+        }
+    ]
+}

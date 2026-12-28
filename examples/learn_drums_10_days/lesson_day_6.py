@@ -33,5 +33,5 @@ november_rain += core.pre_roll
 multi_tom_pat_boone_debby_boone = ~core.pat_boone_debby_boone << Equal(3)**First()**core.trigger_digitakt_ht << Equal(3)**Last()**core.trigger_digitakt_mt
 transition_4 = (multi_tom_pat_boone_debby_boone * 2 - First(Measure())**Measure(1)) * 2    # Adds transition and sets the first as pre-roll
 final_4 = core.november_rain * 4 + (core.straight_eighths * 4 << AtMeasure(2, 3)**7 << Odd(Measure())**First(Step())**8) << ReplaceBeat(transition_4)
-final_4 >> Plot()
+# final_4 >> Plot()
 

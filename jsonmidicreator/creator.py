@@ -265,6 +265,23 @@ def loadJsonMidiCreator(filename):
     return []
 
 
+def importJsonMidiPlayer(filename):
+    try:
+        with open(filename, "r") as infile:
+            json_file_dict = json.load(infile)
+        if "content" in json_file_dict and "filetype" in json_file_dict and \
+                json_file_dict["filetype"] == "Json Midi Player" and json_file_dict["url"] == "https://github.com/ruiseixasm/JsonMidiPlayer":
+            if "clocking" in json_file_dict and "playlist" in json_file_dict:
+                file_content: dict = {
+                    "clocking": json_file_dict["clocking"],
+                    "playlist": json_file_dict["playlist"]
+                }
+                return file_content
+    except Exception as e:
+        print(f"Unable to Load the file: {filename}")
+    return {}
+
+
 
 # static constexpr uint32_t TICKS_PER_BEAT 	= 960;	// Internal PPQN
 # static constexpr uint32_t CLOCKS_PER_BEAT 	= 24;   // MIDI spec

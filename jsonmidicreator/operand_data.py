@@ -1286,6 +1286,29 @@ class Load(Serialization):
 
 
 
+class Import(Data):
+    """`Data -> Import`
+
+    This `Operand` allows the loading of an exported file able to be played.
+
+    Parameters
+    ----------
+    str("json/_Export_jsonMidiCreator.json") : The filename and respective path to load the exported file from.
+    """
+    def __init__(self, filename: str = "json/_Export_jsonMidiCreator.json"):
+        if isinstance(filename, str):
+            self._data = self.import_operand_data(filename)
+
+
+    @staticmethod
+    def import_operand_data(filename: str) -> dict:
+        file_path: str = filename
+        if not isinstance(file_path, str):
+            file_path = None
+        return {} if file_path is None else c.importJsonMidiPlayer(file_path)
+
+
+
 class Device(Data):
     """`Data -> Device`
 
