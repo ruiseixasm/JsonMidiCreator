@@ -1593,6 +1593,15 @@ def test_framed_element():
     assert (~note << First()**Trigger())[0] == OperandType(Trigger)
     assert (~note << First()**Subclip())[0] == OperandType(Subclip)
 
+    subclip_trigger = Subclip(Steps(1), "cc:_-1:19:10, t:_0:3", Name("High Tom"))
+    clip_subclip = ~note << First()**subclip_trigger
+    assert clip_subclip[0] == OperandType(Subclip)
+    subclip_clip = clip_subclip[0] % Clip()
+    assert subclip_clip == OperandType(Clip)
+    assert subclip_clip % int() == 2
+    assert subclip_clip[0] == OperandType(ControlChange)
+    assert subclip_clip[1] == OperandType(Trigger)
+
 # test_framed_element()
 
 

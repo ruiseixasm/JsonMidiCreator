@@ -191,8 +191,6 @@ class Operand:
                 return ol.Null()
             case ol.Full():
                 return self.copy()
-            case od.AsIs():
-                return self % operand._data
             case self.__class__():
                 return self.copy()
             case tuple():

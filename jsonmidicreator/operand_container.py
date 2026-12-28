@@ -2238,10 +2238,6 @@ class Clip(Composition):  # Just a container of Elements
             case Composition():
                 self._time_signature << operand._time_signature
 
-            case od.InElement():
-                for single_element in self.elements_unmasked():
-                    single_element << operand
-
             case _:
                 super().__lshift__(operand)
         return self._sort_items()
