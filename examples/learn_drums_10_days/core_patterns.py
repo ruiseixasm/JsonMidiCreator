@@ -59,3 +59,8 @@ cymbal_hihat_transition_2 += Trigger(1/8) * 8 * 2 << AtMeasure(0)**6 << AtMeasur
 november_rain = every_breath_you_take + Trigger("p_3.5b") << Name("November Rain")
 # november_rain >> Plot()
 
+# Elements
+trigger_digitakt_ht = Subclip(Steps(1), "cc:_-1:19:10, t:_0:3", Name("High Tom"))
+trigger_digitakt_mt = Subclip(Steps(1), "cc:_-1:19:11, t:_0:3", Name("Middle Tom"))
+
+
