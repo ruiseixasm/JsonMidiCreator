@@ -1603,6 +1603,11 @@ def test_framed_element():
     assert subclip_clip[0] == OperandType(ControlChange)
     assert subclip_clip[1] == OperandType(Trigger)
 
+    single_trigger = Trigger(3, 1/4, "ch_10", Name("Four Sticks")) * 4
+    single_trigger << Equal(3)**First()**subclip_trigger
+    single_trigger >> Plot()
+    assert single_trigger[0] == OperandType(Subclip)
+
 # test_framed_element()
 
 
