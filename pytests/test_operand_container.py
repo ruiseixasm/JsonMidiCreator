@@ -1603,12 +1603,19 @@ def test_framed_element():
     assert subclip_clip[0] == OperandType(ControlChange)
     assert subclip_clip[1] == OperandType(Trigger)
 
+# test_framed_element()
+
+
+def test_subclip_bug():
+
+    subclip_trigger = Subclip(Steps(1), "cc_3:_-1:19:10, t_1:_0:3", Name("High Tom"))
+
     single_trigger = Trigger(3, 1/4, "ch_10", Name("Four Sticks")) * 4
     single_trigger << Equal(3)**First()**subclip_trigger
     single_trigger >> Plot()
     assert single_trigger[0] == OperandType(Subclip)
 
-# test_framed_element()
+test_subclip_bug()
 
 
 def test_framed_tuple():
