@@ -1763,7 +1763,6 @@ class Play(Process):
                                             self.talkie_delay_ms)
                 else:
                     print(f"Warning: Trying to play an **empty** list!")
-                return operand
             case oe.Element():
                 clocking: dict[str, list] = og.settings.getPlaylistClocking()
                 playlist: list[dict] = operand.getPlaylist()  # Where the heavy lifting method is called
@@ -1787,15 +1786,23 @@ class Play(Process):
                                             self._mtc_fps,
                                             self.verbose,
                                             self.talkie_delay_ms)
-                return operand
             case od.Line():
                 line_clip = oc.Clip(operand)
                 self.__rrshift__(line_clip)
             case str():
                 line = od.Line(operand)
                 self.__rrshift__(line)
-            case _:
-                return super().__rrshift__(operand)
+            case od.Import():
+                if operand._data:
+                    clocking: dict[str, list] = operand._data["clocking"]
+                    playlist: list[dict] = operand._data["playlist"]
+                    c.playJsonMidiPlay(clocking, playlist,
+                                            self.loops,
+                                            self._rec_transport,
+                                            self._mtc_fps,
+                                            self.verbose,
+                                            self.talkie_delay_ms)
+        return operand
 
     
     @staticmethod

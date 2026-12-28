@@ -269,7 +269,7 @@ def importJsonMidiPlayer(filename):
     try:
         with open(filename, "r") as infile:
             json_file_dict = json.load(infile)
-        if "content" in json_file_dict and "filetype" in json_file_dict and \
+        if "filetype" in json_file_dict and "url" in json_file_dict and \
                 json_file_dict["filetype"] == "Json Midi Player" and json_file_dict["url"] == "https://github.com/ruiseixasm/JsonMidiPlayer":
             if "clocking" in json_file_dict and "playlist" in json_file_dict:
                 file_content: dict = {

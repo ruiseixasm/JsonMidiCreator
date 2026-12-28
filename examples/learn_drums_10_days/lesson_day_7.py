@@ -33,5 +33,6 @@ boots_and_cats += (Trigger(1/4) + Trigger(1/4, 2, Beat(1))) / 2 << Steps(1)
 hats_on_and = core.empty_pattern + AtMeasure(0)**OffBeat()**Trigger(6)
 # hats_on_and >> Plot()
 
-boots_and_cats // hats_on_and * 8 >> Export("boots_and_caps.json")
+# boots_and_cats // hats_on_and * 8 >> Export("boots_and_caps.json")
+# Import("boots_and_caps.json") >> Play()
 
