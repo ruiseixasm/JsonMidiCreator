@@ -61,6 +61,6 @@ november_rain = every_breath_you_take + Trigger("p_3.5b") << Name("November Rain
 
 # Elements
 trigger_digitakt_ht = Subclip(Steps(1), "cc_3:_-1:19:10, t_1:_0:3", Name("High Tom"))
-trigger_digitakt_mt = Subclip(Steps(1), "cc_3:_-1:19:11, t_1:_0:3", Name("Middle Tom"))
+trigger_digitakt_mt = Subclip(Steps(1), "cc_3:_-1:19:12, t_1:_0:3", Name("Middle Tom"))
 
 
