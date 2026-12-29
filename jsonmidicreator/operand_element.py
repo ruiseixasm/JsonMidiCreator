@@ -2238,10 +2238,6 @@ class Toggle(Trigger):
         if self._duration_beats <= 0:
             return []
 
-        pitch_int: int = self.get_sample_id()
-        if self.is_clipped(pitch_int):
-            return []
-
         if devices_header:
             devices: list[str] = og.settings._devices
             if self._owner_clip is not None:
