@@ -2279,7 +2279,7 @@ class Toggle(Trigger):
             if self._owner_clip is not None:
                 devices = self._owner_clip._devices
             self_playlist.append(
-                {"to": devices}
+                {"devices": devices}
             )
 
         # Midi validation is done in the JsonMidiPlayer program

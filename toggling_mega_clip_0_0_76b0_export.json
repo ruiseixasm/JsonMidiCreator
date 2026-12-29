@@ -1,0 +1,702 @@
+{
+    "filetype": "Json Midi Player",
+    "url": "https://github.com/ruiseixasm/JsonMidiPlayer",
+    "clocking": {
+        "length_beats": [
+            16,
+            1
+        ],
+        "clocked_devices": [],
+        "transport_devices": [],
+        "mmc_devices": [],
+        "mtc_devices": [],
+        "tempos": [
+            {
+                "bpm_10": 800,
+                "position_beats": [
+                    0,
+                    1
+                ]
+            }
+        ]
+    },
+    "playlist": [
+        {
+            "devices": [
+                "mega"
+            ]
+        },
+        {
+            "position_beats": [
+                0,
+                1
+            ],
+            "talkie_message": {
+                "message": "on",
+                "channel_0": 0,
+                "name": 1,
+                "value": 100
+            }
+        },
+        {
+            "position_beats": [
+                1,
+                2
+            ],
+            "talkie_message": {
+                "message": "off"
+            }
+        },
+        {
+            "position_beats": [
+                1,
+                2
+            ],
+            "talkie_message": {
+                "message": "on",
+                "channel_0": 0,
+                "name": 1,
+                "value": 100
+            }
+        },
+        {
+            "position_beats": [
+                1,
+                1
+            ],
+            "talkie_message": {
+                "message": "off"
+            }
+        },
+        {
+            "position_beats": [
+                1,
+                1
+            ],
+            "talkie_message": {
+                "message": "on",
+                "channel_0": 0,
+                "name": 1,
+                "value": 100
+            }
+        },
+        {
+            "position_beats": [
+                3,
+                2
+            ],
+            "talkie_message": {
+                "message": "off"
+            }
+        },
+        {
+            "position_beats": [
+                3,
+                2
+            ],
+            "talkie_message": {
+                "message": "on",
+                "channel_0": 0,
+                "name": 1,
+                "value": 100
+            }
+        },
+        {
+            "position_beats": [
+                2,
+                1
+            ],
+            "talkie_message": {
+                "message": "off"
+            }
+        },
+        {
+            "position_beats": [
+                2,
+                1
+            ],
+            "talkie_message": {
+                "message": "on",
+                "channel_0": 0,
+                "name": 1,
+                "value": 100
+            }
+        },
+        {
+            "position_beats": [
+                5,
+                2
+            ],
+            "talkie_message": {
+                "message": "off"
+            }
+        },
+        {
+            "position_beats": [
+                5,
+                2
+            ],
+            "talkie_message": {
+                "message": "on",
+                "channel_0": 0,
+                "name": 1,
+                "value": 100
+            }
+        },
+        {
+            "position_beats": [
+                3,
+                1
+            ],
+            "talkie_message": {
+                "message": "off"
+            }
+        },
+        {
+            "position_beats": [
+                3,
+                1
+            ],
+            "talkie_message": {
+                "message": "on",
+                "channel_0": 0,
+                "name": 1,
+                "value": 100
+            }
+        },
+        {
+            "position_beats": [
+                7,
+                2
+            ],
+            "talkie_message": {
+                "message": "off"
+            }
+        },
+        {
+            "position_beats": [
+                7,
+                2
+            ],
+            "talkie_message": {
+                "message": "on",
+                "channel_0": 0,
+                "name": 1,
+                "value": 100
+            }
+        },
+        {
+            "position_beats": [
+                4,
+                1
+            ],
+            "talkie_message": {
+                "message": "off"
+            }
+        },
+        {
+            "position_beats": [
+                4,
+                1
+            ],
+            "talkie_message": {
+                "message": "on",
+                "channel_0": 0,
+                "name": 1,
+                "value": 100
+            }
+        },
+        {
+            "position_beats": [
+                9,
+                2
+            ],
+            "talkie_message": {
+                "message": "off"
+            }
+        },
+        {
+            "position_beats": [
+                9,
+                2
+            ],
+            "talkie_message": {
+                "message": "on",
+                "channel_0": 0,
+                "name": 1,
+                "value": 100
+            }
+        },
+        {
+            "position_beats": [
+                5,
+                1
+            ],
+            "talkie_message": {
+                "message": "off"
+            }
+        },
+        {
+            "position_beats": [
+                5,
+                1
+            ],
+            "talkie_message": {
+                "message": "on",
+                "channel_0": 0,
+                "name": 1,
+                "value": 100
+            }
+        },
+        {
+            "position_beats": [
+                11,
+                2
+            ],
+            "talkie_message": {
+                "message": "off"
+            }
+        },
+        {
+            "position_beats": [
+                11,
+                2
+            ],
+            "talkie_message": {
+                "message": "on",
+                "channel_0": 0,
+                "name": 1,
+                "value": 100
+            }
+        },
+        {
+            "position_beats": [
+                6,
+                1
+            ],
+            "talkie_message": {
+                "message": "off"
+            }
+        },
+        {
+            "position_beats": [
+                6,
+                1
+            ],
+            "talkie_message": {
+                "message": "on",
+                "channel_0": 0,
+                "name": 1,
+                "value": 100
+            }
+        },
+        {
+            "position_beats": [
+                13,
+                2
+            ],
+            "talkie_message": {
+                "message": "off"
+            }
+        },
+        {
+            "position_beats": [
+                13,
+                2
+            ],
+            "talkie_message": {
+                "message": "on",
+                "channel_0": 0,
+                "name": 1,
+                "value": 100
+            }
+        },
+        {
+            "position_beats": [
+                7,
+                1
+            ],
+            "talkie_message": {
+                "message": "off"
+            }
+        },
+        {
+            "position_beats": [
+                7,
+                1
+            ],
+            "talkie_message": {
+                "message": "on",
+                "channel_0": 0,
+                "name": 1,
+                "value": 100
+            }
+        },
+        {
+            "position_beats": [
+                15,
+                2
+            ],
+            "talkie_message": {
+                "message": "off"
+            }
+        },
+        {
+            "position_beats": [
+                15,
+                2
+            ],
+            "talkie_message": {
+                "message": "on",
+                "channel_0": 0,
+                "name": 1,
+                "value": 100
+            }
+        },
+        {
+            "position_beats": [
+                8,
+                1
+            ],
+            "talkie_message": {
+                "message": "off"
+            }
+        },
+        {
+            "position_beats": [
+                8,
+                1
+            ],
+            "talkie_message": {
+                "message": "on",
+                "channel_0": 0,
+                "name": 1,
+                "value": 100
+            }
+        },
+        {
+            "position_beats": [
+                17,
+                2
+            ],
+            "talkie_message": {
+                "message": "off"
+            }
+        },
+        {
+            "position_beats": [
+                17,
+                2
+            ],
+            "talkie_message": {
+                "message": "on",
+                "channel_0": 0,
+                "name": 1,
+                "value": 100
+            }
+        },
+        {
+            "position_beats": [
+                9,
+                1
+            ],
+            "talkie_message": {
+                "message": "off"
+            }
+        },
+        {
+            "position_beats": [
+                9,
+                1
+            ],
+            "talkie_message": {
+                "message": "on",
+                "channel_0": 0,
+                "name": 1,
+                "value": 100
+            }
+        },
+        {
+            "position_beats": [
+                19,
+                2
+            ],
+            "talkie_message": {
+                "message": "off"
+            }
+        },
+        {
+            "position_beats": [
+                19,
+                2
+            ],
+            "talkie_message": {
+                "message": "on",
+                "channel_0": 0,
+                "name": 1,
+                "value": 100
+            }
+        },
+        {
+            "position_beats": [
+                10,
+                1
+            ],
+            "talkie_message": {
+                "message": "off"
+            }
+        },
+        {
+            "position_beats": [
+                10,
+                1
+            ],
+            "talkie_message": {
+                "message": "on",
+                "channel_0": 0,
+                "name": 1,
+                "value": 100
+            }
+        },
+        {
+            "position_beats": [
+                21,
+                2
+            ],
+            "talkie_message": {
+                "message": "off"
+            }
+        },
+        {
+            "position_beats": [
+                21,
+                2
+            ],
+            "talkie_message": {
+                "message": "on",
+                "channel_0": 0,
+                "name": 1,
+                "value": 100
+            }
+        },
+        {
+            "position_beats": [
+                11,
+                1
+            ],
+            "talkie_message": {
+                "message": "off"
+            }
+        },
+        {
+            "position_beats": [
+                11,
+                1
+            ],
+            "talkie_message": {
+                "message": "on",
+                "channel_0": 0,
+                "name": 1,
+                "value": 100
+            }
+        },
+        {
+            "position_beats": [
+                23,
+                2
+            ],
+            "talkie_message": {
+                "message": "off"
+            }
+        },
+        {
+            "position_beats": [
+                23,
+                2
+            ],
+            "talkie_message": {
+                "message": "on",
+                "channel_0": 0,
+                "name": 1,
+                "value": 100
+            }
+        },
+        {
+            "position_beats": [
+                12,
+                1
+            ],
+            "talkie_message": {
+                "message": "off"
+            }
+        },
+        {
+            "position_beats": [
+                12,
+                1
+            ],
+            "talkie_message": {
+                "message": "on",
+                "channel_0": 0,
+                "name": 1,
+                "value": 100
+            }
+        },
+        {
+            "position_beats": [
+                25,
+                2
+            ],
+            "talkie_message": {
+                "message": "off"
+            }
+        },
+        {
+            "position_beats": [
+                25,
+                2
+            ],
+            "talkie_message": {
+                "message": "on",
+                "channel_0": 0,
+                "name": 1,
+                "value": 100
+            }
+        },
+        {
+            "position_beats": [
+                13,
+                1
+            ],
+            "talkie_message": {
+                "message": "off"
+            }
+        },
+        {
+            "position_beats": [
+                13,
+                1
+            ],
+            "talkie_message": {
+                "message": "on",
+                "channel_0": 0,
+                "name": 1,
+                "value": 100
+            }
+        },
+        {
+            "position_beats": [
+                27,
+                2
+            ],
+            "talkie_message": {
+                "message": "off"
+            }
+        },
+        {
+            "position_beats": [
+                27,
+                2
+            ],
+            "talkie_message": {
+                "message": "on",
+                "channel_0": 0,
+                "name": 1,
+                "value": 100
+            }
+        },
+        {
+            "position_beats": [
+                14,
+                1
+            ],
+            "talkie_message": {
+                "message": "off"
+            }
+        },
+        {
+            "position_beats": [
+                14,
+                1
+            ],
+            "talkie_message": {
+                "message": "on",
+                "channel_0": 0,
+                "name": 1,
+                "value": 100
+            }
+        },
+        {
+            "position_beats": [
+                29,
+                2
+            ],
+            "talkie_message": {
+                "message": "off"
+            }
+        },
+        {
+            "position_beats": [
+                29,
+                2
+            ],
+            "talkie_message": {
+                "message": "on",
+                "channel_0": 0,
+                "name": 1,
+                "value": 100
+            }
+        },
+        {
+            "position_beats": [
+                15,
+                1
+            ],
+            "talkie_message": {
+                "message": "off"
+            }
+        },
+        {
+            "position_beats": [
+                15,
+                1
+            ],
+            "talkie_message": {
+                "message": "on",
+                "channel_0": 0,
+                "name": 1,
+                "value": 100
+            }
+        },
+        {
+            "position_beats": [
+                31,
+                2
+            ],
+            "talkie_message": {
+                "message": "off"
+            }
+        },
+        {
+            "position_beats": [
+                31,
+                2
+            ],
+            "talkie_message": {
+                "message": "on",
+                "channel_0": 0,
+                "name": 1,
+                "value": 100
+            }
+        },
+        {
+            "position_beats": [
+                16,
+                1
+            ],
+            "talkie_message": {
+                "message": "off"
+            }
+        }
+    ]
+}
