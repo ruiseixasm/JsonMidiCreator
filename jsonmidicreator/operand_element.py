@@ -2197,6 +2197,85 @@ class Trigger(PairedMessage):
 
 
 
+class Toggle(Trigger):
+    """`Element -> Elementary -> DeviceElement -> ChannelElement -> PairedMessage -> Trigger -> Toggle`
+
+    A `Toggle` element is to be used for to send a Talkie toggle message on the given number (sample_id).
+
+    The applicable fields(:) for each token(,) in a `Line`, like in `"to:1/8:move, _9:1/8::75"`:
+
+        +-------+-----------+----------------------------------------------------------------------------------+
+        | Field | Parameter | Parameter Values                                                                 |
+        +-------+-----------+----------------------------------------------------------------------------------+
+        | 0     | 0         | Tag: "to"                                                                        |
+        |       | 1         | Channel: int(channel)                                                            |
+        | 1     | 0         | Duration: int(steps), float(note_value), "d" Dotted, "m" Measures, "b" Beats     |
+        |       | n         | Position: int(step), float(measures), "M" Measure, "B" Beat                      |
+        | 2     | n         | Sample: str(program name), int(program number)                                   |
+        | 3     | 0         | Velocity: int(value)                                                                |
+        +-------+-----------+----------------------------------------------------------------------------------+
+
+    Parameters
+    ----------
+    Velocity(100), int : Sets the velocity of the note being pressed.
+    Gate(1.0) : Sets the `Gate` as a ratio of Duration as the respective midi message from Note On to Note Off lag.
+    Tied(False) : Sets a `Note` as tied if set as `True`.
+    Sample(1), str, int : In case it is a `DrumKit` sample to be played, set the name of that sample via `Trigger`.
+    Position(0), TimeValue, TimeUnit : The position on the staff in `Measures`.
+    Duration(Steps(1)), float, Fraction : The `Duration` is expressed as a Note Value, like, 1/4 or 1/16.
+    Channel(1) : The Midi channel where the midi message will be sent to.
+    Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
+    """
+    def getPlaylist(self, position_beats: Fraction | None = None, devices_header = True) -> list[dict]:
+        if not self._enabled: return []
+
+        self_playlist: list[dict] = []
+
+        absolute_position_beats: Fraction = Fraction(0)
+        if position_beats is not None:
+            absolute_position_beats = position_beats + self._position_beats
+
+        if self._duration_beats <= 0:
+            return []
+
+        pitch_int: int = self.get_sample_id()
+        if self.is_clipped(pitch_int):
+            return []
+
+        if devices_header:
+            devices: list[str] = og.settings._devices
+            if self._owner_clip is not None:
+                devices = self._owner_clip._devices
+            self_playlist.append(
+                {"to": devices}
+            )
+
+        # Midi validation is done in the JsonMidiPlayer program
+        self_playlist.append(
+            {
+                "position_beats": [absolute_position_beats.numerator, absolute_position_beats.denominator],
+                "talkie_message": {
+                    "message": "on",
+                    "channel_0": self._channel_0,
+                    "name": self._sample,
+                    "value": self._velocity
+                }
+            }
+        )
+        finish_position_beats: Fraction = absolute_position_beats + self._duration_beats * self._gate
+        self_playlist.append(
+            {
+                "position_beats": [finish_position_beats.numerator, finish_position_beats.denominator],
+                "talkie_message": {
+                    "message": "off"    # Paired with the one above
+                }
+            }
+        )
+
+        return self_playlist
+
+    
+
 class Note(PairedMessage):
     """`Element -> Elementary -> DeviceElement -> ChannelElement -> PairedMessage -> Note`
 
