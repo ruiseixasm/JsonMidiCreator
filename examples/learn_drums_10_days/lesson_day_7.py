@@ -38,5 +38,5 @@ hats_on_and = core.empty_pattern + AtMeasure(0)**OffBeat()**Trigger(6)
 
 
 final_4 = core.boots_and_hats * 4 + core.off_quarters * 2 * (core.on_quarters * 2)
-final_4 >> Plot()
+# final_4 >> Plot()
 
