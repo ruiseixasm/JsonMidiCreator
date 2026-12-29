@@ -56,8 +56,8 @@ every_breath_you_take = Clip(digitakt_drum_kit, Name("Every Breath You Take"))
 every_breath_you_take += money_beat + Trigger("p_6")
 # every_breath_you_take >> Plot()
 
-cymbal_hihat_transition_2 = Clip(digitakt_drum_kit, Name("Cymbal HiHat Transition"))
-cymbal_hihat_transition_2 += Trigger(1/8, 6) * 8 * 2 << AtMeasure(1)**7 << AtStep(0)**8 << 1/16
+cymbal_hihat_transition_2m = Clip(digitakt_drum_kit, Name("Cymbal HiHat Transition"))
+cymbal_hihat_transition_2m += Trigger(1/8, 6) * 8 * 2 << AtMeasure(1)**7 << AtStep(0)**8 << 1/16
 # cymbal_hihat_transition_2 >> Plot()
 
 november_rain = every_breath_you_take + Trigger("p_3.5b") << Name("November Rain")
