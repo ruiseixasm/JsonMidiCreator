@@ -2226,6 +2226,42 @@ class Toggle(Trigger):
     Channel(1) : The Midi channel where the midi message will be sent to.
     Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
     """
+    
+    # CREATION VS REPRESENTATION
+    def getPlotlist(self, position_beats: Fraction | None = None) -> list[dict]:
+        
+        self_plotlist: list[dict] = []
+
+        if self._duration_beats == 0:
+            return []
+
+        position_on: Fraction = Fraction(0)
+        if position_beats is not None:
+            position_on = position_beats + self._position_beats
+        position_off: Fraction = position_on + self._duration_beats
+        sample_id: int = self._sample
+        if not isinstance(sample_id, int):
+            sample_id = self.get_sample_id()
+
+        self_plotlist.append(
+            {
+                "trigger": {
+                    "position_on": position_on,
+                    "position_off": position_off,
+                    "sample_id": sample_id,
+                    "velocity": self._velocity,
+                    "channel": self._channel_0,
+                    "enabled": self._enabled,
+                    "masked": self._masked,
+                    "self": self,
+                    "owner_clip": self._owner_clip
+                }
+            }
+        )
+
+        return self_plotlist
+
+
     def getPlaylist(self, position_beats: Fraction | None = None, devices_header = True) -> list[dict]:
         if not self._enabled: return []
 
