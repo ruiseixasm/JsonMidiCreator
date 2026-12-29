@@ -1,6 +1,6 @@
 # From: https://www.youtube.com/playlist?list=PLfiO8vWerJLM
 # Command line: python -i
-# Import: import examples.learn_drums_10_days.lesson_day_7 as day7
+# Import: import examples.learn_drums_10_days.lesson_day_8 as day8
 
 from jsonmidicreator import *
 import examples.learn_drums_10_days.core_patterns as core
@@ -23,8 +23,9 @@ digitakt_drum_kit: dict[str, int] = {
 }
 
 
-settings << Tempo(80)
+settings << Tempo(100)
 settings << Devices("Digitakt") << ClockedDevices("Digitakt")
 
-
+pattern_beats_2m = core.boots_and_hats * core.head_over_heels << Name("Pattern Beats 2m")
+pattern_beats_2m >> Plot()
 

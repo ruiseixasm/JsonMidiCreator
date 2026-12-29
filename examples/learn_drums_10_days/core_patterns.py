@@ -70,6 +70,9 @@ boots_and_hats += (Trigger(1/4) + Trigger(1/4, 2, Beat(1))) / 2 << Steps(1)
 boots_and_hats_variation = boots_and_hats + AtMeasure(0)**WeakBeat()**Trigger() << Name("Boots and Hats Variation")
 # boots_and_hats_variation >> Plot()
 
+head_over_heels = boots_and_hats + Trigger("p_10")
+# head_over_heels >> Plot()
+
 off_quarters = empty_pattern + AtMeasure(0)**OffBeat()**Trigger(6) << Name("Off Quarters")
 # off_quarters >> Plot()
 
