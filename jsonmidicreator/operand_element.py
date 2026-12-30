@@ -2197,10 +2197,10 @@ class Trigger(PairedMessage):
 
 
 
-class Toggle(Trigger):
-    """`Element -> Elementary -> DeviceElement -> ChannelElement -> PairedMessage -> Trigger -> Toggle`
+class TalkieTrigger(Trigger):
+    """`Element -> Elementary -> DeviceElement -> ChannelElement -> PairedMessage -> Trigger -> TalkieTrigger`
 
-    A `Toggle` element is to be used for to send a Talkie toggle message on the given number (sample_id).
+    A `TalkieTrigger` element is to be used for to send a Talkie toggle message on the given number (sample_id).
 
     The applicable fields(:) for each token(,) in a `Line`, like in `"to:1/8:move, _9:1/8::75"`:
 
@@ -2289,7 +2289,7 @@ class Toggle(Trigger):
                 "talkie_message": {
                     "message": "on",
                     "channel_0": self._channel_0,
-                    "name": self._sample,
+                    "action": self._sample,
                     "value": self._velocity
                 }
             }
@@ -4860,8 +4860,70 @@ class ControlChange(Automatable):
 
 
 
+class TalkieSet(ControlChange):
+    """`Element -> Elementary -> DeviceElement -> ChannelElement -> SingleMessage -> Automatable -> ControlChange -> TalkieSet`
+
+    A `TalkieSet` is an element that sends to a Talkie device a given setting.
+
+    The applicable fields(:) for each token(,) in a `Line`, like in `"c:3b:F, c_-_4_1:3b"`:
+
+        +-------+-----------+-----------------------------------------------------------------------------------+
+        | Field | Parameter | Parameter Values                                                                  |
+        +-------+-----------+-----------------------------------------------------------------------------------+
+        | 0     | 0         | Tag: "set"                                                                         |
+        |       | 1         | Channel: int(Channel)                                                             |
+        | 1     | 0         | Duration: int(Beats), float(NoteValue), "d" - Dotted, "m" - Measures, "b" - Beats |
+        |       | n         | Position: int(Beat), float(Position), "m" - Measure, "b" - Beat                   |
+        | 2     | 0         | Number: int(number), str(name), 1 - "Modulation"                                  |
+        | 3     | 0         | Value: int(value)                                                                 |
+        +-------+-----------+-----------------------------------------------------------------------------------+
+
+    Parameters
+    ----------
+    Number(1) : The `Number` is 1 for Modulation.
+    Value(0), int : The CC value to be set on the Device controller.
+    Position(0), TimeValue, TimeUnit : The position on the staff in `Measures`.
+    Duration(Steps(1)), float, Fraction : The `Duration` is expressed as a Note Value, like, 1/4 or 1/16.
+    Channel(1) : The Midi channel where the midi message will be sent to.
+    Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
+    """
+    def getPlaylist(self, position_beats: Fraction | None = None, devices_header = True) -> list[dict]:
+        if not self._enabled: return []
+
+        if self.is_clipped():
+            return []
+
+        absolute_position_beats: Fraction = Fraction(0)
+        if position_beats is not None:
+            absolute_position_beats = position_beats + self._position_beats
+
+        # Midi validation is done in the JsonMidiPlayer program
+        self_playlist: list[dict] = []
+            
+        if devices_header:
+            devices: list[str] = og.settings._devices
+            if self._owner_clip is not None:
+                devices = self._owner_clip._devices
+            self_playlist.append(
+                {"devices": devices}
+            )
+
+        self_playlist.append(
+            {
+                "position_beats": [absolute_position_beats.numerator, absolute_position_beats.denominator],
+                "talkie_message": {
+                    "message": "set",
+                    "channel_0": self._channel_0,
+                    "action": self._number,
+                    "value": self._value
+                }
+            }
+        )
+        return self_playlist
+
+
 class ControlChangePair(ControlChange):
-    """`Element -> Elementary -> DeviceElement -> ChannelElement -> ControlChange -> ControlChangePair`
+    """`Element -> Elementary -> DeviceElement -> ChannelElement -> SingleMessage -> Automatable -> ControlChange -> ControlChangePair`
 
     A `ControlChangePair` represents a high resolution value split in MSB and LSB from 0 to 16,383.
 
@@ -5056,7 +5118,7 @@ class ControlChangePair(ControlChange):
 
 
 class BankSelectMSB(ControlChange):
-    """`Element -> Elementary -> DeviceElement -> ChannelElement -> ControlChange -> BankSelectMSB`
+    """`Element -> Elementary -> DeviceElement -> ChannelElement -> SingleMessage -> Automatable -> ControlChange -> BankSelectMSB`
 
     A `BankSelectMSB` is a specific CC message that is used to select a Bank of presents.
 
@@ -5130,7 +5192,7 @@ class BankSelectMSB(ControlChange):
 
 
 class BankSelectLSB(ControlChange):
-    """`Element -> Elementary -> DeviceElement -> ChannelElement -> ControlChange -> BankSelectLSB`
+    """`Element -> Elementary -> DeviceElement -> ChannelElement -> SingleMessage -> Automatable -> ControlChange -> BankSelectLSB`
 
     A `BankSelectLSB` is a specific CC message that is used to select a Bank of presents.
 
@@ -5205,7 +5267,7 @@ class BankSelectLSB(ControlChange):
 
 
 class ValueZero(ControlChange):
-    """`Element -> Elementary -> DeviceElement -> ChannelElement -> ControlChange -> ValueZero`
+    """`Element -> Elementary -> DeviceElement -> ChannelElement -> SingleMessage -> Automatable -> ControlChange -> ValueZero`
 
     A `ValueZero` is a specific CC message that has a `Value` of 0.
 
@@ -5243,7 +5305,7 @@ class ValueZero(ControlChange):
 
 
 class ResetAllControllers(ValueZero):
-    """`Element -> Elementary -> DeviceElement -> ChannelElement -> ControlChange -> ValueZero -> ResetAllControllers`
+    """`Element -> Elementary -> DeviceElement -> ChannelElement -> SingleMessage -> Automatable -> ControlChange -> ValueZero -> ResetAllControllers`
 
     A `ResetAllControllers` is a specific CC message that results in a Device resting all its controller to their defaults.
 
@@ -5273,7 +5335,7 @@ class ResetAllControllers(ValueZero):
 
 
 class LocalControl(ControlChange):
-    """`Element -> Elementary -> DeviceElement -> ChannelElement -> ControlChange -> LocalControl`
+    """`Element -> Elementary -> DeviceElement -> ChannelElement -> SingleMessage -> Automatable -> ControlChange -> LocalControl`
 
     A `LocalControl` is a specific CC message that sets the Device Local control On or Off with 1 or 0 respectively.
 
@@ -5303,7 +5365,7 @@ class LocalControl(ControlChange):
 
 
 class AllNotesOff(ValueZero):
-    """`Element -> Elementary -> DeviceElement -> ChannelElement -> ControlChange -> ValueZero -> AllNotesOff`
+    """`Element -> Elementary -> DeviceElement -> ChannelElement -> SingleMessage -> Automatable -> ControlChange -> ValueZero -> AllNotesOff`
 
     A `AllNotesOff` is a specific CC message that results in all notes being turned Off in the Device.
 
@@ -5333,7 +5395,7 @@ class AllNotesOff(ValueZero):
 
 
 class OmniModeOff(ValueZero):
-    """`Element -> Elementary -> DeviceElement -> ChannelElement -> ControlChange -> ValueZero -> OmniModeOff`
+    """`Element -> Elementary -> DeviceElement -> ChannelElement -> SingleMessage -> Automatable -> ControlChange -> ValueZero -> OmniModeOff`
 
     A `OmniModeOff` is a specific CC message that results in turning Off the Device Omni Mode.
 
@@ -5363,7 +5425,7 @@ class OmniModeOff(ValueZero):
 
 
 class OmniModeOn(ValueZero):
-    """`Element -> Elementary -> DeviceElement -> ChannelElement -> ControlChange -> ValueZero -> OmniModeOn`
+    """`Element -> Elementary -> DeviceElement -> ChannelElement -> SingleMessage -> Automatable -> ControlChange -> ValueZero -> OmniModeOn`
 
     A `OmniModeOn` is a specific CC message that results in turning On the Device Omni Mode.
 
@@ -5393,7 +5455,7 @@ class OmniModeOn(ValueZero):
 
 
 class MonoMode(ControlChange):
-    """`Element -> Elementary -> DeviceElement -> ChannelElement -> ControlChange -> MonoMode`
+    """`Element -> Elementary -> DeviceElement -> ChannelElement -> SingleMessage -> Automatable -> ControlChange -> MonoMode`
 
     A `MonoMode` is a specific CC message that results in setting the Device Mono Mode.
 
@@ -5424,7 +5486,7 @@ class MonoMode(ControlChange):
 
 
 class PolyModeOn(ValueZero):
-    """`Element -> Elementary -> DeviceElement -> ChannelElement -> ControlChange -> ValueZero -> PolyModeOn`
+    """`Element -> Elementary -> DeviceElement -> ChannelElement -> SingleMessage -> Automatable -> ControlChange -> ValueZero -> PolyModeOn`
 
     A `PolyModeOn` is a specific CC message that results in turning On the Device Poly Mode.
 
@@ -5682,7 +5744,7 @@ class Aftertouch(Automatable):
 
 
 class PolyAftertouch(Aftertouch):
-    """`Element -> Elementary -> DeviceElement -> ChannelElement -> Aftertouch -> PolyAftertouch`
+    """`Element -> Elementary -> DeviceElement -> ChannelElement -> SingleMessage -> Automatable -> Aftertouch -> PolyAftertouch`
 
     A `PolyAftertouch` is an element that controls the pressure on a particular key `Pitch` being played.
 
@@ -6668,6 +6730,7 @@ class Panic(DeviceElement):
 _element_type: dict[str, type] = {
     'r':        Rest,
     't':        Trigger,
+    'tt':       TalkieTrigger,
     'n':        Note,
     'sc':       Subclip,
     'c':        Chord,
@@ -6682,6 +6745,7 @@ _element_type: dict[str, type] = {
     'of':       Offset,
     'ro':       ReversedOffset,
     'cc':       ControlChange,
+    'ts':       TalkieSet,
     'at':       Aftertouch,
     'pb':       PitchBend,
     'a':        Automation,

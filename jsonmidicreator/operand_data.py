@@ -807,6 +807,7 @@ class Line(DSL):
         +-------+-----------------+
         | "r"   | Rest            |
         | "t"   | Trigger         |
+        | "tt"  | TalkieTrigger   |
         | "n"   | Note (default)  |
         | "sc"  | Subclip         |
         | "c"   | Chord           |
@@ -821,6 +822,7 @@ class Line(DSL):
         | "of"  | ReversedOffset  |
         | "ro"  | Cluster         |
         | "cc"  | ControlChange   |
+        | "ts"  | TalkieSet       |
         | "pb"  | PitchBend       |
         | "pc"  | ProgramChange   |
         | "at"  | Aftertouch      |
@@ -884,6 +886,7 @@ class Token(DSL):
         +-------+-----------------+
         | "r"   | Rest            |
         | "t"   | Trigger         |
+        | "tt"  | TalkieTrigger   |
         | "n"   | Note (default)  |
         | "sc"  | Subclip         |
         | "c"   | Chord           |
@@ -898,6 +901,7 @@ class Token(DSL):
         | "of"  | ReversedOffset  |
         | "ro"  | Cluster         |
         | "cc"  | ControlChange   |
+        | "ts"  | TalkieSet       |
         | "pb"  | PitchBend       |
         | "pc"  | ProgramChange   |
         | "at"  | Aftertouch      |
@@ -1296,6 +1300,7 @@ class Import(Data):
     str("json/_Export_jsonMidiCreator.json") : The filename and respective path to load the exported file from.
     """
     def __init__(self, filename: str = "json/_Export_jsonMidiCreator.json"):
+        super().__init__()
         if isinstance(filename, str):
             self._data = self.import_operand_data(filename)
 
