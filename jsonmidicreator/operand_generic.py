@@ -2542,6 +2542,12 @@ class Settings(Generic):
         return midi_clocking
 
 
+    def getMidilistTalkie(self) -> list[dict[str, int]]:
+        return {
+            "from": self._from
+        }
+
+
     def getSerialization(self) -> dict:
         serialization = super().getSerialization()
         serialization["parameters"]["tempos"]               = o.serialize( self._tempos )
