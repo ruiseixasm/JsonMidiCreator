@@ -1721,7 +1721,6 @@ class Play(Process):
                  talkie_delay_ms: int = 500, set_length: bool = True):
         super().__init__()
         self._rec_transport: bool = False
-        self._mtc_fps: int = og.settings._mtc_fps
         self.loops = loops
         self.verbose = verbose
         self.plot = plot

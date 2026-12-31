@@ -2399,6 +2399,7 @@ class Settings(Generic):
         self._mmc_devices: list[str]                = []
         self._mtc_devices: list[str]                = []
         self._mtc_fps: int                          = 30
+        self._from: str                             = "JMC"
         for single_parameter in parameters: # Faster than passing a tuple
             self << single_parameter
 
