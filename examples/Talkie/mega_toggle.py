@@ -27,5 +27,5 @@ digitakt_drum_kit: dict[str, int] = {
 
 empty_pattern = Clip(digitakt_drum_kit)
 
-mega_4 = empty_pattern + Toggle(1/8) * 8 * 4 << Device("mega") << Name("Toggling Mega")
+mega_4 = empty_pattern + TalkieTrigger(1/8) * 8 * 4 << Device("mega") << Name("Triggering Mega")
 mega_4 >> Plot()

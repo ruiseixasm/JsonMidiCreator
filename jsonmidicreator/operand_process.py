@@ -1749,7 +1749,7 @@ class Play(Process):
                                                    args=(clocking, talkie, playlist,
                                                          self.loops,
                                                          self._rec_transport,
-                                                         self._mtc_fps,
+                                                         og.settings._mtc_fps,
                                                          self.verbose,
                                                          self.talkie_delay_ms))
                         process.start()
@@ -1760,7 +1760,7 @@ class Play(Process):
                         c.playJsonMidiPlay(clocking, playlist,
                                             self.loops,
                                             self._rec_transport,
-                                            self._mtc_fps,
+                                            og.settings._mtc_fps,
                                             self.verbose,
                                             self.talkie_delay_ms)
                 else:
@@ -1775,7 +1775,7 @@ class Play(Process):
                                                args=(clocking, talkie, playlist,
                                                          self.loops,
                                                          self._rec_transport,
-                                                         self._mtc_fps,
+                                                         og.settings._mtc_fps,
                                                          self.verbose,
                                                          self.talkie_delay_ms))
                     process.start()
@@ -1786,7 +1786,7 @@ class Play(Process):
                     c.playJsonMidiPlay(clocking, playlist, talkie,
                                             self.loops,
                                             self._rec_transport,
-                                            self._mtc_fps,
+                                            og.settings._mtc_fps,
                                             self.verbose,
                                             self.talkie_delay_ms)
             case od.Line():
@@ -1802,7 +1802,7 @@ class Play(Process):
                     c.playJsonMidiPlay(clocking, playlist,
                                             self.loops,
                                             self._rec_transport,
-                                            self._mtc_fps,
+                                            og.settings._mtc_fps,
                                             self.verbose,
                                             self.talkie_delay_ms)
         return operand
