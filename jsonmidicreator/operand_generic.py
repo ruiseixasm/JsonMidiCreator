@@ -2442,6 +2442,7 @@ class Settings(Generic):
                     case oc.MMCDevices():       return oc.MMCDevices(self._mmc_devices)
                     case oc.MTCDevices():       return oc.MTCDevices(self._mtc_devices)
                     case ou.MtcFps():           return ou.MtcFps(self._mtc_fps)
+                    case od.From():             return od.From(self._from)
                     case oc.Devices():          return oc.Devices(self._devices)
                     case _:                     return super().__mod__(operand)
             case oc.Tempos():           return self._tempos.copy()
@@ -2480,6 +2481,7 @@ class Settings(Generic):
             case oc.MMCDevices():       return oc.MMCDevices(self._mmc_devices)
             case oc.MTCDevices():       return oc.MTCDevices(self._mtc_devices)
             case ou.MtcFps():           return ou.MtcFps(self._mtc_fps)
+            case od.From():             return od.From(self._from)
             case oc.Devices():          return oc.Devices(self._devices)
             case Settings():
                 return operand.copy(self)
@@ -2503,7 +2505,8 @@ class Settings(Generic):
             and self._transport_devices     == other._transport_devices \
             and self._mmc_devices           == other._mmc_devices \
             and self._mtc_devices           == other._mtc_devices \
-            and self._mtc_fps               == other._mtc_fps
+            and self._mtc_fps               == other._mtc_fps \
+            and self._from                  == other._from
     
 
     def getPlaylistClocking(self, length_beats: Fraction = Fraction(0)) -> dict[str, list]:
@@ -2554,6 +2557,7 @@ class Settings(Generic):
         serialization["parameters"]["mmc_devices"]          = o.serialize( self._mmc_devices )
         serialization["parameters"]["mtc_devices"]          = o.serialize( self._mtc_devices )
         serialization["parameters"]["mtc_fps"]              = o.serialize( self._mtc_fps )
+        serialization["parameters"]["from"]                 = o.serialize( self._from )
         return serialization
 
     # CHAINABLE OPERATIONS
@@ -2564,7 +2568,7 @@ class Settings(Generic):
             "time_signature" in serialization["parameters"] and "loop_measures" in serialization["parameters"] and "diatonic_mode_0" in serialization["parameters"] and
             "tonic_key_0" in serialization["parameters"] and "drum_kits_file" in serialization["parameters"] and "devices" in serialization["parameters"] and
             "clocked_devices" in serialization["parameters"] and "mmc_devices" in serialization["parameters"] and "mtc_devices" in serialization["parameters"] and
-            "transport_devices" in serialization["parameters"] and "mtc_fps" in serialization["parameters"]):
+            "transport_devices" in serialization["parameters"] and "mtc_fps" in serialization["parameters"] and "from" in serialization["parameters"]):
 
             super().loadSerialization(serialization)
             self._tempos                = o.deserialize( serialization["parameters"]["tempos"] )
@@ -2580,6 +2584,7 @@ class Settings(Generic):
             self._mmc_devices           = o.deserialize( serialization["parameters"]["mmc_devices"] )
             self._mtc_devices           = o.deserialize( serialization["parameters"]["mtc_devices"] )
             self._mtc_fps               = o.deserialize( serialization["parameters"]["mtc_fps"] )
+            self._from                  = o.deserialize( serialization["parameters"]["from"] )
         return self
 
 
@@ -2603,6 +2608,7 @@ class Settings(Generic):
                 self._mmc_devices           = operand._mmc_devices.copy()
                 self._mtc_devices           = operand._mtc_devices.copy()
                 self._mtc_fps               = operand._mtc_fps
+                self._from                  = operand._from
             case od.Pipe():
                 match operand._data:
                     case oc.Tempos():               self._tempos = operand._data._items
@@ -2629,6 +2635,7 @@ class Settings(Generic):
                     case oc.MMCDevices():           self._mmc_devices = operand._data % od.Pipe( list() )
                     case oc.MTCDevices():           self._mtc_devices = operand._data % od.Pipe( list() )
                     case ou.MtcFps():               self._mtc_fps = operand._data % od.Pipe( int() )
+                    case od.From():                 self._from = operand._data % od.Pipe( str() )
                     case oc.Devices():              self._devices = operand._data % od.Pipe( list() )
             case od.Serialization():
                 self.loadSerialization( operand.getSerialization() )
@@ -2664,6 +2671,7 @@ class Settings(Generic):
             case oc.MMCDevices():       self._mmc_devices = operand % list()
             case oc.MTCDevices():       self._mtc_devices = operand % list()
             case ou.MtcFps():           self._mtc_fps = operand % int()
+            case od.From():             self._from = operand % str()
             case oc.Devices():          self._devices = operand % list()
             case od.Device():           self._devices = [ operand._data ]
             case None:  # Does a Reset!
