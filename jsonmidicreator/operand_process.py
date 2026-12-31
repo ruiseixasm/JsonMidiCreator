@@ -1737,6 +1737,7 @@ class Play(Process):
                     composition_length: ra.Length = operand.playable_length()
                     composition_length_beats: Fraction = composition_length._rational   # Implicit rounding
                     clocking: dict[str, list] = og.settings.getPlaylistClocking(composition_length_beats)
+                    talkie: dict[str, list] = og.settings.getPlaylistClocking(composition_length_beats)
                     if not self.set_length:
                         clocking = og.settings.getPlaylistClocking()
                     playlist: list[dict] = operand.getPlaylist()  # Where the heavy lifting method is called

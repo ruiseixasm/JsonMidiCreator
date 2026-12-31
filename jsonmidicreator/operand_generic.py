@@ -2510,6 +2510,7 @@ class Settings(Generic):
     
 
     def getPlaylistClocking(self, length_beats: Fraction = Fraction(0)) -> dict[str, list]:
+        """Used to Export JsonMidiPlayer files (.json)"""
         return {
             "length_beats":         [length_beats.numerator, length_beats.denominator],
             "clocked_devices":      self._clocked_devices,
@@ -2522,7 +2523,14 @@ class Settings(Generic):
         }
 
 
+    def getPlaylistTalkie(self) -> dict[str, int]:
+        return {
+            "from": self._from
+        }
+
+
     def getMidilistClocking(self) -> list[dict[str, int]]:
+        """Used to Render Midi files (.mid)"""
         midi_clocking = sorted(
             [
                 {
@@ -2540,12 +2548,6 @@ class Settings(Generic):
                 {"tick": 0, "bpm_10": midi_clocking[0]["bpm_10"]}
             )
         return midi_clocking
-
-
-    def getMidilistTalkie(self) -> list[dict[str, int]]:
-        return {
-            "from": self._from
-        }
 
 
     def getSerialization(self) -> dict:
