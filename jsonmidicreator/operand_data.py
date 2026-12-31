@@ -1038,8 +1038,22 @@ class To(String):
     ----------
     str("Device") : Name of the targeted Device.
     """
-    def __init__(self, to: str = "Device"):    # By default is "Device"
-        super().__init__(to)
+    def __init__(self, to_device: str = "Device"):    # By default is "Device"
+        super().__init__(to_device)
+    
+
+
+class From(String):
+    """`Data -> String -> From`
+
+    Sets the source name Device in a `JsonTalkie` communication.
+
+    Parameters
+    ----------
+    str("Device") : Name of the targeted Device.
+    """
+    def __init__(self, from_device: str = "JMC"):    # By default is "JMC"
+        super().__init__(from_device)
 
 
 
