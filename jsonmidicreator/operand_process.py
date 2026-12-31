@@ -110,8 +110,9 @@ class Export(Process):
                     composition_length: ra.Length = operand % ra.Length()
                     composition_length_beats: Fraction = composition_length._rational   # Implicit rounding
                     clocking: dict[str, list] = og.settings.getPlaylistClocking(composition_length_beats)
+                    talkie: dict[str, list] = og.settings.getPlaylistTalkie()
                     playlist: list[dict] = operand.getPlaylist()
-                    c.exportJsonMidiPlay(clocking, playlist, file_path)
+                    c.exportJsonMidiPlay(clocking, talkie, playlist, file_path)
                 else:
                     print(f"Warning: Trying to export an **empty** list!")
                 return operand
@@ -119,8 +120,9 @@ class Export(Process):
                 if not isinstance(file_path, str):
                     file_path = "json/_Export_jsonMidiPlayer.json"
                 clocking: dict[str, list] = og.settings.getPlaylistClocking()
+                talkie: dict[str, list] = og.settings.getPlaylistTalkie()
                 playlist: list[dict] = operand.getPlaylist()
-                c.exportJsonMidiPlay(clocking, playlist, file_path)
+                c.exportJsonMidiPlay(clocking, talkie, playlist, file_path)
                 return operand
             case _:
                 return super().__rrshift__(operand)
@@ -1737,14 +1739,14 @@ class Play(Process):
                     composition_length: ra.Length = operand.playable_length()
                     composition_length_beats: Fraction = composition_length._rational   # Implicit rounding
                     clocking: dict[str, list] = og.settings.getPlaylistClocking(composition_length_beats)
-                    talkie: dict[str, list] = og.settings.getPlaylistClocking(composition_length_beats)
+                    talkie: dict[str, list] = og.settings.getPlaylistTalkie()
                     if not self.set_length:
                         clocking = og.settings.getPlaylistClocking()
                     playlist: list[dict] = operand.getPlaylist()  # Where the heavy lifting method is called
                     if self.plot and self.block:
                         # Start the function in a new process
                         process = threading.Thread(target=c.playJsonMidiPlay,
-                                                   args=(clocking, playlist,
+                                                   args=(clocking, talkie, playlist,
                                                          self.loops,
                                                          self._rec_transport,
                                                          self._mtc_fps,
@@ -1765,11 +1767,12 @@ class Play(Process):
                     print(f"Warning: Trying to play an **empty** list!")
             case oe.Element():
                 clocking: dict[str, list] = og.settings.getPlaylistClocking()
+                talkie: dict[str, list] = og.settings.getPlaylistTalkie()
                 playlist: list[dict] = operand.getPlaylist()  # Where the heavy lifting method is called
                 if self.plot and self.block:
                     # Start the function in a new process
                     process = threading.Thread(target=c.playJsonMidiPlay,
-                                               args=(clocking, playlist,
+                                               args=(clocking, talkie, playlist,
                                                          self.loops,
                                                          self._rec_transport,
                                                          self._mtc_fps,
@@ -1780,7 +1783,7 @@ class Play(Process):
                 else:
                     if self.plot and not self.block:
                         operand >> Plot(self.block)
-                    c.playJsonMidiPlay(clocking, playlist,
+                    c.playJsonMidiPlay(clocking, playlist, talkie,
                                             self.loops,
                                             self._rec_transport,
                                             self._mtc_fps,

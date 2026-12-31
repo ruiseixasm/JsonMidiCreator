@@ -144,7 +144,7 @@ def loadTalkieLibrary():
                 not_found_talkie_library = True
 
 
-def playJsonMidiPlay(clocking: dict[str, list], playlist: list[dict],
+def playJsonMidiPlay(clocking: dict[str, list], talkie: dict[str, list], playlist: list[dict],
                      loops: int = 1, rec_transport: bool = False, mtc_fps: int = 30, verbose: bool = False, talkie_delay_ms: int = 500):
     global lib
     global not_found_library_message_already_shown
@@ -156,6 +156,7 @@ def playJsonMidiPlay(clocking: dict[str, list], playlist: list[dict],
                 "filetype": "Json Midi Player",
                 "url": "https://github.com/ruiseixasm/JsonMidiPlayer",
                 "clocking": clocking,
+                "talkie": talkie,
                 "playlist": playlist
             }
         # Convert Python dictionary to JSON string
@@ -187,11 +188,12 @@ def playJsonMidiPlay(clocking: dict[str, list], playlist: list[dict],
         #     print(f"An unexpected error occurred when calling the function 'play_ctypes': {e}")
 
 
-def exportJsonMidiPlay(clocking: dict[str, list], playlist: list[dict], filename):
+def exportJsonMidiPlay(clocking: dict[str, list], talkie: dict[str, list], playlist: list[dict], filename):
     json_file_dict = {
             "filetype": "Json Midi Player",
             "url": "https://github.com/ruiseixasm/JsonMidiPlayer",
             "clocking": clocking,
+            "talkie": talkie,
             "playlist": playlist
         }
     with open(filename, "w") as outfile:

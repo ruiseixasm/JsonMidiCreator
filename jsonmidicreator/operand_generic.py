@@ -2525,7 +2525,8 @@ class Settings(Generic):
 
     def getPlaylistTalkie(self) -> dict[str, int]:
         return {
-            "from": self._from
+            "from": self._from,
+            "url": "https://github.com/ruiseixasm/JsonTalkie"
         }
 
 
