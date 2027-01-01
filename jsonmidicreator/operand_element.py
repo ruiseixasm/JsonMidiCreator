@@ -1098,342 +1098,6 @@ class Rest(Elementary):
 
 
 
-class Talkie(Elementary):
-    """`Element -> Elementary -> Talkie`
-
-    `Talkie` class generates messages for `JsonTalkie` protocol for micro devices like Arduino ones.
-        For more info, visit https://github.com/ruiseixasm/JsonTalkie.
-
-    Parameters
-    ----------
-    Position(0), TimeValue, TimeUnit, int : The position on the staff in `Measures`.
-    Duration(Beats(1)), float, Fraction : The `Duration` is expressed as a Note Value, like, 1/4 or 1/16.
-    Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
-    Port(5005) : The port to be used in UDP protocol.
-    To("Device") : The name of the target device.
-    Channel(-1) : The broadcast channel to be used instead of the direct name if 0 or greater.
-    """
-    def __init__(self, *parameters):
-        self._port: int             = 5005  # The default port of the protocol
-        self._to: str               = "Device"
-        self._channel_0: int        = -1    # Sender not a Receiver
-        super().__init__(*parameters)
-
-
-    def __mod__(self, operand: o.T) -> o.T:
-        match operand:
-            case od.Pipe():
-                match operand._data:
-                    case ou.Port():         return ou.Port(self._port)
-                    case ou.Channel():      return ou.Channel(self._channel_0)
-                    case od.To():           return od.To(self._to)
-                    case _:                 return super().__mod__(operand)
-            case ou.Port():         return ou.Port(self._port)
-            case ou.Channel():      return ou.Channel(self._channel_0)
-            case od.To():           return od.To(self._to)
-            case _:                 return super().__mod__(operand)
-
-
-    def getPlaylist(self, position_beats: Fraction | None = None, devices_header = True) -> list[dict]:
-        if not self._enabled: return []
-        
-        absolute_position_beats: Fraction = Fraction(0)
-        if position_beats is not None:
-            absolute_position_beats = position_beats + self._position_beats
-
-        if self._duration_beats <= 0:
-            return []
-
-        # Keys:
-        #     b: byte
-        #     c: checksum
-        #     d: description
-        #     e: error code
-        #     f: from
-        #     g: echo roger code
-        #     i: id
-        #     m: message
-        #     n: name
-        #     r: reply
-        #     t: to
-        #     v: value
-        #     w: what
-
-        # Messages/Whats:
-        #     0 talk
-        #     1 list
-        #     2 run
-        #     3 set
-        #     4 get
-        #     5 sys
-        #     6 echo
-        #     7 error
-
-        self_playlist: list[dict] = [
-            {
-                "position_beats": [absolute_position_beats.numerator, absolute_position_beats.denominator],
-                "port": self._port,
-                "message": {
-                    "m": 0, # talk
-                    "f": "JsonMidiCreator",
-                    "t": self._to if self._channel_0 < 0 else self._channel_0
-                }
-            }
-        ]
-    
-        return self_playlist
-
-
-    def getSerialization(self) -> dict:
-        serialization = super().getSerialization()
-        serialization["parameters"]["port"]         = o.serialize(self._port)
-        serialization["parameters"]["to"]           = o.serialize(self._to)
-        serialization["parameters"]["channel"]      = o.serialize(self._channel_0)
-        return serialization
-
-    # CHAINABLE OPERATIONS
-
-    def loadSerialization(self, serialization: dict) -> 'Element':
-        if isinstance(serialization, dict) and ("class" in serialization and serialization["class"] == self.__class__.__name__ and "parameters" in serialization and
-            "port" in serialization["parameters"] and "to" in serialization["parameters"] and "channel" in serialization["parameters"]):
-
-            super().loadSerialization(serialization)
-            self._port      = o.deserialize(serialization["parameters"]["port"])
-            self._to        = o.deserialize(serialization["parameters"]["to"])
-            self._channel_0 = o.deserialize(serialization["parameters"]["channel"])
-        return self
-
-    def __lshift__(self, operand: any) -> Self:
-        operand = self._tail_wrap(operand)    # Processes the tailed self operands if existent
-        match operand:
-            case Talkie():
-                super().__lshift__(operand)
-                self._port          = operand._port
-                self._to            = operand._to
-                self._channel_0     = operand._channel_0
-            case od.Pipe():
-                match operand._data:
-                    case ou.Port():
-                        self._port                  = operand._data._unit
-                    case ou.Channel():
-                        self._channel_0             = operand._data._unit
-                    case od.To():
-                        self._to                  = operand._data._data
-                    case _:
-                        super().__lshift__(operand)
-            case ou.Port():
-                self._port                  = operand._unit
-            case ou.Channel():
-                self._channel_0             = operand._unit
-            case od.To():
-                self._to                    = operand._data
-            case _:
-                super().__lshift__(operand)
-        return self
-
-
-
-class TalkieRun(Elementary):
-    """`Element -> Elementary -> Talkie -> TalkieRun`
-
-    `TalkieRun` class generates messages for `JsonTalkie` protocol to be run in micro devices like Arduino ones.
-        For more info, visit https://github.com/ruiseixasm/JsonTalkie.
-
-    Parameters
-    ----------
-    str("buzz") : The name of the target method.
-    Position(0), TimeValue, TimeUnit, int : The position on the staff in `Measures`.
-    Duration(Beats(1)), float, Fraction : The `Duration` is expressed as a Note Value, like, 1/4 or 1/16.
-    Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
-    Port(5005) : The port to be used in UDP protocol.
-    To("Device") : The name of the target device.
-    Channel(-1) : The broadcast channel to be used instead of the direct name if 0 or greater.
-    """
-    def __init__(self, *parameters):
-        self._name: str             = "buzz"
-        super().__init__(*parameters)
-
-
-    def __mod__(self, operand: o.T) -> o.T:
-        match operand:
-            case od.Pipe():
-                match operand._data:
-                    case str():             return str(self._name)
-                    case _:                 return super().__mod__(operand)
-            case str():             return str(self._name)
-            case _:                 return super().__mod__(operand)
-
-
-    def getPlaylist(self, position_beats: Fraction | None = None, devices_header = True) -> list[dict]:
-        if not self._enabled: return []
-        
-        if not isinstance(position_beats, Fraction):
-            position_beats = Fraction(0)
-        self_playlist: list[dict] = super().getPlaylist(position_beats, devices_header)
-    
-        if self_playlist:
-            self_playlist[0]["message"]["m"] = 2    # run
-            self_playlist[0]["message"]["n"] = self._name
-
-        return self_playlist
-
-
-    def getSerialization(self) -> dict:
-        serialization = super().getSerialization()
-        serialization["parameters"]["name"]           = o.serialize(self._name)
-        return serialization
-
-    # CHAINABLE OPERATIONS
-
-    def loadSerialization(self, serialization: dict) -> 'Element':
-        if isinstance(serialization, dict) and ("class" in serialization and serialization["class"] == self.__class__.__name__ and "parameters" in serialization and
-            "name" in serialization["parameters"]):
-
-            super().loadSerialization(serialization)
-            self._name        = o.deserialize(serialization["parameters"]["name"])
-        return self
-
-
-    def __lshift__(self, operand: any) -> Self:
-        operand = self._tail_wrap(operand)    # Processes the tailed self operands if existent
-        match operand:
-            case TalkieRun():
-                super().__lshift__(operand)
-                self._name            = operand._name
-            case od.Pipe():
-                match operand._data:
-                    case str():
-                        if od.Token.is_a_token(operand) or od.Field.is_a_field(operand):
-                            super().__lshift__(operand)
-                        else:
-                            self._name                  = operand._data
-                    case _:
-                        super().__lshift__(operand)
-            case str():
-                # ":" is what defines a Token or "_" is what defines a Field
-                if od.Token.is_a_token(operand) or od.Field.is_a_field(operand):
-                    super().__lshift__(operand)
-                else:
-                    self._name                    = operand
-            case _:
-                super().__lshift__(operand)
-        return self
-
-
-
-class TalkieGet(TalkieRun):
-    """`Element -> Elementary -> Talkie -> TalkieRun -> TalkieGet`
-
-    `TalkieGet` class generates messages for `JsonTalkie` protocol that gets values from micro devices like Arduino ones.
-        For more info, visit https://github.com/ruiseixasm/JsonTalkie.
-
-    Parameters
-    ----------
-    str("duration") : The name of the target method.
-    Position(0), TimeValue, TimeUnit, int : The position on the staff in `Measures`.
-    Duration(Beats(1)), float, Fraction : The `Duration` is expressed as a Note Value, like, 1/4 or 1/16.
-    Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
-    Port(5005) : The port to be used in UDP protocol.
-    To("Device") : The name of the target device.
-    Channel(-1) : The broadcast channel to be used instead of the direct name if 0 or greater.
-    """
-    def __init__(self, *parameters):
-        super().__init__("duration", *parameters)
-
-    def getPlaylist(self, position_beats: Fraction | None = None, devices_header = True) -> list[dict]:
-        if not self._enabled: return []
-        
-        if not isinstance(position_beats, Fraction):
-            position_beats = Fraction(0)
-        self_playlist: list[dict] = super().getPlaylist(position_beats, devices_header)
-    
-        if self_playlist:
-            self_playlist[0]["message"]["m"] = 4    # get
-
-        return self_playlist
-
-
-
-class TalkieSet(TalkieGet):
-    """`Element -> Elementary -> Talkie -> TalkieRun -> TalkieGet -> TalkieSet`
-
-    `TalkieSet` class generates messages for `JsonTalkie` protocol that sets values in micro devices like Arduino ones.
-        For more info, visit https://github.com/ruiseixasm/JsonTalkie.
-
-    Parameters
-    ----------
-    Value(0) : The value to be set on the target device.
-    str("buzz") : The name of the target method.
-    Position(0), TimeValue, TimeUnit, int : The position on the staff in `Measures`.
-    Duration(Beats(1)), float, Fraction : The `Duration` is expressed as a Note Value, like, 1/4 or 1/16.
-    Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
-    Port(5005) : The port to be used in UDP protocol.
-    To("Device") : The name of the target device.
-    Channel(-1) : The broadcast channel to be used instead of the direct name if 0 or greater.
-    """
-    def __init__(self, *parameters):
-        self._value: int            = 1
-        super().__init__(*parameters)
-
-
-    def __mod__(self, operand: o.T) -> o.T:
-        match operand:
-            case od.Pipe():
-                match operand._data:
-                    case ou.Value():        return ou.Value(self._value)
-                    case _:                 return super().__mod__(operand)
-            case ou.Value():        return ou.Value(self._value)
-            case _:                 return super().__mod__(operand)
-
-    def getPlaylist(self, position_beats: Fraction | None = None, devices_header = True) -> list[dict]:
-        if not self._enabled: return []
-        
-        if not isinstance(position_beats, Fraction):
-            position_beats = Fraction(0)
-        self_playlist: list[dict] = super().getPlaylist(position_beats, devices_header)
-    
-        if self_playlist:
-            self_playlist[0]["message"]["m"] = 3    # set
-            self_playlist[0]["message"]["v"] = self._value
-
-        return self_playlist
-
-    def getSerialization(self) -> dict:
-        serialization = super().getSerialization()
-        serialization["parameters"]["value"]            = o.serialize(self._value)
-        return serialization
-
-    # CHAINABLE OPERATIONS
-
-    def loadSerialization(self, serialization: dict) -> 'Element':
-        if isinstance(serialization, dict) and ("class" in serialization and serialization["class"] == self.__class__.__name__ and "parameters" in serialization and
-            "value" in serialization["parameters"]):
-
-            super().loadSerialization(serialization)
-            self._value         = o.deserialize(serialization["parameters"]["value"])
-        return self
-
-
-    def __lshift__(self, operand: any) -> Self:
-        operand = self._tail_wrap(operand)    # Processes the tailed self operands if existent
-        match operand:
-            case TalkieSet():
-                super().__lshift__(operand)
-                self._value            = operand._value
-            case od.Pipe():
-                match operand._data:
-                    case ou.Value():
-                        self._value                  = operand._data._unit
-                    case _:
-                        super().__lshift__(operand)
-            case ou.Value():
-                self._value                    = operand._unit
-            case _:
-                super().__lshift__(operand)
-        return self
-
-
-
 class DeviceElement(Elementary):
     """`Element -> Elementary -> DeviceElement`
 
@@ -6665,8 +6329,8 @@ class ProgramChange(SingleMessage):
 
 
 
-class Panic(DeviceElement):
-    """`Element -> Elementary -> DeviceElement -> Panic`
+class Panic(Composed):
+    """`Element -> Composed -> Panic`
 
     A `Panic` is an element used to do a full state reset on the midi Device on all channels.
 
@@ -6722,6 +6386,32 @@ class Panic(DeviceElement):
                     Note(self, ou.Channel(channel), og.Pitch(float(pitch), ra.NoteValue(1/16)), ou.Velocity(0))
                         .getPlaylist(position_beats, False)
                 )
+
+        return self_playlist
+
+
+
+class TalkiePanic(Composed):
+    """`Element -> Composed -> TalkiePanic`
+
+    A `TalkiePanic` send a panic message to the targeted JsonTalkie devices.
+
+    Parameters
+    ----------
+    Position(0), TimeValue, TimeUnit, int : The position on the staff in `Measures`.
+    Duration(Steps(1)), float, Fraction : The `Duration` is expressed as a Note Value, like, 1/4 or 1/16.
+    Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
+    """
+    def getPlaylist(self, position_beats: Fraction | None = None, devices_header = True) -> list[dict]:
+        if not self._enabled: return []
+        
+        if not isinstance(position_beats, Fraction):
+            position_beats = Fraction(0)
+        self_playlist: list[dict] = super().getPlaylist(position_beats, devices_header)
+    
+        if self_playlist:
+            self_playlist[0]["message"]["m"] = 3    # set
+            self_playlist[0]["message"]["v"] = self._value
 
         return self_playlist
 
