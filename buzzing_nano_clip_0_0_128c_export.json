@@ -1,0 +1,202 @@
+{
+    "filetype": "Json Midi Player",
+    "url": "https://github.com/ruiseixasm/JsonMidiPlayer",
+    "clocking": {
+        "length_beats": [
+            4,
+            1
+        ],
+        "clocked_devices": [],
+        "transport_devices": [],
+        "mmc_devices": [],
+        "mtc_devices": [],
+        "tempos": [
+            {
+                "bpm_10": 1000,
+                "position_beats": [
+                    0,
+                    1
+                ]
+            }
+        ]
+    },
+    "talkie": {
+        "from": "JMC",
+        "url": "https://github.com/ruiseixasm/JsonTalkie"
+    },
+    "playlist": [
+        {
+            "devices": [
+                "nano"
+            ]
+        },
+        {
+            "position_beats": [
+                0,
+                1
+            ],
+            "talkie_message": {
+                "message": "on",
+                "channel_0": 0,
+                "action": 1,
+                "value": 100
+            }
+        },
+        {
+            "position_beats": [
+                1,
+                4
+            ],
+            "talkie_message": {
+                "message": "off"
+            }
+        },
+        {
+            "position_beats": [
+                1,
+                2
+            ],
+            "talkie_message": {
+                "message": "on",
+                "channel_0": 0,
+                "action": 1,
+                "value": 100
+            }
+        },
+        {
+            "position_beats": [
+                3,
+                4
+            ],
+            "talkie_message": {
+                "message": "off"
+            }
+        },
+        {
+            "position_beats": [
+                1,
+                1
+            ],
+            "talkie_message": {
+                "message": "on",
+                "channel_0": 0,
+                "action": 1,
+                "value": 100
+            }
+        },
+        {
+            "position_beats": [
+                5,
+                4
+            ],
+            "talkie_message": {
+                "message": "off"
+            }
+        },
+        {
+            "position_beats": [
+                3,
+                2
+            ],
+            "talkie_message": {
+                "message": "on",
+                "channel_0": 0,
+                "action": 1,
+                "value": 100
+            }
+        },
+        {
+            "position_beats": [
+                7,
+                4
+            ],
+            "talkie_message": {
+                "message": "off"
+            }
+        },
+        {
+            "position_beats": [
+                2,
+                1
+            ],
+            "talkie_message": {
+                "message": "on",
+                "channel_0": 0,
+                "action": 1,
+                "value": 100
+            }
+        },
+        {
+            "position_beats": [
+                9,
+                4
+            ],
+            "talkie_message": {
+                "message": "off"
+            }
+        },
+        {
+            "position_beats": [
+                5,
+                2
+            ],
+            "talkie_message": {
+                "message": "on",
+                "channel_0": 0,
+                "action": 1,
+                "value": 100
+            }
+        },
+        {
+            "position_beats": [
+                11,
+                4
+            ],
+            "talkie_message": {
+                "message": "off"
+            }
+        },
+        {
+            "position_beats": [
+                3,
+                1
+            ],
+            "talkie_message": {
+                "message": "on",
+                "channel_0": 0,
+                "action": 1,
+                "value": 100
+            }
+        },
+        {
+            "position_beats": [
+                13,
+                4
+            ],
+            "talkie_message": {
+                "message": "off"
+            }
+        },
+        {
+            "position_beats": [
+                7,
+                2
+            ],
+            "talkie_message": {
+                "message": "on",
+                "channel_0": 0,
+                "action": 1,
+                "value": 100
+            }
+        },
+        {
+            "position_beats": [
+                15,
+                4
+            ],
+            "talkie_message": {
+                "message": "off"
+            }
+        }
+    ]
+}
