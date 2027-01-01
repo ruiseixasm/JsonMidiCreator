@@ -1890,8 +1890,6 @@ class TalkieTrigger(Trigger):
     Channel(1) : The Midi channel where the midi message will be sent to.
     Enable(True) : Sets if the Element is enabled or not, resulting in messages or not.
     """
-    
-    # CREATION VS REPRESENTATION
     def getPlotlist(self, position_beats: Fraction | None = None) -> list[dict]:
         
         self_plotlist: list[dict] = []
@@ -6404,17 +6402,34 @@ class TalkiePanic(Composed):
     """
     def getPlaylist(self, position_beats: Fraction | None = None, devices_header = True) -> list[dict]:
         if not self._enabled: return []
-        
-        if not isinstance(position_beats, Fraction):
-            position_beats = Fraction(0)
-        self_playlist: list[dict] = super().getPlaylist(position_beats, devices_header)
-    
-        if self_playlist:
-            self_playlist[0]["message"]["m"] = 3    # set
-            self_playlist[0]["message"]["v"] = self._value
 
+        self_playlist: list[dict] = []
+
+        absolute_position_beats: Fraction = Fraction(0)
+        if position_beats is not None:
+            absolute_position_beats = position_beats + self._position_beats
+
+        if self._duration_beats <= 0:
+            return []
+
+        if devices_header:
+            devices: list[str] = og.settings._devices
+            if self._owner_clip is not None:
+                devices = self._owner_clip._devices
+            self_playlist.append(
+                {"devices": devices}
+            )
+
+        # Midi validation is done in the JsonMidiPlayer program
+        self_playlist.append(
+            {
+                "position_beats": [absolute_position_beats.numerator, absolute_position_beats.denominator],
+                "talkie_message": {
+                    "message": "panic"
+                }
+            }
+        )
         return self_playlist
-
 
 
 _element_type: dict[str, type] = {
