@@ -4505,23 +4505,6 @@ class ControlChange(Automatable):
 
 
 
-# Channel mode messages determine how an instrument will process MIDI voice messages.
-
-# 1st Data Byte      Description                Meaning of 2nd Data Byte
-# -------------   ----------------------        ------------------------
-#     79        Reset all  controllers            None; set to 0
-#     7A        Local control                     0 = off; 127  = on
-#     7B        All notes off                     None; set to 0
-#     7C        Omni mode off                     None; set to 0
-#     7D        Omni mode on                      None; set to 0
-#     7E        Mono mode on (Poly mode off)      **
-#     7F        Poly mode on (Mono mode off)      None; set to 0
-
-# ** if value = 0 then the number of channels used is determined by the receiver;
-#   all other values set a specific number of channels, beginning with the current basic channel.
-
-
-
 class TalkieSet(ControlChange):
     """`Element -> Elementary -> DeviceElement -> ChannelElement -> SingleMessage -> Automatable -> ControlChange -> TalkieSet`
 
@@ -4582,6 +4565,24 @@ class TalkieSet(ControlChange):
             }
         )
         return self_playlist
+
+
+
+# Channel mode messages determine how an instrument will process MIDI voice messages.
+
+# 1st Data Byte      Description                Meaning of 2nd Data Byte
+# -------------   ----------------------        ------------------------
+#     79        Reset all  controllers            None; set to 0
+#     7A        Local control                     0 = off; 127  = on
+#     7B        All notes off                     None; set to 0
+#     7C        Omni mode off                     None; set to 0
+#     7D        Omni mode on                      None; set to 0
+#     7E        Mono mode on (Poly mode off)      **
+#     7F        Poly mode on (Mono mode off)      None; set to 0
+
+# ** if value = 0 then the number of channels used is determined by the receiver;
+#   all other values set a specific number of channels, beginning with the current basic channel.
+
 
 
 class ControlChangePair(ControlChange):
@@ -6430,6 +6431,7 @@ class TalkiePanic(Composed):
             }
         )
         return self_playlist
+
 
 
 _element_type: dict[str, type] = {
